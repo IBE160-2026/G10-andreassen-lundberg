@@ -10,6 +10,65 @@ som er gjengitt i [leveringskravene](ibe160-leveringskrav.md#vurdering-og-dokume
 PDF-en er ikke lagt i repoet. Kontrollert grunnlag er grenen `scrum-19-demoflyt`
 etter etterkontrollen samme dag. `main` mangler fortsatt denne grenen.
 
+## Oppdatering 28.11.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 28.11.2026, på Stians oppdrag. Kontrollert
+grunnlag er `main` på commit `190fc44`.*
+
+**Løst siden 09.11:**
+- `scrum-19-demoflyt` er merget til `main` gjennom PR #5 (09.11). Sensor ser
+  dermed appen. PR-en ble merget uten en registrert gjennomgang i GitHub.
+- README har skjermbilde.
+
+**Førstegangsinstallasjon etter README (SCRUM-48):** Repoet ble klonet på nytt
+fra GitHub til en tom mappe, og README-kommandoene ble kjørt uten andre steg.
+Miljø: Windows 11, Node.js 24.13.1, npm 11.8.0, uv 0.12.16 og Python 3.14.0.
+
+| Steg | Resultat |
+|---|---|
+| `git clone` | 2 s |
+| `uv sync` i `backend/` | Ferdig etter 4 s totalt |
+| `npm install` i `frontend/` | Ferdig etter 12 s totalt, 0 sårbarheter |
+| Backend på port 8000 | `/api/health` svarer `ok` med regelbasert forklaring, uten `.env` |
+| Frontend på port 5173 | Siden lastes (200), og `/api` videresendes til backend |
+| Hovedfasit via API (grense 0) | P1 gir A02 først, P2 gir A03 først, som i README |
+| Feil input via API | Ukjent datasett 404, gammel versjon 409, ugyldig forespørsel 422 |
+| `uv run pytest` og `npm test` | 70 og 24 tester bestått |
+| `ruff check`, `ruff format --check`, `npm run lint`, `npm run build` | Alle bestått (kjørt i arbeidskopien på samme commit) |
+
+Avgrensning: maskinen er ikke helt ren. `uv` og npm hadde mellomlagrede pakker,
+så tidene er kortere enn en førstegangsinstallasjon uten mellomlager.
+Installasjon av Node, Python og uv inngår ikke i tiden. Til sammen ligger
+installasjonen godt innenfor 20 minutter (NFR-1, SM-3). Kommandoene i README
+er også kjørt i Git Bash, og README har nå egne Bash-kommandoer for tester og
+kontroller. macOS og Linux er ikke prøvd.
+
+**Nye funn:**
+- **`_bmad-output/planning-artifacts/architecture/technology.md`** ble lagt inn
+  av faglærer 12.11 (commit `190fc44`). Den beskriver et annet prosjekt
+  («pytagoras-website-v2», Next.js, Postgres og Stripe), ikke VaktMatch.
+  Sensorveiledningen nevner planleggingsdokumenter som beskriver en annen app,
+  som et varseltegn. Det bør avklares med faglærer om filen er et eksempel til
+  gruppen eller lagt inn ved en feil. Deretter bør den enten merkes tydelig som
+  ekstern referanse eller fjernes. Filen er ikke endret her, fordi sletting
+  skal koordineres.
+- **Faglærers tilbakemelding på PRD-en (12.11)** er fulgt opp i
+  [oppfølgingsdokumentet](../_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/tilbakemelding-prd-oppfolging.md).
+  Rettelsene som bare gjør kravene tydeligere, er gjort. Kuttlinjen i Må, tallene
+  for KI-kontrollen og omskrivingen av beslutningssporene krever en beslutning.
+
+**Fortsatt åpent, i prioritert rekkefølge:**
+1. KI-sporet SCRUM-59 → SCRUM-39 → SCRUM-41 er ikke startet (kriterium 2). Hvis
+   det ikke rekker fristen, må FR-18 flyttes og README og PRD forklare hvorfor
+   (se forslaget til kuttlinje i oppfølgingsdokumentet).
+2. Tolv saker står i *In Review*. PR #5 har ingen registrert gjennomgang. En
+   gjennomgang mellom gruppemedlemmene med kommentarer i Jira eller GitHub ville
+   styrke sporet etter kodegjennomgang (kriterium 1 og 3).
+3. Avklar `technology.md` med faglærer (kriterium 1 og 7).
+4. SCRUM-49: skriftlig frist, «delvurdering 3» og formell godkjenningsstatus.
+5. Småryddingen under kriterium 7 og oppdelingen av `App.tsx` under
+   kriterium 5 er fortsatt ikke avklart med Odin.
+
 ## Kriterier og vekt
 
 | Nr. | Kriterium | Vekt | Hva sensor gjør konkret |
