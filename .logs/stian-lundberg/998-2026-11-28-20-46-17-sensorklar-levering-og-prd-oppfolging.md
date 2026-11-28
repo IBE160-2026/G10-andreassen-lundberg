@@ -36,3 +36,20 @@ uten beslutninger fra gruppen eller faglærer.
 - `technology.md` i arkitekturmappen beskriver et annet prosjekt; avklar med faglærer om den skal merkes eller fjernes
 - Tolv saker i In Review mangler registrert gjennomgang, og PR #5 ble merget uten review
 - SCRUM-48 kan settes til Done med kommentar og commit-ID når grenen er pushet og merget
+
+## 2026-11-29 kl. 00:41 — Stian Lundberg
+
+### Oppgave
+Merge arbeidet fra 28.11 og følge opp SCRUM-48 i Jira.
+
+### Plan
+- Pushe grenen, åpne PR med Odin som reviewer, vente på CI og merge.
+- Kontrollere akseptansekriteriene i SCRUM-48 før en eventuell statusendring.
+
+### Resultat
+- PR #6 er åpnet med SirClaudealot som reviewer. CI (backend og frontend) var grønn, og PR-en er merget til `main` med merge-commit `d426f51` uten at reviewen var gjennomført.
+- SCRUM-48 har fått kommentar 10129 med kontrollgrunnlag og commit-ID-er og er tildelt Stian. Saken står fortsatt i To Do, fordi to akseptansekriterier ikke er oppfylt: mock-modus og kostnadsgrense for modellen (SCRUM-59/39) og en ekstern persons UJ-1 i nettleseren med tidtaking.
+
+### Åpne punkter
+- SCRUM-48: en person utenfor prosjektet må kjøre UJ-1 i nettleseren etter README med tidtaking
+- Odin har ikke gjennomgått PR #6

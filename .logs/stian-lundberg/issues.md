@@ -8,4 +8,6 @@
 - [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — kuttlinje i Må, KI-tall og PRD-status `draft` krever beslutning (se tilbakemelding-prd-oppfolging.md)
 - [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — `technology.md` beskriver et annet prosjekt; avklar med faglærer
 - [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — tolv saker i In Review mangler registrert gjennomgang
-- [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48 til Done med kommentar og commit-ID etter merge
+- [x] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48 til Done med kommentar og commit-ID etter merge (løst 2026-11-29: merget som d426f51 og kommentert, men saken står i To Do fordi to kriterier gjenstår)
+- [ ] 2026-11-29 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48: en person utenfor prosjektet må kjøre UJ-1 i nettleseren etter README med tidtaking
+- [ ] 2026-11-29 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — PR #6 er merget uten Odins gjennomgang
