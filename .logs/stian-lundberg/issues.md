@@ -1,7 +1,11 @@
 # Åpne punkter
 
-- [ ] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — gjennomgå og merge PR #5 (`scrum-19-demoflyt` → `main`, CI grønn)
+- [x] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — gjennomgå og merge PR #5 (`scrum-19-demoflyt` → `main`, CI grønn) (løst 2026-11-09: merget, men uten registrert review)
 - [ ] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — KI-sporet SCRUM-59/39/41 er ikke startet (største funksjonalitetsgap)
 - [x] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — kommentere berørte Jira-saker med commit-ID for K1–K11 etter push (løst 2026-11-09)
-- [ ] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — SCRUM-48: mål førstegangsinstallasjon etter README; vurder bash-varianter av kommandoene
+- [x] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — SCRUM-48: mål førstegangsinstallasjon etter README; vurder bash-varianter av kommandoene (løst 2026-11-28, commit da7f421)
 - [ ] 2026-11-09 [etterkontroll-k1-k11-og-sensorkrav](999-2026-11-09-15-44-29-etterkontroll-k1-k11-og-sensorkrav.md) — avklar med Odin opprydding i rotmappen og `.gitignore` og eventuell oppdeling av `App.tsx`
+- [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — kuttlinje i Må, KI-tall og PRD-status `draft` krever beslutning (se tilbakemelding-prd-oppfolging.md)
+- [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — `technology.md` beskriver et annet prosjekt; avklar med faglærer
+- [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — tolv saker i In Review mangler registrert gjennomgang
+- [ ] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48 til Done med kommentar og commit-ID etter merge
