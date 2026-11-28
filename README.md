@@ -51,6 +51,15 @@ npm run build
 Pop-Location
 ```
 
+Samme kontroller i Bash (macOS, Linux eller Git Bash på Windows), fra repoets rot:
+
+```bash
+(cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check .)
+(cd frontend && npm test && npm run lint && npm run build)
+```
+
+Oppstartskommandoene over virker også i Bash.
+
 **Miljøvariabler:** se [`backend/.env.example`](backend/.env.example). Alle er
 valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
@@ -172,7 +181,8 @@ Start gjerne med [den samlede begrunnelsen for arbeidsutkastet](docs/productbrie
 | [Demoflytens kontrollrapport](docs/demoflyt-kontrollrapport-2026-11-08.md) | SCRUM-19: fasit, grense-/feilkontroller, øktregresjoner, faktisk nettlesergrunnlag og avgrensninger. |
 | [Jira-avstemming 08.11.2026](docs/jira-avstemming-2026-11-08.md) | Per-sak-kobling mellom pushet kode, kontrollbevis, status og gjenstående akseptansekriterier. |
 | [Tilstandsvurdering 09.11.2026](_bmad-output/implementation-artifacts/review-status-2026-11-09.md) | Fire agentgjennomganger, nye tester i tre nettlesermotorer, separat installasjon og verifiserte oppfølgingspunkter. [Etterkontrollen](_bmad-output/implementation-artifacts/review-status-2026-11-09.md#etterkontroll-09112026) viser at alle elleve er rettet og testet. |
-| [Egenkontroll mot sensorveiledningen](docs/sensor-egenkontroll.md) | KI-vurdering 09.11.2026 av repoet mot de sju kriteriene i del 1, med prioriterte tiltak før fristen. Ikke en karakterprognose. |
+| [Egenkontroll mot sensorveiledningen](docs/sensor-egenkontroll.md) | KI-vurdering 09.11.2026 av repoet mot de sju kriteriene i del 1, med prioriterte tiltak før fristen. [Oppdateringen 28.11.2026](docs/sensor-egenkontroll.md#oppdatering-28112026) dokumenterer en ny førstegangsinstallasjon etter README (SCRUM-48). Ikke en karakterprognose. |
+| [Tilbakemelding på PRD](_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/tilbakemelding-prd.md) og [oppfølging](_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/tilbakemelding-prd-oppfolging.md) | Faglærers formative tilbakemelding 12.11.2026. Oppfølgingen 28.11.2026 skiller mellom rettelser som er gjort, og punkter som krever en beslutning. |
 | [Leverings- og dokumentasjonskrav for IBE160](docs/ibe160-leveringskrav.md) | Kildekontrollert oversikt over arbeidskrav, vurdering, KI-dokumentasjon, individuelle bidrag og design/UX. Sluttfrist og «delvurdering 3» er fortsatt uavklart. |
 | [VaktMatch-vedlegget](_bmad-output/planning-artifacts/briefs/brief-G10-andreassen-lundberg-2026-09-07-VaktMatch/addendum.md) | Supplerende bakgrunn og åpne innspill til hovedbriefen. Ingen selvstendig brief eller utvidelse av vedtatt omfang. |
 | [Turnusgenerator – alternativforslag fra Stian](_bmad-output/planning-artifacts/briefs/brief-G10-andreassen-lundberg-2026-09-18-turnusgenerering/brief.md) | Forslag til vurdering. Erstatter ikke hovedbriefen. [Teknisk vedlegg](_bmad-output/planning-artifacts/briefs/brief-G10-andreassen-lundberg-2026-09-18-turnusgenerering/addendum.md) tilhører forslaget. |

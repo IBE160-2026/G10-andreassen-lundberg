@@ -2,7 +2,7 @@
 title: VaktMatch – PRD
 status: final
 created: 2026-10-29
-updated: 2026-10-31
+updated: 2026-11-28
 ---
 
 # PRD: VaktMatch
@@ -135,10 +135,20 @@ Begrepene brukes slik i hele PRD-en.
 - **Arbeidsuke** – uke 5 i demoen (12.–18.10.2026), ferdig planlagt.
 - **Historikk** – uke 1–4. Vises som kontekst og endres aldri av søket.
 - **Nabovakt** – vakt i uke 4 eller uke 6 som påvirker hvile- eller timekontrollen.
-- **Målskift** – vakten som mangler bemanning etter et fravær.
+- **Fravær** – en ansatt som ikke kan ta en tildelt vakt. I demoen simuleres
+  fraværet, og datasettfilen endres ikke.
+- **Målskift** – vakten som mangler bemanning etter et fravær. I brukerreisene
+  kalles den også «vakten».
 - **Udekket behov** – en bemanningsplass på en vakt som ingen aktiv tildeling dekker.
 - **Økt** – det aktive besøket i én nettleserfane. Avsluttes når fanen lukkes.
+  En *arbeidsøkt* i NFR-8 er gruppens arbeidsøkt i repoet, ikke en nettleserøkt.
+- **Vikar** – forhåndsgodkjent ekstern person som kan kontrolleres som kandidat
+  (V01 i demoen).
 - **Kandidat** – intern ansatt eller forhåndsgodkjent ekstern vikar som undersøkes.
+- **R1–R5** – scenarioreglene: R1 kompetanse, R2 tilgjengelighet, R3 kollisjon,
+  R4 minst 11 timer hvile og R5 høyst 40 timer på sju dager (se §4.2).
+- **Tilbud** – simulert forespørsel til kandidaten om å ta vakten, med statusene
+  sendt, venter, akseptert og avslått (FR-20). Ingen ekte utsending.
 - **Alternativ** – en hypotetisk sluttplan som dekker målskiftet: direkte
   erstatning eller omfordeling med én flytting.
 - **Flytting** – en eksisterende, framtidig, ulåst tildeling flyttes til
@@ -203,6 +213,8 @@ løfte. Realiserer UJ-1, UJ-2 og UJ-3.
 #### FR-4: Kontrollere en kandidat (Må · SCRUM-24, SCRUM-25, SCRUM-26)
 Systemet kontrollerer en kandidat mot R1–R5 i den hypotetiske sluttplanen.
 - Resultatet for A02–A08 og V01 i hovedeksemplet stemmer med demoscenarioets tabell.
+  Nøkkeltilfelle: A02 og A03 oppfyller scenarioreglene, A04–A08 har regelavvik
+  (blant annet A05 med 8 timer hvile, R4) og V01 er uavklart (R2).
 - Grenseverdier stemmer: nøyaktig 11 timer hvile og nøyaktig 40 timer består;
   slutt lik start er ikke overlapp.
 - Ved kjent kollisjon vises R3-bruddet, og hvile kan markeres som ikke vurdert.
@@ -238,7 +250,9 @@ søkegrense 1, omfordeling med én flytting. Søket følger
 
 #### FR-9: Søke med søkegrense (Må · SCRUM-32, SCRUM-37)
 Lederen velger søkegrense 0 eller 1 (standard 1) og starter søket.
-- F1–F4 gir forventet resultat.
+- F1–F4 gir forventet resultat. Nøkkeltilfelle (F2): der B flyttes fra Y til X
+  og C dekker Y, utelates forslaget ved søkegrense 0 og vises som komplett ved
+  søkegrense 1 bare når begge vakter er dekket og alle berørte består R1–R5.
 - Bare komplette alternativer med full dekning og bestått kontroll for alle
   berørte rangeres som løsninger.
 
@@ -268,7 +282,7 @@ hvile før og etter, konsekvenser for andre og manglende opplysninger.
 
 #### FR-13: Prioritere sorteringskriterier (Må · SCRUM-35)
 Lederen aktiverer og ordner P1 og P2. Standard er bare P1.
-- S1: P1 gir A02 før A03; P2 gir A03 før A02.
+- S1: P1 gir A02 (24 → 32 t) før A03 (32 → 40 t); P2 gir A03 før A02.
 - Endret sortering endrer ikke kontrollstatus eller planen.
 - Valgte kriterier vises sammen med rangeringen.
 
@@ -348,6 +362,9 @@ Bytte til et forhåndslaget datasett, vise endringer og vurdere på nytt, som i 
 
 ### 4.7 Økonomisk sammenligning (Må)
 
+FR-24 ble lagt til 30.10.26 etter FR-22 og FR-23 og har beholdt nummeret av
+hensyn til Jira-saker, commits og tester som viser til det.
+
 #### FR-24: Anslått kostnad per alternativ (Må · SCRUM-60)
 Odin valgte 30.10.26 anslått kostnad med syntetiske satser og tillegg.
 - Vis kostnad for alle berørte vakttildelinger i alternativet, kostnad for
@@ -358,6 +375,9 @@ Odin valgte 30.10.26 anslått kostnad med syntetiske satser og tillegg.
   ikke regelstatus eller sortering etter P1/P2. Fair fordeling er et eget hensyn;
   P1/P2 og historikk gir ikke en full rettferdighetsmodell.
 - Kontrolleres mot O1–O5 i [kostnadsanslaget](../../../../docs/kostnadsanslag.md).
+  Nøkkeltilfelle (O2): B flyttes fra Y (8 t, sats 200) til X med tillegg 25, og
+  C dekker Y til sats 180. Referansen er 1 600 NOK, nytt anslag 3 240 NOK og
+  differansen +1 640 NOK.
   Formelen og kontrolltilfellene er Codex sin konkretisering, ikke en modell
   for reell lønn, overtid, tariff eller full arbeidsgiverkostnad.
 
@@ -365,9 +385,13 @@ Odin valgte 30.10.26 anslått kostnad med syntetiske satser og tillegg.
 
 #### FR-22: Låse tildelinger i grensesnittet (Bør · SCRUM-37)
 Lederen låser og låser opp framtidige tildelinger; tidligere søk blir utdatert.
+- Når en tildeling låses, foreslås den ikke flyttet i neste søk, og et søk
+  kjørt før låsingen merkes utdatert.
 
 #### FR-23: Varig beslutningslogg (Bør · SCRUM-54)
 Valgfri, avslått som standard, frivillig begrunnelse, som i D5–D7.
+- Uten aktivering lagres ingenting utover økten. Når loggen er aktivert, finnes
+  et registrert valg fortsatt etter at fanen er lukket og åpnet på nytt.
 Utsettes til den komplette demoflyten er testet. D5s bevaring i økten er
 fortsatt Må gjennom FR-15/20; varig lagring og overgangene i D6–D7 er Bør.
 
@@ -464,10 +488,11 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 - **SM-2 Kjerneflyten fungerer fra start til slutt:** UJ-1, UJ-2 og UJ-3 kan
 gjennomføres med demodataene og dekkes av automatiske tester, inkludert F5–F7,
 D2–D5, D8 og M1–M2. Validerer FR-1 til FR-17 og FR-20/21.
-- **SM-6 Etterprøvbart kostnadsanslag:** O1–O5 gir forventede beløp og
-  uavklart-status uten å endre P1/P2 eller regelstatus. Validerer FR-24.
 - **SM-3 Sensor får appen til å kjøre:** En person utenfor gruppen følger README
   på en ren maskin og kjører UJ-1 på under 20 minutter. Validerer NFR-1.
+- **SM-6 Etterprøvbart kostnadsanslag:** O1–O5 gir forventede beløp og
+  uavklart-status uten å endre P1/P2 eller regelstatus. Validerer FR-24.
+  (SM-6 ble lagt til etter SM-4 og SM-5 og har beholdt nummeret.)
 
 **Sekundære**
 - **SM-4 Forklaringer følger dataene:** Alle tall og statuser i standard- og
