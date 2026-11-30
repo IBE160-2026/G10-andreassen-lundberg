@@ -31,11 +31,14 @@ så mye som mulig for å fullføre prosjektet før leveringen rundt 15.12.
 - `f5e8af0`: `App.tsx` delt fra 430 til 279 linjer i `views/`, `components/` og `format.ts`
   (U4 steg 1). 25 enhetstester og 10 e2e-tester består uendret; lint og bygg grønne.
 - `36dbf73`: Stian valgte `claude-haiku-5-5` som standardmodell (erstatter `claude-opus-5-5`).
-- Grenen er pushet og PR åpnet etter Stians godkjenning.
+- Grenen er pushet som PR #7 og merget til `main` som `df754f6` etter Stians godkjenning;
+  CI grønn på PR og på `main`. PR-en er merget uten menneskelig gjennomgang i GitHub.
 - Jira er ikke endret; kommentarer med commit-ID gjenstår.
 
 ### Åpne punkter
 - Egen kostnadsgrense for KI-forklaringen utover 20 kall per økt er ikke vedtatt.
 - KI-forklaringen er ikke prøvd mot ekte API med nøkkel.
 - `useSession`-hook (U4 steg 2) er ikke gjort.
-- Jira SCRUM-39/41/59/43/48 må kommenteres med commit-ID etter push.
+- Jira SCRUM-39/41/59/43/48 må kommenteres med commit-ID (`df754f6`).
+- PR #7 har ingen menneskelig gjennomgang; Odins gjennomgang i ettertid vil styrke sporet.
+- KI-forklaringen er ikke prøvd mot ekte API.
