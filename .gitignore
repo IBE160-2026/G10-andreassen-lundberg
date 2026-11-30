@@ -60,3 +60,6 @@ tmp/
 *.swp
 *.swo
 *~
+
+# Lokale KI-worktrees
+.claude/worktrees/
