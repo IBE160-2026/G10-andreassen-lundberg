@@ -60,6 +60,20 @@ Samme kontroller i Bash (macOS, Linux eller Git Bash på Windows), fra repoets r
 
 Oppstartskommandoene over virker også i Bash.
 
+**Ende-til-ende-tester (valgfritt):** Playwright kjører demoflyten i README mot
+faktisk backend og frontend. Testene starter egne servere på port 8110 og 5190,
+så de kan kjøres mens utviklingsserverne er i gang. Første gang må nettleseren
+lastes ned (om lag 110 MB):
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run e2e
+```
+
+Testene ligger i [`frontend/e2e/`](frontend/e2e/demoflyt.spec.ts) og er holdt
+utenfor `npm test`, fordi de krever nettleser og kjørende backend.
+
 **Miljøvariabler:** se [`backend/.env.example`](backend/.env.example). Alle er
 valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
@@ -94,8 +108,17 @@ Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
 Codex på Odins mandat 08.11.2026. Vurderingstidspunktet kommer fra datasettet,
 ikke dagens dato. Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
-«Forklar forskjellen» gir en beregnet standardforklaring og en tydelig
-reservemelding. Språkmodell og leverandør er fortsatt ikke implementert.
+«Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på
+(se under) skrives forklaringen av en språkmodell, kontrolleres mot
+regelresultatet og merkes som KI-generert; ellers vises standardforklaringen
+med en melding om hvorfor.
+
+**Slå på KI-forklaring (valgfritt):** kopier `backend/.env.example` til
+`backend/.env`, sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
+`VAKTMATCH_LLM_API_KEY=<din Anthropic-nøkkel>` (eller bruk `ANTHROPIC_API_KEY`),
+og start backend på nytt. `/api/health` viser da `"explainer": "anthropic"`.
+Standardmodellen er `claude-haiku-5-5` (billigst og raskest; kan byttes med `VAKTMATCH_LLM_MODEL`). Tidsavbruddet er 10 s, og hver
+nettleserøkt kan bruke høyst 20 KI-kall. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19).
 
 Se [HTTP-kontrakten](docs/api-demoflyt.md),
 [kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md) og

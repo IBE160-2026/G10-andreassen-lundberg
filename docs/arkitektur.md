@@ -29,7 +29,7 @@ frontend (React)  ──HTTP /api──▶  api  ──▶  data      (leser dat
 | `backend/src/vaktmatch/rules` | Rene R1–R5-kontroller, søk 0/1, dekning, sortering P1/P2, historikk og syntetisk kostnad. | Datamodellene fra `data` | Gjøre I/O, kalle KI eller avhenge av FastAPI. |
 | `backend/src/vaktmatch/explain` | Forklaring i fast svarformat. Regelbasert standard; språkmodell bak samme grensesnitt (`Explainer`). | Resultater fra `rules` | Endre status, rangering eller valg. Være nødvendig for at appen virker. |
 | `backend/src/vaktmatch/api` | HTTP-endepunkter under `/api`; setter sammen lagene. | Alle lag over | Inneholde regellogikk. |
-| `frontend/src` | Visning, innstillinger og lederens valg. `api.ts` er eneste sted med kall mot backend. | `/api` | Beregne regelstatus selv. |
+| `frontend/src` | Visning, innstillinger og lederens valg. `api.ts` er eneste sted med kall mot backend. `App.tsx` eier tilstand og handlinger; `views/` har én fil per visning, `components/` delte visningsdeler og `format.ts` formatering. | `/api` | Beregne regelstatus selv. |
 
 Grensene gjør at en senere samtaleassistent kan bruke de samme funksjonene i
 `data`, `rules` og `explain` uten å gå via grensesnittet (jf. «Tilrettelegging
@@ -42,6 +42,34 @@ Innstillinger leses fra miljøvariabler med prefikset `VAKTMATCH_`
 `.env` er ignorert av Git; [`backend/.env.example`](../backend/.env.example)
 viser tilgjengelige variabler uten verdier. Uten språkmodellnøkkel brukes
 regelbaserte forklaringer, så kjerneflyten krever ingen konto eller nøkkel.
+
+## KI-forklaring (FR-18, FR-19)
+
+«Forklar forskjellen» (`POST /api/explain`) går alltid via `Explainer`. Uten
+`VAKTMATCH_LLM_PROVIDER=anthropic` og nøkkel brukes `RuleBasedExplainer`; ellers
+`ClaudeExplainer` (`explain/llm.py`). KI-handlingen er én: å formulere
+forskjellen mellom det undersøkte og det øverst rangerte alternativet.
+
+- **Input:** bare ferdige kontrollfakta for de to alternativene (status, rang,
+  P1/P2, uketimer, regelstatuser, berørte personer og vakter, kostnad og
+  mangler). Ikke hele datasettet, og ingen personopplysninger utover syntetiske ID-er.
+- **Output:** strukturert JSON med de fire faste feltene, tvunget med
+  `output_config.format` (JSON-skjema).
+- **Kontroll ved kjøring:** svaret forkastes hvis det nevner personer eller
+  vakter fra datasettet som ikke er i faktaene, tall som ikke finnes i dem
+  (utenom avledede timeendringer og faste regelgrenser), statusord ingen kontroll
+  har, en annen rang enn kandidatens, eller hvis det korte svaret ikke oppgir
+  alternativets egen status. Da vises standardforklaringen med «KI-svaret ble
+  ikke brukt».
+- **Grenser:** 10 s tidsavbrudd for hele kallet (ingen nye forsøk) og høyst 20
+  KI-kall per nettleserøkt (`session_id` per fane, telles i minnet). Begge kan
+  endres med miljøvariabler. Ved tidsavbrudd, modellfeil, avslag eller brukt
+  kvote vises standardforklaringen med en melding om hvorfor.
+- **Merking:** svaret har `mode` (`ki` eller `standard`) og `source`. Frontend
+  viser «KI-forklaring · generert av språkmodell» eller standardoverskriften.
+- **Test:** `tests/test_llm_explain.py` bruker en falsk klient uten nettverk og
+  nøkkel. Kontrollen er en avgrenset tekstsjekk, ikke en fullstendig
+  faktaverifisering; formuleringer uten tall eller ID-er kan fortsatt være upresise.
 
 ## Data
 
@@ -85,8 +113,13 @@ er implementert; varig logg er fortsatt utsatt.
 
 ## Avvik og åpne punkter
 
-- Språkmodell er ikke valgt (SCRUM-59); `get_explainer` faller alltid tilbake
-  til regelbasert inntil en leverandør er implementert.
+- Modell og leverandør (SCRUM-59, PRD §9 spørsmål 3): Anthropic med
+  `claude-haiku-5-5` som standard. Stian valgte Haiku 30.11.2026 etter Claude
+  Codes anbefaling, fordi oppgaven er fire korte felt fra ferdige kontrollfakta,
+  svaret kontrolleres uansett, og Haiku er raskest og billigst (anslått under
+  $0,001 per forklaring, ikke målt). Første implementasjon samme dag brukte
+  `claude-opus-5-5`. Modellen kan byttes med `VAKTMATCH_LLM_MODEL`. En egen
+  kostnadsgrense utover høyst 20 kall per økt er ikke vedtatt.
 - Den responsive appen bruker DESIGN.md/EXPERIENCE.md fra SCRUM-47, med native
   kontroller, synlig fokus og eksplisitte demohandlinger.
 - Søket er avgrenset til ett målskift/en manglende plass og høyst én flytting.

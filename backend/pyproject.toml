@@ -10,6 +10,7 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "tzdata>=2025.2",
+    "anthropic>=2.15.0",
 ]
 
 [dependency-groups]

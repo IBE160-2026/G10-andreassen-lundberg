@@ -7,9 +7,9 @@ from pydantic import BaseModel
 
 from .. import __version__
 from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
-from ..data.schema import Dataset, utc
+from ..data.schema import Absence, Dataset, utc
 from ..explain import Explainer
-from ..explain.demoflow import compare_explanation, explain_evaluation
+from ..explain.demoflow import explain_evaluation
 from ..rules.engine import active_plan, control_person, coverage, evaluate
 from .models import (
     AbsencePreviewRequest,
@@ -164,8 +164,6 @@ def simulate_absence(body: AbsenceRequest, repository: Repository) -> dict:
     if absence not in absences:
         absences.append(absence)
     absences = sorted(set((a.employee_id, a.shift_id) for a in absences))
-    from ..data.schema import Absence
-
     active_absences = [Absence(employee_id=eid, shift_id=sid) for eid, sid in absences]
     return {
         "dataset_id": dataset.dataset.id,
@@ -212,8 +210,8 @@ def preview_absence(body: AbsencePreviewRequest, repository: Repository) -> dict
     return {"start": start, "end": end, "affected": affected}
 
 
-def run_evaluation(body, repository):
-    dataset = load_basis(body, repository)
+def run_evaluation(body, repository, dataset=None):
+    dataset = dataset or load_basis(body, repository)
     if not any(s.id == body.target_shift_id for s in dataset.shifts):
         raise HTTPException(422, "Målskiftet finnes ikke i dette datasettet.")
     return explain_evaluation(
@@ -227,17 +225,25 @@ def evaluate_request(body: EvaluationRequest, repository: Repository) -> dict:
 
 
 @router.post("/explain", response_model=ExplanationResponse)
-def explain_request(body: ExplanationRequest, repository: Repository) -> dict:
-    result = run_evaluation(body, repository)
+def explain_request(
+    body: ExplanationRequest, repository: Repository, explainer: ExplainerDep
+) -> dict:
+    dataset = load_basis(body, repository)
+    result = run_evaluation(body, repository, dataset)
     alternative = next((a for a in result["alternatives"] if a["id"] == body.alternative_id), None)
     if alternative is None:
         raise HTTPException(422, "Alternativet finnes ikke på dette grunnlaget. Kjør ny vurdering.")
     reference = next((a for a in result["alternatives"] if a["rank"] == 1), None)
-    explanation = compare_explanation(alternative, reference, body.criteria)
+    # Forklaringen får ferdige kontrollresultater og kan ikke endre dem (FR-19).
+    known_ids = {e.id for e in dataset.employees} | {s.id for s in dataset.shifts}
+    mode, message, explanation = explainer.explain_difference(
+        alternative, reference, body.criteria, body.session_id, known_ids
+    )
     return exact(
         {
-            "mode": "standard",
-            "message": "KI-forklaring er ikke tilgjengelig. Standardforklaringen vises fortsatt.",
+            "mode": mode,
+            "source": explainer.name if mode == "ki" else "regelbasert",
+            "message": message,
             "explanation": explanation,
             "reference_id": reference["id"] if reference else None,
         }

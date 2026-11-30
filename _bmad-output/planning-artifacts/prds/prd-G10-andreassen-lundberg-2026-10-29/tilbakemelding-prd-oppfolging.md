@@ -18,6 +18,24 @@ beslutninger.
 Hoppet over spørsmål 2 i §9 er allerede forklart i teksten. Interne lenker
 fungerer ifølge tilbakemeldingen. Ingen av delene er endret.
 
+## Rettet 30.11.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 30.11.2026, på Stians oppdrag. Rettelsene er
+redaksjonelle. De endrer ikke omfang, prioritet eller hvem som har tatt
+beslutningene.*
+
+| Punkt | Rettelse i PRD-en |
+|---|---|
+| 4.4 Beslutningsspor i kravtekst | Opphav er fjernet fra kravteksten i FR-10, FR-15 og FR-18 og fra innledningene til §4.6 og FR-24. Tabellen i §7.2 har fått en egen kolonne for opphav og nye rader for valg i økten (FR-15) og grenser for KI-kontrollen (FR-19). Krediteringen er uendret. |
+| 4.4 §10 | Beslutningsteksten er erstattet av en liste med ni antakelser (A-1–A-9), hver med berørte krav og grunnlag. |
+| 4.4 Status | Frontmatter er satt til `status: draft` til spørsmål 3–5 i §9 er lukket. |
+| 4.5 UJ-1 | UJ-1 slutter når Kari velger A03. Kostnad, tilbud, datasettbytte og neste fravær er flyttet til en ny UJ-5. UJ-2 og UJ-3 har fått konstruerte eksempelpersoner (Jonas og Amira). Koblingene i FR-3, §4.6, §4.7 og SM-2 viser til UJ-5. |
+| 4.3 Tall for KI-kontrollen | FR-19 har fått 10 s tidsavbrudd, høyst 20 kall per økt og meldingen «KI-svaret ble ikke brukt» ved avvik. Merket som implementert 30.11.2026 av Claude Code på Stians oppdrag (SCRUM-39/41). Spørsmål 3 i §9 er merket som foreslått lukket og avventer bekreftelse. |
+
+Fortsatt åpent: 4.1 (kuttlinje og dato for FR-18) avhenger av om
+KI-implementasjonen blir godkjent. Spørsmål 3–5 i §9 må lukkes av gruppen før
+status kan settes tilbake til `final`.
+
 ## Krever beslutning (Odin og Stian)
 
 | Punkt | Hva tilbakemeldingen ber om | Forslag til beslutning | Avhenger av |
