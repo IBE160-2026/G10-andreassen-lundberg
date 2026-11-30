@@ -22,7 +22,7 @@ class Settings(BaseSettings):
         default=None,
         validation_alias=AliasChoices("VAKTMATCH_LLM_API_KEY", "ANTHROPIC_API_KEY"),
     )
-    llm_model: str = "claude-opus-5-5"
+    llm_model: str = "claude-haiku-5-5"
     # Grensene kommer fra faglærers PRD-tilbakemelding (punkt 4.3).
     llm_timeout_seconds: float = Field(default=10.0, gt=0)
     llm_max_calls_per_session: int = Field(default=20, ge=0)

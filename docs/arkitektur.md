@@ -113,11 +113,13 @@ er implementert; varig logg er fortsatt utsatt.
 
 ## Avvik og åpne punkter
 
-- Modell og leverandør (SCRUM-59, PRD §9 spørsmål 3) er implementert som et
-  forslag fra Claude Code 30.11.2026: Anthropic med `claude-opus-5-5` som
-  standard, valgt fordi det er Anthropics anbefalte standardmodell. Modellen kan
-  byttes med `VAKTMATCH_LLM_MODEL`. Valget og en eventuell kostnadsgrense er ikke
-  vedtatt av gruppen.
+- Modell og leverandør (SCRUM-59, PRD §9 spørsmål 3): Anthropic med
+  `claude-haiku-5-5` som standard. Stian valgte Haiku 30.11.2026 etter Claude
+  Codes anbefaling, fordi oppgaven er fire korte felt fra ferdige kontrollfakta,
+  svaret kontrolleres uansett, og Haiku er raskest og billigst (anslått under
+  $0,001 per forklaring, ikke målt). Første implementasjon samme dag brukte
+  `claude-opus-5-5`. Modellen kan byttes med `VAKTMATCH_LLM_MODEL`. En egen
+  kostnadsgrense utover høyst 20 kall per økt er ikke vedtatt.
 - Den responsive appen bruker DESIGN.md/EXPERIENCE.md fra SCRUM-47, med native
   kontroller, synlig fokus og eksplisitte demohandlinger.
 - Søket er avgrenset til ett målskift/en manglende plass og høyst én flytting.

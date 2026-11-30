@@ -58,7 +58,7 @@ def scenario():
 
 
 def explainer(client, timeout=2.0, max_calls=20):
-    return ClaudeExplainer(client, "claude-opus-5-5", timeout, max_calls)
+    return ClaudeExplainer(client, "claude-haiku-5-5", timeout, max_calls)
 
 
 def run(explainer_, scenario, session="s1"):
@@ -78,7 +78,7 @@ def test_accepted_answer_is_shown_as_ki(scenario):
     assert text == GOOD
     assert "språkmodell" in message
     call = client.messages.calls[0]
-    assert call["model"] == "claude-opus-5-5"
+    assert call["model"] == "claude-haiku-5-5"
     assert call["output_config"]["format"]["type"] == "json_schema"
     # Modellen får bare kontrollfakta, ikke hele datasettet.
     prompt = call["messages"][0]["content"]

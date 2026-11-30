@@ -117,7 +117,7 @@ med en melding om hvorfor.
 `backend/.env`, sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
 `VAKTMATCH_LLM_API_KEY=<din Anthropic-nøkkel>` (eller bruk `ANTHROPIC_API_KEY`),
 og start backend på nytt. `/api/health` viser da `"explainer": "anthropic"`.
-Standardmodellen er `claude-opus-5-5`. Tidsavbruddet er 10 s, og hver
+Standardmodellen er `claude-haiku-5-5` (billigst og raskest; kan byttes med `VAKTMATCH_LLM_MODEL`). Tidsavbruddet er 10 s, og hver
 nettleserøkt kan bruke høyst 20 KI-kall. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19).
 
 Se [HTTP-kontrakten](docs/api-demoflyt.md),
