@@ -60,3 +60,7 @@ tmp/
 *.swp
 *.swo
 *~
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
