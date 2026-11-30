@@ -1,8 +1,8 @@
 ---
 title: VaktMatch – PRD
-status: final
+status: draft
 created: 2026-10-29
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # PRD: VaktMatch
@@ -13,7 +13,12 @@ Oppdatert av Codex 30.10.26 etter Odins valg av en komplett, avgrenset demoflyt
 og presisering av merverdien. Kilde og endringer står i §7.2. Dette er ingen
 ny felles detaljgodkjenning eller full godkjenning av alle PRD-krav.
 Kilde- og Jira-avstemming er utført av Codex 31.10.26 i SCRUM-46; se
-[kontrollgrunnlaget](../../../../docs/scrum-46-prd-avstemming.md).)*
+[kontrollgrunnlaget](../../../../docs/scrum-46-prd-avstemming.md).
+Redaksjonelt omarbeidet av Claude Code 30.11.26 på Stians oppdrag etter
+faglærers tilbakemelding (punkt 4.4 og 4.5): beslutningsopphav er samlet i
+§7.2, brukerreisene er delt og status er satt til `draft` til spørsmål 3–5 i
+§9 er lukket. Omfang og prioriteter er uendret; se
+[oppfølgingen](tilbakemelding-prd-oppfolging.md).)*
 
 ## 0. Formål og grunnlag
 
@@ -86,47 +91,56 @@ som lager hele turnuser over lengre perioder.
 
 ### 2.3 Brukerreiser
 
-Kari er en konstruert eksempelperson, ikke en intervjuet bruker.
+Kari, Jonas og Amira er konstruerte eksempelpersoner, ikke intervjuede brukere.
+Alle tre er skiftledere på den samme fiktive arbeidsplassen.
 
 - **UJ-1. Kari finner en erstatter før vakten starter.**
-  Kari er skiftleder på en fiktiv arbeidsplass. Onsdag kl. 07.00 melder A01 seg
-  syk fra vakten 08.00–16.00. Kari åpner VaktMatch på mobilen, velger A01 og
-  vakten, og trykker «Simuler fravær». Vakten vises som udekket. Hun trykker
-  «Finn alternativer». Sammenligningen viser at A02 og A03 oppfyller
-  scenarioreglene, mens A04–A08 har regelavvik og V01 er uavklart. Med P1 står
-  A02 først (32 timer mot 40). Kari bytter til P2 og ser at A03 kommer først.
-  Hun undersøker A03, leser forklaringen og ser at ingen andre vakter flyttes.
-  Hun markerer A03 som valgt. Vaktlisten er uendret; Kari ringer A03 selv.
-  Hun kan simulere tilbud og svar. En aksept vises separat fra regelstatus og
-  gjennomfører ingen vaktendring. Kostnadsanslaget viser syntetiske satser,
-  tillegg og forskjellen fra gjeldende grunnlag. Ved et nytt fravær bruker hun
-  samme flyt på gjeldende data; en tidligere løsning regnes først som innført
-  når en separat demooppdatering viser den nye bemanningen.
+  Onsdag kl. 07.00 melder A01 seg syk fra vakten 08.00–16.00. Kari åpner
+  VaktMatch på mobilen, velger A01 og vakten, og trykker «Simuler fravær».
+  Vakten vises som udekket. Hun trykker «Finn alternativer». Sammenligningen
+  viser at A02 og A03 oppfyller scenarioreglene, mens A04–A08 har regelavvik og
+  V01 er uavklart. Med P1 står A02 først (32 timer mot 40). Kari bytter til P2
+  og ser at A03 kommer først. Hun undersøker A03, leser forklaringen og ser at
+  ingen andre vakter flyttes. Hun markerer A03 som valgt. Vaktlisten er
+  uendret. Reisen slutter her; det som skjer etter valget, står i UJ-5.
   **Kanttilfelle:** Kari undersøker A05 og ser at hvilen før vakten bare er
   8 timer (R4). A05 kan ikke velges som bestått alternativ.
 
-- **UJ-2. Ingen direkte erstatter, men én flytting løser det.**
-  Som UJ-1, men ingen ledig person oppfyller reglene. Med søkegrense 0 viser
-  VaktMatch «Ingen direkte erstatter innenfor scenarioreglene». Kari setter
-  søkegrensen tilbake til 1 og søker på nytt. Nå vises et forslag der B flyttes fra en
-  annen vakt og C dekker vakten B forlater. Begge vakter er dekket og alle
-  berørte består R1–R5. Konsekvensene for B og C vises separat.
+- **UJ-2. Jonas finner ingen direkte erstatter, men én flytting løser det.**
+  Jonas har det samme utgangspunktet som Kari i UJ-1, men ingen ledig person
+  oppfyller reglene. Med søkegrense 0 viser VaktMatch «Ingen direkte erstatter
+  innenfor scenarioreglene». Jonas setter søkegrensen tilbake til 1 og søker
+  på nytt. Nå vises et forslag der B flyttes fra en annen vakt og C dekker
+  vakten B forlater. Begge vakter er dekket og alle berørte består R1–R5.
+  Konsekvensene for B og C vises separat.
   **Kanttilfelle:** Ingen kan dekke vakten B forlater. Forslaget vises som
   delvis dekning med den nye udekkede vakten synlig, og rangeres ikke som en
   komplett løsning.
 
-- **UJ-3. En mulig kandidat mangler opplysninger.**
+- **UJ-3. Amira ser at en mulig kandidat mangler opplysninger.**
   A02 og A03 er utilgjengelige. V01 har riktig kompetanse, men tilgjengeligheten
   er ikke registrert. VaktMatch viser V01 som uavklart med teksten
   «Tilgjengelighet for V01 må avklares», og sier ikke at ingen kan ta vakten.
-  Kari laster et forhåndslaget, komplettert datasett. Endringen og ny kontroll
-  vises før V01 presenteres som ferdig vurdert; gamle valg og svar gir ikke
-  automatisk aksept på den nye dataversjonen.
+  Amira laster et forhåndslaget, komplettert datasett. Endringen og ny kontroll
+  vises før V01 presenteres som ferdig vurdert.
 
 - **UJ-4. Sensor kjører appen.**
   Sensor kloner repoet, følger README og starter backend og frontend uten konto
   eller nøkkel. Sensor kjører UJ-1 og UJ-2 med demodataene, prøver feil input
   (for eksempel ingen valgt vakt) og kjører testene slik README beskriver.
+
+- **UJ-5. Kari følger opp valget, kostnaden og neste fravær.**
+  Fortsettelse av UJ-1 etter at Kari har valgt A03. Kostnadsanslaget for
+  alternativene viser syntetiske satser, tillegg og forskjellen fra gjeldende
+  grunnlag. Kari simulerer et tilbud til A03 og velger svaret med en
+  demohandling. En aksept vises separat fra regelstatus og gjennomfører ingen
+  vaktendring; Kari ringer A03 selv. Deretter laster hun et forhåndslaget,
+  oppdatert datasett. Endringsoversikten og en ny vurdering vises, og det
+  tidligere valget og svaret står som historikk på gammel dataversjon uten å
+  gi automatisk aksept. Ved et nytt fravær bruker hun samme flyt på gjeldende
+  data; en tidligere løsning regnes først som innført når en separat
+  demooppdatering viser den nye bemanningen.
+  (UJ-5 ble skilt ut fra UJ-1 30.11.26 og har fått nummeret etter UJ-4.)
 
 ## 3. Begreper
 
@@ -193,7 +207,7 @@ Lederen ser ansatte, vakter og bemanningsbehov for arbeidsuken.
 
 #### FR-3: Simulere fravær (Må · SCRUM-22)
 Lederen velger en ansatt og en vakt i arbeidsuken og simulerer fravær.
-Realiserer UJ-1.
+Realiserer UJ-1; gjentatt fravær realiserer UJ-5.
 - Den fraværende teller ikke som bemanning, og målskiftet vises som udekket (D1).
 - Handlingen endrer ikke datasettfilen.
 - Flyten kan gjentas for et nytt fravær, med ett målskift om gangen. Tidligere
@@ -261,7 +275,7 @@ Historikk, påbegynte vakter og låste tildelinger foreslås ikke flyttet.
 - Vurderingstidspunktet kommer fra datasettet, ikke maskinens klokke.
 - Målskift som har startet, gir søkestatus «Ikke kjørt – utenfor omfang».
 - I Må-versjonen kommer låser fra datasettet. At lederen kan låse og låse opp i
-  grensesnittet, er Bør (FR-22). Besluttet av Stian 29.10.26.
+  grensesnittet, er Bør (FR-22).
 
 #### FR-11: Vise dekning og søkestatus hver for seg (Må · SCRUM-31, SCRUM-38)
 Systemet viser dekning, kontrollstatus og søkestatus separat.
@@ -298,7 +312,7 @@ markere et alternativ som valgt i den aktive økten.
 - Et alternativ med regelavvik eller uavklart status kan ikke markeres som et
   bestått valg.
 - Valget lever bare i økten og forsvinner når fanen lukkes. Lagring er Bør
-  (FR-23). Besluttet av Stian 29.10.26 og videreført av Odin 30.10.26.
+  (FR-23).
 - Ved datasettbytte beholdes tidligere valg som historikk på gammel
   dataversjon. De vises ikke som gjeldende før ny kontroll (D8).
 
@@ -327,10 +341,9 @@ med det øverst rangerte.
 - Modellen får bare kontrollresultatet, prioriteringen og relevante data som input.
 - Svaret har faste felt: kort svar, avveining, konsekvenser og usikkerhet.
 - Testene kjører med en testmodus uten modellkall og uten nøkkel.
-- Handlingen er «Forklar forskjellen» fra demoscenarioet (besluttet av Stian
-  29.10.26, videreført av Odin 30.10.26). Flere faste handlinger kan vurderes
-  senere gjennom samme grensesnitt; de er ikke påkrevd nå. Modell og
-  leverandør avgjøres i SCRUM-59.
+- Handlingen er «Forklar forskjellen» fra demoscenarioet. Flere faste
+  handlinger kan vurderes senere gjennom samme grensesnitt; de er ikke påkrevd
+  nå. Modell og leverandør avgjøres i SCRUM-59.
 - Hvis det undersøkte alternativet allerede er øverst, skal teksten si dette
   uten å konstruere en forskjell. Kostnadsopplysninger kommer bare fra FR-24,
   og uavklart kostnad omtales som uavklart.
@@ -340,11 +353,19 @@ med det øverst rangerte.
 - Uten nøkkel, ved tidsavbrudd eller ved modellfeil vises standardforklaringen,
   og brukeren får vite det.
 - En test sjekker at tall og statuser i KI-svaret samsvarer med kontrollresultatet.
+- Grenser: tidsavbrudd 10 sekunder per modellkall og høyst 20 modellkall per
+  økt. Når grensen er nådd, vises standardforklaringen.
+- Kontroll mens appen kjører: et KI-svar med tall eller statuser som avviker
+  fra kontrollresultatet, forkastes. Standardforklaringen vises sammen med
+  meldingen «KI-svaret ble ikke brukt».
+- Tallene er fra faglærers tilbakemelding 12.11.26 og ble implementert
+  30.11.2026 av Claude Code på Stians oppdrag, se SCRUM-39/41. De er ikke
+  bekreftet som gruppebeslutning (§9, spørsmål 3).
 
 ### 4.6 Tilbud og oppdatering (Må)
 
 Bygges etter sammenligningskjernen, men inngår i førsteversjonens ferdige
-demoflyt. Odin valgte denne avgrensningen 30.10.26; se §7.2.
+demoflyt; opphav står i §7.2. Realiserer UJ-5 og, for komplettert datasett, UJ-3.
 
 #### FR-20: Simulere tilbud og svar (Må · SCRUM-52)
 Tilbud sendt, venter, akseptert og avslått for valgt alternativ, som i F5–F7.
@@ -363,10 +384,10 @@ Bytte til et forhåndslaget datasett, vise endringer og vurdere på nytt, som i 
 ### 4.7 Økonomisk sammenligning (Må)
 
 FR-24 ble lagt til 30.10.26 etter FR-22 og FR-23 og har beholdt nummeret av
-hensyn til Jira-saker, commits og tester som viser til det.
+hensyn til Jira-saker, commits og tester som viser til det. Realiserer UJ-5.
 
 #### FR-24: Anslått kostnad per alternativ (Må · SCRUM-60)
-Odin valgte 30.10.26 anslått kostnad med syntetiske satser og tillegg.
+Anslått kostnad med syntetiske satser og tillegg; opphav står i §7.2.
 - Vis kostnad for alle berørte vakttildelinger i alternativet, kostnad for
   tilsvarende tildelinger i gjeldende grunnlag og differansen i NOK.
 - Timer, syntetiske satser og tillegg, dataversjon og modellens begrensninger
@@ -378,8 +399,8 @@ Odin valgte 30.10.26 anslått kostnad med syntetiske satser og tillegg.
   Nøkkeltilfelle (O2): B flyttes fra Y (8 t, sats 200) til X med tillegg 25, og
   C dekker Y til sats 180. Referansen er 1 600 NOK, nytt anslag 3 240 NOK og
   differansen +1 640 NOK.
-  Formelen og kontrolltilfellene er Codex sin konkretisering, ikke en modell
-  for reell lønn, overtid, tariff eller full arbeidsgiverkostnad.
+- Formelen er ikke en modell for reell lønn, overtid, tariff eller full
+  arbeidsgiverkostnad.
 
 ### 4.8 Senere utvidelser (Bør)
 
@@ -464,14 +485,16 @@ gjentas for neste fravær på gjeldende grunnlag.
 
 ### 7.2 Endringer fra product brief
 
-| Hva | I briefen | I PRD-en | Begrunnelse og opphav |
-|---|---|---|---|
-| Simulert tilbud og aksept | Del av førsteversjonen og suksesskriteriene. | Må i avgrenset demoformat (FR-20). | Stian prioriterte Bør 29.10.26. Odin valgte 30.10.26 å beholde en enkel simulering i sluttresultatet, bygget etter kjernen, for å vise hele avklaringsflyten. |
-| Datasettbytte med endringsoversikt | Del av førsteversjonen og suksesskriteriene. | Må med et begrenset sett forhåndslagde datasett (FR-21). | Odin valgte 30.10.26 komplett demoflyt med ny vurdering av oppdatert grunnlag, fremfor å la denne delen falle ut som Bør. Ingen generell import eller integrasjon. |
-| Varig beslutningslogg | Tidligere valgfri funksjon i MVP; briefen er nå samordnet. | Bør (FR-23); økttilstand er Må. | Stian prioriterte Bør 29.10.26. Odin valgte samme avgrensning 30.10.26 for å prioritere den komplette demoflyten før varig lagring. Erstatter tidligere omfang i briefens E30. |
-| Lederlåser i grensesnittet | Lederen kan låse tildelinger. | Låser fra datasettet er Må; låsing i grensesnittet er Bør (FR-22). | Holder kjernen liten. Foreslått av Claude Code, besluttet av Stian 29.10.26. |
-| KI-forklaring | KI forklarer avveininger, konsekvenser og usikkerhet. | Én avgrenset KI-handling (FR-18) i tillegg til standardforklaringen; flere kan vurderes senere. | Stians valg 29.10.26 videreføres av Odin 30.10.26. Merverdien av KI-tekst mot standardtekst er uavklart for VaktMatch; researchen avgjør ikke antallet handlinger. |
-| Morgenfravær og økonomi | Ett fravær i demoen; økonomisk sammenligning var ikke konkretisert. | Fravær ett etter ett (FR-3), anslått kostnad med syntetiske satser og tillegg (FR-24). | Odin presiserte merverdien 30.10.26 og valgte sekvensiell håndtering og kostnadsanslag. Samlet løsning for flere fravær utsettes. Beregningsdetaljer er konkretisert av Codex. |
+| Hva | I briefen | I PRD-en | Begrunnelse | Opphav |
+|---|---|---|---|---|
+| Simulert tilbud og aksept | Del av førsteversjonen og suksesskriteriene. | Må i avgrenset demoformat (FR-20). | En enkel simulering i sluttresultatet, bygget etter kjernen, viser hele avklaringsflyten. | Stian prioriterte Bør 29.10.26. Odin valgte Må 30.10.26. |
+| Datasettbytte med endringsoversikt | Del av førsteversjonen og suksesskriteriene. | Må med et begrenset sett forhåndslagde datasett (FR-21). | Komplett demoflyt med ny vurdering av oppdatert grunnlag, fremfor å la denne delen falle ut som Bør. Ingen generell import eller integrasjon. | Odin valgte 30.10.26. |
+| Varig beslutningslogg | Tidligere valgfri funksjon i MVP; briefen er nå samordnet. | Bør (FR-23); økttilstand er Må. | Den komplette demoflyten prioriteres før varig lagring. Erstatter tidligere omfang i briefens E30. | Stian prioriterte Bør 29.10.26. Odin valgte samme avgrensning 30.10.26. |
+| Valg bare i økten | Valg og simulerte svar beholdes i den aktive demoøkten. | Valget lever bare i fanen (FR-15). | Begrunnelsen er ikke dokumentert i kildene utover avgrensningen av varig logg (FR-23). | Besluttet av Stian 29.10.26, videreført av Odin 30.10.26. |
+| Lederlåser i grensesnittet | Lederen kan låse tildelinger. | Låser fra datasettet er Må; låsing i grensesnittet er Bør (FR-10, FR-22). | Holder kjernen liten. | Foreslått av Claude Code, besluttet av Stian 29.10.26. |
+| KI-forklaring | KI forklarer avveininger, konsekvenser og usikkerhet. | Én avgrenset KI-handling, «Forklar forskjellen» (FR-18), i tillegg til standardforklaringen; flere kan vurderes senere. | Merverdien av KI-tekst mot standardtekst er uavklart for VaktMatch; researchen avgjør ikke antallet handlinger. | Stians valg 29.10.26, videreført av Odin 30.10.26. |
+| Grenser for KI-kontrollen | Ikke omtalt. | 10 s tidsavbrudd, høyst 20 kall per økt, avvikende svar forkastes (FR-19). | Faglærers tilbakemelding 12.11.26 (punkt 4.3) ba om konkrete tall. | Foreslått av Claude Code 28.11.26 ut fra tilbakemeldingen og implementert 30.11.26 på Stians oppdrag. Ikke bekreftet som gruppebeslutning. |
+| Morgenfravær og økonomi | Ett fravær i demoen; økonomisk sammenligning var ikke konkretisert. | Fravær ett etter ett (FR-3), anslått kostnad med syntetiske satser og tillegg (FR-24). | Presisert merverdi: rask morgenhåndtering og økonomiske avveininger. Samlet løsning for flere fravær utsettes. | Odin presiserte merverdien og valgte 30.10.26. Formel og O1–O5 er Codex sin konkretisering (§10). |
 
 Kilde: Odins tilslutning til den anbefalte mellomvarianten og svar på de to
 omfangsspørsmålene i prosjektsamtalen 30.10.26. Dette er Odins valg innenfor
@@ -485,9 +508,9 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 - **SM-1 Ingen falske «oppfyller scenarioreglene»:** 0 av alle kontrolltilfellene
   gir bestått status til en kandidat som bryter en regel eller mangler data.
   Validerer FR-4, FR-5, FR-6.
-- **SM-2 Kjerneflyten fungerer fra start til slutt:** UJ-1, UJ-2 og UJ-3 kan
-gjennomføres med demodataene og dekkes av automatiske tester, inkludert F5–F7,
-D2–D5, D8 og M1–M2. Validerer FR-1 til FR-17 og FR-20/21.
+- **SM-2 Kjerneflyten fungerer fra start til slutt:** UJ-1, UJ-2, UJ-3 og UJ-5
+  kan gjennomføres med demodataene og dekkes av automatiske tester. UJ-5
+  omfatter F5–F7, D2–D5, D8 og M1–M2. Validerer FR-1 til FR-17 og FR-20/21.
 - **SM-3 Sensor får appen til å kjøre:** En person utenfor gruppen følger README
   på en ren maskin og kjører UJ-1 på under 20 minutter. Validerer NFR-1.
 - **SM-6 Etterprøvbart kostnadsanslag:** O1–O5 gir forventede beløp og
@@ -514,7 +537,7 @@ D2–D5, D8 og M1–M2. Validerer FR-1 til FR-17 og FR-20/21.
 | Nr. | Spørsmål | Ansvarlig | Tas opp igjen |
 |---|---|---|---|
 | 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? Omtrent 15. desember er muntlig utgangspunkt, med samtidig levering av applikasjon og rapport; dette er ikke en bekreftet frist. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Når faglærer svarer eller fristen publiseres skriftlig. |
-| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? | Odin (SCRUM-59) | Før FR-18 implementeres. |
+| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Foreslått lukket, avventer bekreftelse:** FR-18/19 ble implementert 30.11.2026 av Claude Code på Stians oppdrag (SCRUM-39/41) med grensene i FR-19. Modellvalget står i SCRUM-59. | Odin (SCRUM-59) | Når Odin og Stian har bekreftet modell og grenser. |
 | 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? | Stian (SCRUM-19) | I datamodellen. |
 | 5 | Hvilken type skiftleder skal scenarioet være troverdig for? | Begge | Ved UX-spesifikasjonen (SCRUM-47). |
 
@@ -527,12 +550,18 @@ planleggings- og skjelettoppgavene, ikke de øvrige implementeringssakene.
 
 ## 10. Antakelser
 
-Antakelsene i utkastet om låser (FR-10), økt (FR-15) og KI-handling (FR-18)
-ble besluttet av Stian 29.10.26. Omfangsendringene 30.10.26 er Odins valg,
-slik §7.2 beskriver.
+Kravene bygger på antakelsene under. De er ikke validert. Hvis en antakelse
+viser seg feil, må kravene den er knyttet til vurderes på nytt. Beslutninger og
+hvem som tok dem, står i §7.2.
 
-Kostnadsformel og kontrolltilfellene O1–O5 samt overgangene for sekvensielle
-fravær i M1–M2 er Codex sin konkretisering av disse valgene. De inngår i
-planleggings- og kontrollgrunnlaget, men er ikke særskilt detaljgodkjent av
-Odin eller en ny felles beslutning. Se [kostnadsanslaget](../../../../docs/kostnadsanslag.md)
-og [avstemmingen 30.10.26](reconcile-2026-10-30.md).
+| Nr. | Antakelse | Berører | Grunnlag og status |
+|---|---|---|---|
+| A-1 | En skiftleder får fraværsbeskjed kort før vaktstart og må finne en erstatter selv, ofte fra mobilen. | UJ-1, FR-3, NFR-2 | Briefen og researchrapporten. Hyppighet og tidsbruk er ikke validert med målgruppen (§2.1). |
+| A-2 | Lederen tar kontakt med erstatteren selv; VaktMatch trenger ikke sende tilbud eller endre vakter for å gi verdi. | UJ-5, FR-15, FR-20 | Produktprinsippet i briefen. Ikke prøvd med brukere. |
+| A-3 | Forenklede regler for hvile (R4) og timetall (R5) er gode nok til å demonstrere arbeidsflyten. | FR-4–FR-7 | Scenarioreglene i demoscenarioet. Ingen garanti for lovlighet (§6). |
+| A-4 | Ett syntetisk datasett for én fiktiv arbeidsplass med 8–10 ansatte og én vikar er representativt nok for demonstrasjonen. | FR-1, FR-21 | Briefens omfang. Ikke sammenlignet med reelle bemanningsdata. |
+| A-5 | Søk med høyst én flytting dekker de viktigste tilfellene i demoen. | FR-9, NFR-7 | [Forslag ved frafall](../../../../docs/forslag-ved-frafall.md). Responstid måles (NFR-7). |
+| A-6 | En ekstern vikar kan modelleres som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere. | FR-1, FR-4 | Slik V01 er modellert i datasettene. Avventer Stians bekreftelse (§9, spørsmål 4). |
+| A-7 | En KI-forklaring av forskjellen mellom to alternativer kan gjøre avveiningen lettere å forstå enn standardteksten. | FR-18, SM-5 | Ikke validert for VaktMatch (researchrapporten). SM-C2 er motvekten. |
+| A-8 | Kostnadsformelen og O1–O5 er en rimelig forenkling for å vise økonomiske avveininger. | FR-24, SM-6 | Codex sin konkretisering av Odins valg 30.10.26, ikke særskilt detaljgodkjent. Se [kostnadsanslaget](../../../../docs/kostnadsanslag.md). |
+| A-9 | Overgangene for sekvensielle fravær i M1–M2 gjenspeiler hvordan lederen håndterer flere fravær etter hverandre. | FR-3, UJ-5 | Codex sin konkretisering, ikke særskilt detaljgodkjent. Se [avstemmingen 30.10.26](reconcile-2026-10-30.md). |
