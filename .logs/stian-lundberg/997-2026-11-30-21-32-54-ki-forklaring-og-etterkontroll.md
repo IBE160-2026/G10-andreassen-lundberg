@@ -28,10 +28,12 @@ så mye som mulig for å fullføre prosjektet før leveringen rundt 15.12.
 - `adbbc6e`: `.claude/worktrees/` ignoreres.
 - Kontroller på flettet gren: 87 backend-, 25 frontend- og 10 e2e-tester bestått;
   ruff, oxlint og bygg grønne.
+- `f5e8af0`: `App.tsx` delt fra 430 til 279 linjer i `views/`, `components/` og `format.ts`
+  (U4 steg 1). 25 enhetstester og 10 e2e-tester består uendret; lint og bygg grønne.
 - Jira er ikke endret; kommentarer med commit-ID venter til etter push.
 
 ### Åpne punkter
 - Standardmodell `claude-opus-5-5` er et KI-forslag; modell og kostnadsgrense (PRD §9 spm. 3) må vedtas.
 - KI-forklaringen er ikke prøvd mot ekte API med nøkkel.
-- Oppdeling av `App.tsx` (U4 i gjennomgangen) kan gjøres nå som KI-sporet er flettet.
+- `useSession`-hook (U4 steg 2) er ikke gjort.
 - Jira SCRUM-39/41/59/43/48 må kommenteres med commit-ID etter push.
