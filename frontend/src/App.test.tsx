@@ -21,7 +21,7 @@ function setupApi(evaluationValue = evaluation) {
     else if (url === '/api/absences/simulate') value = { ...body, absences: [body.absence], coverage: evaluation.coverage, message: 'Fraværet er simulert for valgt vakt. Finn alternativer når du er klar.' }
     else if (url === '/api/evaluate') value = { ...evaluationValue, ...body, alternatives: evaluationValue.alternatives.filter(a => body.search_limit === 1 || a.moves === 0) }
     else if (url === '/api/datasets/compare') value = { previous: body.previous_id === info.id ? info : updatedInfo, next: body.next_id === info.id ? info : updatedInfo, same_family: true, unchanged: false, changes: [{ category: 'employees', id: 'V01', field: 'availability', before: null, after: [], label: 'Ansatte · V01 · Tilgjengelighet', before_label: 'Mangler opplysninger / ingen oppføring', after_label: 'Kjent utilgjengelig' }] }
-    else if (url === '/api/explain') value = { mode: 'standard', message: 'Standardforklaringen vises fortsatt.', explanation: evaluation.alternatives[0].explanation, reference_id: 'A02' }
+    else if (url === '/api/explain') value = { mode: 'standard', source: 'regelbasert', message: 'Standardforklaringen vises fortsatt.', explanation: evaluation.alternatives[0].explanation, reference_id: 'A02' }
     else throw new Error(`Uventet testforespørsel: ${url}`)
     return new Response(JSON.stringify(value))
   })
@@ -186,6 +186,21 @@ test('Prøv igjen gjentar feilet forklaring uten å fjerne standarden', async ()
   await screen.findByRole('heading', { name: 'Standard sammenligning · KI er ikke tilgjengelig' })
   expect(fetchMock.mock.calls.filter(([url]) => url === '/api/explain')).toHaveLength(2)
   expect(screen.getByRole('heading', { name: 'Standardforklaring' })).toBeInTheDocument()
+})
+
+test('KI-forklaring merkes som generert av språkmodell og sender økt-id', async () => {
+  const fetchMock = setupApi(); await startSearch()
+  const original = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (url, options) => url === '/api/explain'
+    ? new Response(JSON.stringify({ mode: 'ki', source: 'anthropic', message: 'KI-forklaringen er generert av en språkmodell.', explanation: { short_answer: 'KI-kortsvar', tradeoff: 't', consequences: 'k', uncertainty: 'u' }, reference_id: 'A02' }))
+    : original(url, options))
+  fireEvent.click(screen.getByRole('button', { name: /Undersøk A03/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Forklar forskjellen' }))
+  await screen.findByRole('heading', { name: 'KI-forklaring · generert av språkmodell' })
+  expect(screen.getByText('KI-kortsvar')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Standard sammenligning · KI er ikke tilgjengelig' })).not.toBeInTheDocument()
+  const call = fetchMock.mock.calls.find(([url]) => url === '/api/explain')!
+  expect(JSON.parse(String(call[1]?.body)).session_id).toEqual(expect.any(String))
 })
 
 test('ventende søk låser navigasjon og annonserer handlingen til svaret er behandlet', async () => {

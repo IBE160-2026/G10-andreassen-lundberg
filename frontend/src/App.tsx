@@ -107,7 +107,7 @@ export default function App() {
   const [nextDataset, setNextDataset] = useState('')
   const [comparison, setComparison] = useState<api.DatasetComparison | null>(null)
   const [othersOpen, setOthersOpen] = useState(false)
-  const [extraExplanation, setExtraExplanation] = useState<api.Explanation | null>(null)
+  const [extraExplanation, setExtraExplanation] = useState<api.ExplanationResponse | null>(null)
   const requestId = useRef(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const listPosition = useRef(0)
@@ -277,7 +277,7 @@ export default function App() {
     if (!basis || !detail || !result || !fresh || busy) return
     const id = ++requestId.current; setBusy('Henter forklaring …'); setError('')
     try { const value = await api.explain({ ...basis, target_shift_id: activeTarget, search_limit: limit, criteria }, detail.id)
-      if (id === requestId.current) { setExtraExplanation(value.explanation); setMessage(value.message); setFailedAction(null) }
+      if (id === requestId.current) { setExtraExplanation(value); setMessage(value.message); setFailedAction(null) }
     } catch (e) { if (id === requestId.current) { setFailedAction('explainDifference'); setError(`KI-forklaring er ikke tilgjengelig. Standardforklaringen vises fortsatt. ${errorMessage(e)}`) } }
     finally { if (id === requestId.current) setBusy('') }
   }
@@ -388,7 +388,9 @@ export default function App() {
             <section className="inset"><h3>Standardforklaring</h3><Explanation value={detail.explanation} />
               <button className="secondary" disabled={!!busy || !fresh || !result?.alternatives.some(a => a.rank === 1)} onClick={() => void explainDifference()}>Forklar forskjellen</button>
               {!result?.alternatives.some(a => a.rank === 1) && <p>Ingen rangert referanse på dette grunnlaget.</p>}
-              {extraExplanation && <><h4>Standard sammenligning · KI er ikke tilgjengelig</h4><Explanation value={extraExplanation} /></>}
+              {extraExplanation && (extraExplanation.mode === 'ki'
+                ? <><h4>KI-forklaring · generert av språkmodell</h4><p className="meta">Teksten er kontrollert mot regelresultatet. Status, rangering og valg kommer fra regelkontrollen, ikke fra KI.</p><Explanation value={extraExplanation.explanation} /></>
+                : <><h4>Standard sammenligning · KI er ikke tilgjengelig</h4><p className="meta">{extraExplanation.message}</p><Explanation value={extraExplanation.explanation} /></>)}
             </section>
             <button disabled={!!busy || !fresh || !detail.selectable} onClick={selectAlternative}>Velg alternativ</button>
             {(!detail.selectable || !fresh) && <p>Valg krever komplett dekning og bestått kontroll på gjeldende grunnlag.</p>}
