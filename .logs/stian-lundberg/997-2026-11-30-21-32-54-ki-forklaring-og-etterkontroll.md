@@ -1,0 +1,37 @@
+# KI-forklaring og etterkontroll
+
+## 2026-11-30 kl. 21:32 — Stian Lundberg
+
+### Oppgave
+Stian ba om at et team på fire KI-underagenter, som bruker prosjektets skills, gjør
+så mye som mulig for å fullføre prosjektet før leveringen rundt 15.12.
+
+### Plan
+- Agent 1: KI-forklaring FR-18/19 (SCRUM-59/39/41) i egen worktree, med `claude-api`.
+- Agent 2: KI-kodegjennomgang av `main`, bare lesing, etter `bmad-code-review`.
+- Agent 3: redaksjonelle PRD-punkter 4.4/4.5 og grenser i FR-19, etter `bmad-prd`.
+- Agent 4: Playwright-e2e og små tilgjengelighetsrettinger i egen worktree.
+- Hovedøkten: rette funn fra gjennomgangen, flette grenene og kjøre alle kontroller.
+- Skillene `bmad-prd`, `bmad-code-review` og `sesjonslogg` kunne ikke startes med
+  Skill-verktøyet; SKILL.md ble fulgt for hånd.
+
+### Resultat
+- Gren `scrum-39-ki-forklaring-og-etterkontroll` fra `main` (`f82deb6`), ikke pushet.
+- `4dd9516`: KI-forklaring med valgfri Anthropic-nøkkel, 10 s tidsavbrudd, høyst
+  20 kall per økt og forkasting av avvikende svar («KI-svaret ble ikke brukt»).
+  `/api/explain` går via `Explainer` (G2/G3). Ikke prøvd mot ekte API.
+- `8349561`: G1 rettet. Fraværende ansatt foreslås ikke for eget fravær;
+  regresjonstest kontrollert ved mutasjon. Rapport:
+  `_bmad-output/implementation-artifacts/review-main-2026-11-30.md`.
+- `2a19452`: PRD 4.4/4.5, FR-19-grenser og status `draft`.
+- `106b3cc`, `dd48719`: fokusrettinger og 10 Playwright-tester (`npm run e2e`).
+- `adbbc6e`: `.claude/worktrees/` ignoreres.
+- Kontroller på flettet gren: 87 backend-, 25 frontend- og 10 e2e-tester bestått;
+  ruff, oxlint og bygg grønne.
+- Jira er ikke endret; kommentarer med commit-ID venter til etter push.
+
+### Åpne punkter
+- Standardmodell `claude-opus-5-5` er et KI-forslag; modell og kostnadsgrense (PRD §9 spm. 3) må vedtas.
+- KI-forklaringen er ikke prøvd mot ekte API med nøkkel.
+- Oppdeling av `App.tsx` (U4 i gjennomgangen) kan gjøres nå som KI-sporet er flettet.
+- Jira SCRUM-39/41/59/43/48 må kommenteres med commit-ID etter push.
