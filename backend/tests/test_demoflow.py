@@ -687,3 +687,14 @@ def test_k6_change_overview_has_meaningful_norwegian_labels(demo_client):
     assert rate["before_label"] != rate["after_label"]
     assignment = next(c for c in result["changes"] if c["category"] == "assignments")
     assert assignment["label"].startswith("Tildelinger · ")
+
+
+@pytest.mark.parametrize("limit", [0, 1])
+def test_g1_absent_employee_is_never_proposed_for_own_absence(repository, limit):
+    dataset = repository.get_dataset("hovedscenario")
+    result = run(dataset, limit)
+    assert result["alternatives"]
+    for alternative in result["alternatives"]:
+        assert alternative["candidate_id"] != "A01"
+        # A01 er bare fraværende på X og kan fortsatt dekke en annen dags vakt i en omfordeling.
+        assert not ("A01" in alternative["affected_employee_ids"] and alternative["moves"] == 0)

@@ -51,6 +51,17 @@ def active_plan(dataset: Dataset, absences: list[Absence]) -> list[Assignment]:
     return [a for a in dataset.assignments if not is_absent(a, absences)]
 
 
+def absent_during(dataset: Dataset, absences: list[Absence], employee_id: str, shift) -> bool:
+    """Sant når den ansatte har registrert fravær på en vakt som overlapper `shift`."""
+    shifts = {s.id: s for s in dataset.shifts}
+    return any(
+        a.employee_id == employee_id and overlap(shifts[a.shift_id], shift) for a in absences
+    ) or any(
+        a.employee_id == employee_id and a.absent and overlap(shifts[a.shift_id], shift)
+        for a in dataset.assignments
+    )
+
+
 def coverage(dataset: Dataset, plan: list[Assignment]) -> list[dict]:
     return [
         {
@@ -547,7 +558,9 @@ def evaluate(
         return response
     alternatives = []
     for employee in dataset.employees:
-        if any(a.employee_id == employee.id and a.shift_id == target.id for a in before):
+        if any(
+            a.employee_id == employee.id and a.shift_id == target.id for a in before
+        ) or absent_during(dataset, absences, employee.id, target):
             continue
         addition = Assignment(
             id=f"proposal-{employee.id}-{target.id}", employee_id=employee.id, shift_id=target.id
@@ -571,6 +584,7 @@ def evaluate(
                     a.employee_id == assignment.employee_id and a.shift_id == target.id
                     for a in before
                 )
+                or absent_during(dataset, absences, assignment.employee_id, target)
             ):
                 continue
             addition = Assignment(
@@ -581,8 +595,10 @@ def evaluate(
             complete_found = False
             replacement_findings = []
             for employee in dataset.employees:
-                if employee.id == assignment.employee_id or any(
-                    a.employee_id == employee.id and a.shift_id == shift.id for a in before
+                if (
+                    employee.id == assignment.employee_id
+                    or any(a.employee_id == employee.id and a.shift_id == shift.id for a in before)
+                    or absent_during(dataset, absences, employee.id, shift)
                 ):
                     continue
                 replacement = Assignment(
