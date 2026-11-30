@@ -4,18 +4,59 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 Gruppen har valgt **VaktMatch**, en webapp for å sammenligne bemanningsalternativer
 ved et udekket skift. Repoet inneholder produktgrunnlaget, BMAD-oppsettet og en
-kjørbar lokal demoflyt for appen (se [Kom i gang](#kom-i-gang)).
+kjørbar lokal demoflyt for appen (se [Kjør demoen](#kjør-demoen)).
 
 ![VaktMatch sammenligner to kontrollerte erstattere for et udekket skift, med regelstatus, timer, hvile og kostnadsanslag](docs/bilder/vaktmatch-alternativer.png)
 
 *Skjermbilde fra lokal kjøring 09.11.2026 med syntetiske data (hovedscenarioet, søkegrense 0).*
 
-## Kom i gang
+## Kjør demoen
 
-Appen kjøres lokalt. Den trenger ingen konto eller KI-nøkkel.
+Appen kjøres lokalt. Den trenger ingen konto, database eller KI-nøkkel.
 
-**Forutsetninger:** Python 3.12 eller nyere, [uv](https://docs.astral.sh/uv/) 0.5
-eller nyere, og Node.js 24 med npm.
+**Forutsetninger:** Node.js 24 med npm og [uv](https://docs.astral.sh/uv/) 0.5
+eller nyere. uv bruker Python 3.12 eller nyere og laster ned en egen Python-versjon
+hvis maskinen mangler en som passer.
+
+Fra repoets rot:
+
+```sh
+npm run demo
+```
+
+Kommandoen installerer frontendavhengighetene, bygger frontenden og starter
+backend. Når terminalen viser `Uvicorn running on http://127.0.0.1:8000`, åpner du
+<http://localhost:8000>. Backend serverer både appen og API-et på samme port. Stopp
+med `Ctrl+C`. Fortsett med [Prøv demoflyten](#prøv-demoflyten).
+
+- Stopper PowerShell `npm` med `UnauthorizedAccess` («running scripts is disabled»),
+  bruker du `npm.cmd run demo`.
+- Er port 8000 opptatt, stopper du programmet som bruker den, for eksempel en
+  utviklingsserver fra oppsettet under.
+
+### Kjør alle kontroller
+
+Fra repoets rot:
+
+```sh
+npm run sjekk
+```
+
+Kommandoen kjører backendtestene (pytest), ruff, frontendlint, frontendtestene
+(vitest), typesjekk og bygg. Til slutt kjøres nettlesertestene (Playwright), som går
+gjennom demoflyten i Chromium. Nettleseren lastes ned første gang. Alle steg
+kjøres selv om ett feiler, og til slutt vises en oversikt med `OK`, `FEILET` eller
+`IKKE KJØRT` per steg. Nettlesertestene bruker port 8110 og 5190 og hoppes over
+hvis en av dem er opptatt. Du kan velge andre porter med `E2E_API_PORT` og
+`E2E_WEB_PORT`. På Linux kan Chromium trenge systempakker. Kjør i så fall
+`npx playwright install --with-deps chromium` fra `frontend/`.
+
+Hvis PowerShell blokkerer `npm`, bruk `npm.cmd run sjekk`.
+
+## Kom i gang (utviklingsoppsett)
+
+For utvikling startes backend og frontend hver for seg, slik at endringer i
+frontenden vises med en gang. Her trengs Python 3.12 eller nyere i tillegg.
 
 Start backend i én terminal (fra repoets rot):
 
@@ -128,6 +169,8 @@ Se [HTTP-kontrakten](docs/api-demoflyt.md),
 
 | Mappe | Innhold |
 |---|---|
+| `package.json` (rot) | Skriptene `npm run demo` og `npm run sjekk`; ingen egne avhengigheter. |
+| `scripts/sjekk.mjs` | Kjører alle kontroller og skriver en samlet oversikt. |
 | `backend/` | FastAPI-app (`src/vaktmatch`), tester og demodatasett (`data/datasets`). |
 | `frontend/` | React/TypeScript-app med Vite. |
 | `docs/` | Planlegging, beslutninger og [arkitektur](docs/arkitektur.md). |

@@ -17,4 +17,4 @@ def data_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def client(data_dir: Path) -> TestClient:
-    return TestClient(create_app(Settings(data_dir=data_dir, _env_file=None)))
+    return TestClient(create_app(Settings(data_dir=data_dir, static_dir=None, _env_file=None)))
