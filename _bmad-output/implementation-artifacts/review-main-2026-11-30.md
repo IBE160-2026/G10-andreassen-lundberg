@@ -213,4 +213,7 @@ konflikter.
   `test_g1_absent_employee_is_never_proposed_for_own_absence`, kontrollert ved
   at den feiler uten rettingen.
 - **G2 og G3** er gitt til KI-sporet (SCRUM-39/41), slik rapporten anbefaler.
-- **U4** (oppdeling av `App.tsx`) venter til KI-sporet er flettet.
+- **U4 steg 1 utført:** `App.tsx` er delt fra 430 til 279 linjer. Visningene ligger i
+  `frontend/src/views/`, delte deler i `components/` og formatering i `format.ts`.
+  Tilstanden er fortsatt i `App`. `App.test.tsx` og e2e-testene består uendret
+  (25 og 10 tester). Steg 2 (`useSession`-hook) er ikke gjort.

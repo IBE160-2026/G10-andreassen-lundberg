@@ -29,7 +29,7 @@ frontend (React)  ──HTTP /api──▶  api  ──▶  data      (leser dat
 | `backend/src/vaktmatch/rules` | Rene R1–R5-kontroller, søk 0/1, dekning, sortering P1/P2, historikk og syntetisk kostnad. | Datamodellene fra `data` | Gjøre I/O, kalle KI eller avhenge av FastAPI. |
 | `backend/src/vaktmatch/explain` | Forklaring i fast svarformat. Regelbasert standard; språkmodell bak samme grensesnitt (`Explainer`). | Resultater fra `rules` | Endre status, rangering eller valg. Være nødvendig for at appen virker. |
 | `backend/src/vaktmatch/api` | HTTP-endepunkter under `/api`; setter sammen lagene. | Alle lag over | Inneholde regellogikk. |
-| `frontend/src` | Visning, innstillinger og lederens valg. `api.ts` er eneste sted med kall mot backend. | `/api` | Beregne regelstatus selv. |
+| `frontend/src` | Visning, innstillinger og lederens valg. `api.ts` er eneste sted med kall mot backend. `App.tsx` eier tilstand og handlinger; `views/` har én fil per visning, `components/` delte visningsdeler og `format.ts` formatering. | `/api` | Beregne regelstatus selv. |
 
 Grensene gjør at en senere samtaleassistent kan bruke de samme funksjonene i
 `data`, `rules` og `explain` uten å gå via grensesnittet (jf. «Tilrettelegging
