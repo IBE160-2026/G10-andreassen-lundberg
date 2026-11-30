@@ -48,7 +48,7 @@ intervallsplitting og halv-opp-avrunding per tildeling til øre før summering.
 | POST `/api/absences/simulate` | `{dataset_id, version, absences, absence}`. Valider ny hendelse, behold gyldige tidligere hendelser og returner `{dataset_id, version, absences, coverage}`. Gjentatt identisk hendelse er idempotent. |
 | POST `/api/evaluate` | `{dataset_id, version, absences, target_shift_id, search_limit: 0|1, criteria: ['P1']}`. Returner kontrollert vurdering nedenfor. Kriterier er en ikke-tom, unik ordnet delmengde av P1/P2. |
 | POST `/api/datasets/compare` | `{previous_id, next_id}`. Returner ID/versjon for begge og navngitte, konkrete endringer i ansatte, tilgjengelighet, vakter, tildelinger/låser, historikk og kostnadsgrunnlag. |
-| POST `/api/explain` | Samme gyldige vurderingsgrunnlag pluss `alternative_id`. Kontroller resultatet på nytt og returner standardforklaring/reservemelding. Ingen modell/leverandør velges i denne runden. |
+| POST `/api/explain` | Samme gyldige vurderingsgrunnlag pluss `alternative_id` og valgfri `session_id` (maks 64 tegn, teller KI-kall). Kontrollerer resultatet på nytt og returnerer `mode` (`ki`/`standard`), `source`, `message`, `explanation` med fire felt og `reference_id`. KI-svar som avviker fra kontrollresultatet, tidsavbrudd, modellfeil og brukt kvote gir standardforklaring; se [arkitekturen](arkitektur.md#ki-forklaring-fr-18-fr-19). |
 
 `version` kontrolleres mot serverens fil; gammel versjon gir 409. Ukjent
 datasett gir 404, ugyldig input/referanse 422 og uleselig datasett 503.

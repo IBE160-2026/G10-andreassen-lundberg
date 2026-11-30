@@ -112,4 +112,7 @@ export const simulateAbsence = (basis: Basis, absence: Absence) => request<Basis
 export const previewAbsence = (basis: Basis, employee_id: string, start_shift_id: string, calendar_days: number, signal?: AbortSignal) => request<Interval & { affected: { shift: Shift; eligible: boolean; limitation: string }[] }>('/absences/preview', { ...basis, employee_id, start_shift_id, calendar_days }, signal)
 export const evaluate = (body: EvaluationInput) => request<Evaluation>('/evaluate', body)
 export const compareDatasets = (previous_id: string, next_id: string) => request<DatasetComparison>('/datasets/compare', { previous_id, next_id })
-export const explain = (body: EvaluationInput, alternative_id: string) => request<{ mode: string; message: string; explanation: Explanation; reference_id: string | null }>('/explain', { ...body, alternative_id })
+// Én id per fane. Backend bruker den bare til å telle KI-kall (høyst 20 per økt).
+const sessionId = globalThis.crypto?.randomUUID?.() ?? `okt-${Date.now()}-${Math.random().toString(36).slice(2)}`
+export interface ExplanationResponse { mode: 'standard' | 'ki'; source: string; message: string; explanation: Explanation; reference_id: string | null }
+export const explain = (body: EvaluationInput, alternative_id: string) => request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId })

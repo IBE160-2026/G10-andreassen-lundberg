@@ -8,7 +8,7 @@ from vaktmatch.config import BACKEND_ROOT, DEFAULT_DATA_DIR, Settings
 @pytest.fixture(autouse=True)
 def isolate_settings_environment(monkeypatch):
     for name in os.environ:
-        if name.startswith("VAKTMATCH_"):
+        if name.startswith("VAKTMATCH_") or name == "ANTHROPIC_API_KEY":
             monkeypatch.delenv(name)
 
 

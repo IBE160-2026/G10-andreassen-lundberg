@@ -42,6 +42,8 @@ class EvaluationRequest(Basis):
 
 class ExplanationRequest(EvaluationRequest):
     alternative_id: str
+    # Nettleserøkten; brukes bare til å telle KI-kall (høyst 20 per økt).
+    session_id: str | None = Field(default=None, max_length=64)
 
 
 class CompareRequest(Input):
@@ -215,7 +217,8 @@ class CompareResponse(BaseModel):
 
 
 class ExplanationResponse(BaseModel):
-    mode: Literal["standard"]
+    mode: Literal["standard", "ki"]
+    source: str
     message: str
     explanation: ExplanationResult
     reference_id: str | None

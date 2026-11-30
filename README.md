@@ -94,8 +94,17 @@ Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
 Codex på Odins mandat 08.11.2026. Vurderingstidspunktet kommer fra datasettet,
 ikke dagens dato. Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
-«Forklar forskjellen» gir en beregnet standardforklaring og en tydelig
-reservemelding. Språkmodell og leverandør er fortsatt ikke implementert.
+«Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på
+(se under) skrives forklaringen av en språkmodell, kontrolleres mot
+regelresultatet og merkes som KI-generert; ellers vises standardforklaringen
+med en melding om hvorfor.
+
+**Slå på KI-forklaring (valgfritt):** kopier `backend/.env.example` til
+`backend/.env`, sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
+`VAKTMATCH_LLM_API_KEY=<din Anthropic-nøkkel>` (eller bruk `ANTHROPIC_API_KEY`),
+og start backend på nytt. `/api/health` viser da `"explainer": "anthropic"`.
+Standardmodellen er `claude-opus-5-5`. Tidsavbruddet er 10 s, og hver
+nettleserøkt kan bruke høyst 20 KI-kall. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19).
 
 Se [HTTP-kontrakten](docs/api-demoflyt.md),
 [kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md) og
