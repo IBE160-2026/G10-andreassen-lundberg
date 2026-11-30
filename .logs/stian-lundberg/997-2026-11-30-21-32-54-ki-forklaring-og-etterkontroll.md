@@ -30,10 +30,12 @@ så mye som mulig for å fullføre prosjektet før leveringen rundt 15.12.
   ruff, oxlint og bygg grønne.
 - `f5e8af0`: `App.tsx` delt fra 430 til 279 linjer i `views/`, `components/` og `format.ts`
   (U4 steg 1). 25 enhetstester og 10 e2e-tester består uendret; lint og bygg grønne.
-- Jira er ikke endret; kommentarer med commit-ID venter til etter push.
+- `36dbf73`: Stian valgte `claude-haiku-5-5` som standardmodell (erstatter `claude-opus-5-5`).
+- Grenen er pushet og PR åpnet etter Stians godkjenning.
+- Jira er ikke endret; kommentarer med commit-ID gjenstår.
 
 ### Åpne punkter
-- Standardmodell `claude-opus-5-5` er et KI-forslag; modell og kostnadsgrense (PRD §9 spm. 3) må vedtas.
+- Egen kostnadsgrense for KI-forklaringen utover 20 kall per økt er ikke vedtatt.
 - KI-forklaringen er ikke prøvd mot ekte API med nøkkel.
 - `useSession`-hook (U4 steg 2) er ikke gjort.
 - Jira SCRUM-39/41/59/43/48 må kommenteres med commit-ID etter push.

@@ -11,7 +11,7 @@
 - [x] 2026-11-28 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48 til Done med kommentar og commit-ID etter merge (løst 2026-11-29: merget som d426f51 og kommentert, men saken står i To Do fordi to kriterier gjenstår)
 - [ ] 2026-11-29 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — SCRUM-48: en person utenfor prosjektet må kjøre UJ-1 i nettleseren etter README med tidtaking
 - [ ] 2026-11-29 [sensorklar-levering-og-prd-oppfolging](998-2026-11-28-20-46-17-sensorklar-levering-og-prd-oppfolging.md) — PR #6 er merget uten Odins gjennomgang
-- [ ] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Standardmodell `claude-opus-5-5` og kostnadsgrense for KI-forklaringen må vedtas (PRD §9 spm. 3)
+- [x] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Standardmodell `claude-opus-5-5` og kostnadsgrense for KI-forklaringen må vedtas (PRD §9 spm. 3) (løst 2026-11-30: Stian valgte `claude-haiku-5-5` i 36dbf73; egen kostnadsgrense ikke vedtatt)
 - [ ] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — KI-forklaringen er ikke prøvd mot ekte API med nøkkel
 - [x] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Oppdeling av `App.tsx` (U4 i review-main-2026-11-30.md) (løst 2026-11-30: steg 1 i f5e8af0; `useSession`-hook gjenstår)
 - [ ] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Kommenter SCRUM-39/41/59/43/48 i Jira med commit-ID etter push
