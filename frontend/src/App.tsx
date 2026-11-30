@@ -152,7 +152,10 @@ export default function App() {
     return () => { active = false; controller.abort() }
   }, [data, employee, startShift, days, absences, previewKey, previewAttempt])
 
-  useEffect(() => { heading.current?.focus() }, [view])
+  // Flytt fokus til overskriften ved visningsbytte, men ikke ved første
+  // innlasting: da skal Tab først nå hopplenken og sideinngangene.
+  const shownView = useRef<View>(view)
+  useEffect(() => { if (shownView.current !== view) { shownView.current = view; heading.current?.focus() } }, [view])
 
   function go(next: View, completed = false) { if (busy && !completed) return; setView(next); setExtraExplanation(null) }
   function retryFailed() {
@@ -184,7 +187,11 @@ export default function App() {
     if (!Number.isInteger(Number(days)) || Number(days) < 1) errors.days = 'Kalenderdager må være et heltall på minst 1.'
     if (!target || !preview?.affected.some(s => s.shift.id === target && s.eligible)) errors.target = 'Velg ett framtidig målskift i uke 5.'
     setFormErrors(errors)
-    if (Object.keys(errors).length) { setFailedAction('simulate'); setError('Kontroller feltene i fraværsskjemaet.'); return }
+    if (Object.keys(errors).length) {
+      setFailedAction('simulate'); setError('Kontroller feltene i fraværsskjemaet.')
+      setTimeout(() => document.getElementById('form-errors')?.focus(), 0)
+      return
+    }
     const id = ++requestId.current
     setBusy('Simulerer fravær …'); setError('')
     try {
@@ -344,7 +351,7 @@ export default function App() {
         </section>}
 
         {view === 'absence' && <section className="panel"><h2>Ett målskift om gangen</h2><p id="absence-help">Velg én vakt å undersøke. Dagene viser en periode, ikke kjent fraværsvarighet.</p>
-          {Object.keys(formErrors).length > 0 && <div className="error" role="alert"><p>Rett feltene:</p><ul>{Object.entries(formErrors).map(([field, text]) => <li key={field}><a href={`#${field}`}>{text}</a></li>)}</ul></div>}
+          {Object.keys(formErrors).length > 0 && <div id="form-errors" className="error" role="alert" tabIndex={-1}><p>Rett feltene:</p><ul>{Object.entries(formErrors).map(([field, text]) => <li key={field}><a href={`#${field}`}>{text}</a></li>)}</ul></div>}
           <form noValidate onSubmit={e => { e.preventDefault(); void simulate() }}>
             <label htmlFor="employee">Ansatt</label><select id="employee" value={employee} disabled={!!busy} aria-invalid={!!formErrors.employee} aria-describedby="employee-error absence-help" onChange={e => chooseEmployee(e.target.value)}><option value="">Velg ansatt</option>{data.employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><p id="employee-error" className="field-error">{formErrors.employee}</p>
             <label htmlFor="startShift">Startvakt</label><select id="startShift" value={startShift} disabled={!!busy} aria-invalid={!!formErrors.startShift} aria-describedby="startShift-error" onChange={e => { setStartShift(e.target.value); setTargetDraft('') }}><option value="">Velg startvakt</option>{data.shifts.filter(s => data.assignments.some(a => a.employee_id === employee && a.shift_id === s.id)).sort((a,b) => +new Date(a.start)-+new Date(b.start)).map(s => <option key={s.id} value={s.id}>{s.id} · {period(s)}</option>)}</select><p id="startShift-error" className="field-error">{formErrors.startShift}</p>

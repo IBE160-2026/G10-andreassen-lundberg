@@ -63,3 +63,6 @@ tmp/
 
 # Lokale KI-worktrees
 .claude/worktrees/
+# Playwright
+frontend/test-results/
+frontend/playwright-report/

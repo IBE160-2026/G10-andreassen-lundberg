@@ -60,6 +60,20 @@ Samme kontroller i Bash (macOS, Linux eller Git Bash på Windows), fra repoets r
 
 Oppstartskommandoene over virker også i Bash.
 
+**Ende-til-ende-tester (valgfritt):** Playwright kjører demoflyten i README mot
+faktisk backend og frontend. Testene starter egne servere på port 8110 og 5190,
+så de kan kjøres mens utviklingsserverne er i gang. Første gang må nettleseren
+lastes ned (om lag 110 MB):
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run e2e
+```
+
+Testene ligger i [`frontend/e2e/`](frontend/e2e/demoflyt.spec.ts) og er holdt
+utenfor `npm test`, fordi de krever nettleser og kjørende backend.
+
 **Miljøvariabler:** se [`backend/.env.example`](backend/.env.example). Alle er
 valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
