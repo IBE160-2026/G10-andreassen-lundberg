@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = BACKEND_ROOT / "data" / "datasets"
+# Ferdigbygd frontend (`npm run build`). Serveres av backend når den finnes.
+DEFAULT_STATIC_DIR = BACKEND_ROOT.parent / "frontend" / "dist"
 
 
 class Settings(BaseSettings):
@@ -15,6 +17,7 @@ class Settings(BaseSettings):
     )
 
     data_dir: Path = DEFAULT_DATA_DIR
+    static_dir: Path | None = DEFAULT_STATIC_DIR
     # Tom verdi gir regelbaserte forklaringer. «anthropic» slår på KI-forklaring
     # (SCRUM-59) når en nøkkel også er satt.
     llm_provider: str = ""
@@ -28,10 +31,12 @@ class Settings(BaseSettings):
     llm_max_calls_per_session: int = Field(default=20, ge=0)
     cors_origins: list[str] = ["http://localhost:5173"]
 
-    @field_validator("data_dir")
+    @field_validator("data_dir", "static_dir")
     @classmethod
-    def anchor_data_dir(cls, value: Path) -> Path:
-        return value if value.is_absolute() else (BACKEND_ROOT / value).resolve()
+    def anchor_to_backend(cls, value: Path | None) -> Path | None:
+        if value is None or value.is_absolute():
+            return value
+        return (BACKEND_ROOT / value).resolve()
 
 
 def get_settings() -> Settings:

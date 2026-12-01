@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .api.routes import router
@@ -56,6 +57,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router)
+
+    static_dir = settings.static_dir
+    if static_dir is None:
+        return app
+    index = static_dir / "index.html"
+    if not index.is_file():
+        return app
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    def frontend_index():
+        return FileResponse(index)
+
+    favicon = static_dir / "favicon.svg"
+    if favicon.is_file():
+
+        @app.get("/favicon.svg", include_in_schema=False)
+        def frontend_favicon():
+            return FileResponse(favicon)
+
+    assets = static_dir / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets), name="frontend-assets")
+
     return app
 
 

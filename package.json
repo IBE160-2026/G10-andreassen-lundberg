@@ -1,0 +1,9 @@
+{
+  "name": "vaktmatch",
+  "private": true,
+  "description": "VaktMatch – demo og kontroller med én kommando (IBE160, G10)",
+  "scripts": {
+    "demo": "npm ci --prefix frontend && npm run build --prefix frontend && uv run --directory backend --locked uvicorn vaktmatch.main:app --host 127.0.0.1 --port 8000",
+    "sjekk": "node scripts/sjekk.mjs"
+  }
+}

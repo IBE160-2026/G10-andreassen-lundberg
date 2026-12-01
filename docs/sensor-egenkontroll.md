@@ -69,6 +69,26 @@ kontroller. macOS og Linux er ikke prøvd.
 5. Småryddingen under kriterium 7 og oppdelingen av `App.tsx` under
    kriterium 5 er fortsatt ikke avklart med Odin.
 
+## Læringspunkt til evalueringen 30.11.2026
+
+*Sammenligning og forslag ved Codex, på oppdrag fra Odin.*
+
+Parallelt arbeid ga prosjektet en KI-forklaring på `main` og en lokal demo med
+mobilkalender og raskt fravær. Begge grenene endret `/api/explain`, deler av
+fraværsflyten og nettlesertestene. En prøvesammenslåing med `git merge-tree`
+viste konflikter i seks frontendfiler, seks backendfiler og fem dokumentasjons-
+og loggfiler. Ved å flytte demokommandoene separat ble konfliktene avgrenset
+til CI-oppsettet og backendkonfigurasjonen. Kalenderen og hurtigfraværet må
+tilpasses visningene på `main`.
+
+Forslag til neste prosjektøkt med parallelt arbeid er å avklare felles
+API-kontrakter tidlig og bruke mindre pull requests. Det gir mulighet til å
+oppdage overlapp før endringene avhenger av hverandre. Sammenligningen brukte
+den lokale demogrenen på commit `c3784b7bd992594d7c0875ef53ed1485ebba483d`
+og `main` på `b6c25236f7d6282c371449685d910d7d3efa3476`.
+[PR #7](https://github.com/IBE160-2026/G10-andreassen-lundberg/pull/7)
+viser KI- og komponentarbeidet som ble flettet inn.
+
 ## Kriterier og vekt
 
 | Nr. | Kriterium | Vekt | Hva sensor gjør konkret |

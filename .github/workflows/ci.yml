@@ -40,3 +40,37 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  one-command-demo:
+    # Kjører README-kommandoen `npm run demo` slik sensor gjør, og sjekker at
+    # API og ferdigbygd frontend svarer på samme port.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start og kontroller demoen
+        run: |
+          npm run demo > demo.log 2>&1 &
+          demo_pid=$!
+          trap 'kill "$demo_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl -fs http://127.0.0.1:8000/api/health > health.json; then
+              break
+            fi
+            kill -0 "$demo_pid" || exit 1
+            sleep 2
+          done
+          grep -q '"status":"ok"' health.json
+          curl -fs http://127.0.0.1:8000/ > index.html
+          grep -q '<div id="root">' index.html
+          asset=$(grep -oE '/assets/[^"]+\.js' index.html | head -n 1)
+          test -n "$asset"
+          curl -fs -o /dev/null "http://127.0.0.1:8000$asset"
+      - if: always()
+        run: cat demo.log || true
