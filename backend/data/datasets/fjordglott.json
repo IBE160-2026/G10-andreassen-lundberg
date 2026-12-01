@@ -1,0 +1,2892 @@
+{
+  "dataset": {
+    "id": "fjordglott",
+    "version": "1.0",
+    "title": "Fjordgløtt driftssenter",
+    "family_id": "fjordglott",
+    "description": "Fiktivt driftssenter med dags- og kveldsvakter, vakttelefon og teknisk beredskap."
+  },
+  "assessment_time": "2026-11-18T06:30:00+01:00",
+  "week_start": "2026-11-16T00:00:00+01:00",
+  "week_end": "2026-11-23T00:00:00+01:00",
+  "coverage_start": "2026-10-19T00:00:00+02:00",
+  "coverage_end": "2026-11-24T00:00:00+01:00",
+  "employees": [
+    {
+      "id": "A01",
+      "name": "Maja Solvik",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-19T07:00:00+02:00",
+          "end": "2026-10-19T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-21T07:00:00+02:00",
+          "end": "2026-10-21T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-22T07:00:00+02:00",
+          "end": "2026-10-22T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-26T07:00:00+01:00",
+          "end": "2026-10-26T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-28T07:00:00+01:00",
+          "end": "2026-10-28T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-29T07:00:00+01:00",
+          "end": "2026-10-29T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-02T07:00:00+01:00",
+          "end": "2026-11-02T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-04T07:00:00+01:00",
+          "end": "2026-11-04T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-05T07:00:00+01:00",
+          "end": "2026-11-05T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-09T07:00:00+01:00",
+          "end": "2026-11-09T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-11T07:00:00+01:00",
+          "end": "2026-11-11T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-12T07:00:00+01:00",
+          "end": "2026-11-12T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-16T07:00:00+01:00",
+          "end": "2026-11-16T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T07:00:00+01:00",
+          "end": "2026-11-19T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T14:00:00+01:00",
+          "end": "2026-11-20T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-23T07:00:00+01:00",
+          "end": "2026-11-23T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "32",
+      "hourly_rate": "280",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A02",
+      "name": "Jonas Eikrem",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Vakttelefon"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-19T07:00:00+02:00",
+          "end": "2026-10-19T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-20T07:00:00+02:00",
+          "end": "2026-10-20T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-21T07:00:00+02:00",
+          "end": "2026-10-21T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-23T07:00:00+02:00",
+          "end": "2026-10-23T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-24T07:00:00+02:00",
+          "end": "2026-10-24T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-26T07:00:00+01:00",
+          "end": "2026-10-26T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-27T07:00:00+01:00",
+          "end": "2026-10-27T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-28T07:00:00+01:00",
+          "end": "2026-10-28T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-30T07:00:00+01:00",
+          "end": "2026-10-30T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-31T07:00:00+01:00",
+          "end": "2026-10-31T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-02T07:00:00+01:00",
+          "end": "2026-11-02T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-03T07:00:00+01:00",
+          "end": "2026-11-03T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-04T07:00:00+01:00",
+          "end": "2026-11-04T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-06T07:00:00+01:00",
+          "end": "2026-11-06T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-07T07:00:00+01:00",
+          "end": "2026-11-07T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-09T07:00:00+01:00",
+          "end": "2026-11-09T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-10T07:00:00+01:00",
+          "end": "2026-11-10T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-11T07:00:00+01:00",
+          "end": "2026-11-11T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-13T07:00:00+01:00",
+          "end": "2026-11-13T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-14T07:00:00+01:00",
+          "end": "2026-11-14T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-16T07:00:00+01:00",
+          "end": "2026-11-16T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T07:00:00+01:00",
+          "end": "2026-11-17T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T07:00:00+01:00",
+          "end": "2026-11-20T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-21T07:00:00+01:00",
+          "end": "2026-11-21T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-23T07:00:00+01:00",
+          "end": "2026-11-23T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "40",
+      "hourly_rate": "275",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A03",
+      "name": "Nora Vågset",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Vakttelefon"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-19T07:00:00+02:00",
+          "end": "2026-10-19T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-20T07:00:00+02:00",
+          "end": "2026-10-20T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-22T14:00:00+02:00",
+          "end": "2026-10-22T22:00:00+02:00"
+        },
+        {
+          "start": "2026-10-24T07:00:00+02:00",
+          "end": "2026-10-24T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-27T07:00:00+01:00",
+          "end": "2026-10-27T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-29T14:00:00+01:00",
+          "end": "2026-10-29T22:00:00+01:00"
+        },
+        {
+          "start": "2026-10-31T07:00:00+01:00",
+          "end": "2026-10-31T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-02T07:00:00+01:00",
+          "end": "2026-11-02T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-03T07:00:00+01:00",
+          "end": "2026-11-03T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-05T14:00:00+01:00",
+          "end": "2026-11-05T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-07T07:00:00+01:00",
+          "end": "2026-11-07T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-09T07:00:00+01:00",
+          "end": "2026-11-09T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-10T07:00:00+01:00",
+          "end": "2026-11-10T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-12T14:00:00+01:00",
+          "end": "2026-11-12T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-14T07:00:00+01:00",
+          "end": "2026-11-14T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-16T07:00:00+01:00",
+          "end": "2026-11-16T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T07:00:00+01:00",
+          "end": "2026-11-17T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T14:00:00+01:00",
+          "end": "2026-11-19T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-21T07:00:00+01:00",
+          "end": "2026-11-21T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-23T07:00:00+01:00",
+          "end": "2026-11-23T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "40",
+      "hourly_rate": "285",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A04",
+      "name": "Sander Årnes",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Teknisk beredskap"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-19T07:00:00+02:00",
+          "end": "2026-10-19T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-21T07:00:00+02:00",
+          "end": "2026-10-21T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-22T07:00:00+02:00",
+          "end": "2026-10-22T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-23T14:00:00+02:00",
+          "end": "2026-10-23T22:00:00+02:00"
+        },
+        {
+          "start": "2026-10-26T07:00:00+01:00",
+          "end": "2026-10-26T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-28T07:00:00+01:00",
+          "end": "2026-10-28T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-30T14:00:00+01:00",
+          "end": "2026-10-30T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-02T07:00:00+01:00",
+          "end": "2026-11-02T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-04T07:00:00+01:00",
+          "end": "2026-11-04T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-06T14:00:00+01:00",
+          "end": "2026-11-06T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-09T07:00:00+01:00",
+          "end": "2026-11-09T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-11T07:00:00+01:00",
+          "end": "2026-11-11T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-13T14:00:00+01:00",
+          "end": "2026-11-13T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-16T07:00:00+01:00",
+          "end": "2026-11-16T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T14:00:00+01:00",
+          "end": "2026-11-20T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-23T07:00:00+01:00",
+          "end": "2026-11-23T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "32",
+      "hourly_rate": "290",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A05",
+      "name": "Selma Breivik",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Teknisk beredskap"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-20T14:00:00+02:00",
+          "end": "2026-10-20T22:00:00+02:00"
+        },
+        {
+          "start": "2026-10-23T07:00:00+02:00",
+          "end": "2026-10-23T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-27T14:00:00+01:00",
+          "end": "2026-10-27T22:00:00+01:00"
+        },
+        {
+          "start": "2026-10-29T07:00:00+01:00",
+          "end": "2026-10-29T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-30T07:00:00+01:00",
+          "end": "2026-10-30T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-02T14:00:00+01:00",
+          "end": "2026-11-02T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-03T14:00:00+01:00",
+          "end": "2026-11-03T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-05T07:00:00+01:00",
+          "end": "2026-11-05T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-06T07:00:00+01:00",
+          "end": "2026-11-06T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-10T14:00:00+01:00",
+          "end": "2026-11-10T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-12T07:00:00+01:00",
+          "end": "2026-11-12T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T14:00:00+01:00",
+          "end": "2026-11-17T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T07:00:00+01:00",
+          "end": "2026-11-19T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T07:00:00+01:00",
+          "end": "2026-11-20T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "32",
+      "hourly_rate": "285",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A06",
+      "name": "Emil Hovland",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-19T14:00:00+02:00",
+          "end": "2026-10-19T22:00:00+02:00"
+        },
+        {
+          "start": "2026-10-21T14:00:00+02:00",
+          "end": "2026-10-21T22:00:00+02:00"
+        },
+        {
+          "start": "2026-10-23T07:00:00+02:00",
+          "end": "2026-10-23T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-26T14:00:00+01:00",
+          "end": "2026-10-26T22:00:00+01:00"
+        },
+        {
+          "start": "2026-10-28T14:00:00+01:00",
+          "end": "2026-10-28T22:00:00+01:00"
+        },
+        {
+          "start": "2026-10-30T07:00:00+01:00",
+          "end": "2026-10-30T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-04T14:00:00+01:00",
+          "end": "2026-11-04T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-06T07:00:00+01:00",
+          "end": "2026-11-06T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-09T14:00:00+01:00",
+          "end": "2026-11-09T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-11T14:00:00+01:00",
+          "end": "2026-11-11T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-13T07:00:00+01:00",
+          "end": "2026-11-13T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-16T14:00:00+01:00",
+          "end": "2026-11-16T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T14:00:00+01:00",
+          "end": "2026-11-18T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T07:00:00+01:00",
+          "end": "2026-11-20T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-23T14:00:00+01:00",
+          "end": "2026-11-23T22:00:00+01:00"
+        }
+      ],
+      "contract_hours": "24",
+      "hourly_rate": "255",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A07",
+      "name": "Amira Bakke",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Vakttelefon"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-20T07:00:00+02:00",
+          "end": "2026-10-20T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-22T07:00:00+02:00",
+          "end": "2026-10-22T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-23T07:00:00+02:00",
+          "end": "2026-10-23T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-26T07:00:00+01:00",
+          "end": "2026-10-26T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-27T07:00:00+01:00",
+          "end": "2026-10-27T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-29T07:00:00+01:00",
+          "end": "2026-10-29T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-30T07:00:00+01:00",
+          "end": "2026-10-30T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-03T07:00:00+01:00",
+          "end": "2026-11-03T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-05T07:00:00+01:00",
+          "end": "2026-11-05T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-06T07:00:00+01:00",
+          "end": "2026-11-06T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-10T07:00:00+01:00",
+          "end": "2026-11-10T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-12T07:00:00+01:00",
+          "end": "2026-11-12T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-13T07:00:00+01:00",
+          "end": "2026-11-13T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T07:00:00+01:00",
+          "end": "2026-11-17T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T07:00:00+01:00",
+          "end": "2026-11-19T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T07:00:00+01:00",
+          "end": "2026-11-20T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "24",
+      "hourly_rate": "260",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "A08",
+      "name": "Henrik Dahlmo",
+      "kind": "internal",
+      "skills": [
+        "Driftsvakt",
+        "Teknisk beredskap"
+      ],
+      "availability": [
+        {
+          "start": "2026-10-20T07:00:00+02:00",
+          "end": "2026-10-20T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-21T07:00:00+02:00",
+          "end": "2026-10-21T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-22T07:00:00+02:00",
+          "end": "2026-10-22T15:00:00+02:00"
+        },
+        {
+          "start": "2026-10-27T07:00:00+01:00",
+          "end": "2026-10-27T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-28T07:00:00+01:00",
+          "end": "2026-10-28T15:00:00+01:00"
+        },
+        {
+          "start": "2026-10-29T07:00:00+01:00",
+          "end": "2026-10-29T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-03T07:00:00+01:00",
+          "end": "2026-11-03T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-04T07:00:00+01:00",
+          "end": "2026-11-04T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-05T07:00:00+01:00",
+          "end": "2026-11-05T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-10T07:00:00+01:00",
+          "end": "2026-11-10T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-11T07:00:00+01:00",
+          "end": "2026-11-11T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-12T07:00:00+01:00",
+          "end": "2026-11-12T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-13T07:00:00+01:00",
+          "end": "2026-11-13T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T07:00:00+01:00",
+          "end": "2026-11-17T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T07:00:00+01:00",
+          "end": "2026-11-18T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T07:00:00+01:00",
+          "end": "2026-11-19T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T14:00:00+01:00",
+          "end": "2026-11-20T22:00:00+01:00"
+        }
+      ],
+      "contract_hours": "32",
+      "hourly_rate": "295",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "V01",
+      "name": "Lea Strandli",
+      "kind": "external",
+      "skills": [
+        "Driftsvakt"
+      ],
+      "availability": null,
+      "contract_hours": "24",
+      "hourly_rate": "335",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "2026-10-19-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-19T07:00:00+02:00",
+      "end": "2026-10-19T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-19-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-19T07:00:00+02:00",
+      "end": "2026-10-19T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-19-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-19T07:00:00+02:00",
+      "end": "2026-10-19T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-19-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-19T14:00:00+02:00",
+      "end": "2026-10-19T22:00:00+02:00"
+    },
+    {
+      "id": "2026-10-20-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-20T07:00:00+02:00",
+      "end": "2026-10-20T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-20-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-20T07:00:00+02:00",
+      "end": "2026-10-20T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-20-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-20T07:00:00+02:00",
+      "end": "2026-10-20T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-20-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-20T14:00:00+02:00",
+      "end": "2026-10-20T22:00:00+02:00"
+    },
+    {
+      "id": "2026-10-21-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-21T07:00:00+02:00",
+      "end": "2026-10-21T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-21-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-21T07:00:00+02:00",
+      "end": "2026-10-21T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-21-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-21T07:00:00+02:00",
+      "end": "2026-10-21T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-21-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-21T14:00:00+02:00",
+      "end": "2026-10-21T22:00:00+02:00"
+    },
+    {
+      "id": "2026-10-22-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-22T07:00:00+02:00",
+      "end": "2026-10-22T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-22-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-22T07:00:00+02:00",
+      "end": "2026-10-22T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-22-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-22T07:00:00+02:00",
+      "end": "2026-10-22T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-22-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-22T14:00:00+02:00",
+      "end": "2026-10-22T22:00:00+02:00"
+    },
+    {
+      "id": "2026-10-23-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-23T07:00:00+02:00",
+      "end": "2026-10-23T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-23-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-23T07:00:00+02:00",
+      "end": "2026-10-23T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-23-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-23T07:00:00+02:00",
+      "end": "2026-10-23T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-23-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-23T14:00:00+02:00",
+      "end": "2026-10-23T22:00:00+02:00"
+    },
+    {
+      "id": "2026-10-24-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-24T07:00:00+02:00",
+      "end": "2026-10-24T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-24-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-24T07:00:00+02:00",
+      "end": "2026-10-24T15:00:00+02:00"
+    },
+    {
+      "id": "2026-10-26-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-26T07:00:00+01:00",
+      "end": "2026-10-26T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-26-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-26T07:00:00+01:00",
+      "end": "2026-10-26T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-26-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-26T07:00:00+01:00",
+      "end": "2026-10-26T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-26-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-26T14:00:00+01:00",
+      "end": "2026-10-26T22:00:00+01:00"
+    },
+    {
+      "id": "2026-10-27-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-27T07:00:00+01:00",
+      "end": "2026-10-27T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-27-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-27T07:00:00+01:00",
+      "end": "2026-10-27T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-27-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-27T07:00:00+01:00",
+      "end": "2026-10-27T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-27-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-27T14:00:00+01:00",
+      "end": "2026-10-27T22:00:00+01:00"
+    },
+    {
+      "id": "2026-10-28-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-28T07:00:00+01:00",
+      "end": "2026-10-28T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-28-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-28T07:00:00+01:00",
+      "end": "2026-10-28T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-28-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-28T07:00:00+01:00",
+      "end": "2026-10-28T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-28-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-28T14:00:00+01:00",
+      "end": "2026-10-28T22:00:00+01:00"
+    },
+    {
+      "id": "2026-10-29-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-29T07:00:00+01:00",
+      "end": "2026-10-29T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-29-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-29T07:00:00+01:00",
+      "end": "2026-10-29T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-29-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-29T07:00:00+01:00",
+      "end": "2026-10-29T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-29-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-29T14:00:00+01:00",
+      "end": "2026-10-29T22:00:00+01:00"
+    },
+    {
+      "id": "2026-10-30-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-10-30T07:00:00+01:00",
+      "end": "2026-10-30T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-30-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-30T07:00:00+01:00",
+      "end": "2026-10-30T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-30-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-10-30T07:00:00+01:00",
+      "end": "2026-10-30T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-30-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-30T14:00:00+01:00",
+      "end": "2026-10-30T22:00:00+01:00"
+    },
+    {
+      "id": "2026-10-31-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-10-31T07:00:00+01:00",
+      "end": "2026-10-31T15:00:00+01:00"
+    },
+    {
+      "id": "2026-10-31-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-10-31T07:00:00+01:00",
+      "end": "2026-10-31T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-02-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-02T07:00:00+01:00",
+      "end": "2026-11-02T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-02-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-02T07:00:00+01:00",
+      "end": "2026-11-02T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-02-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-02T07:00:00+01:00",
+      "end": "2026-11-02T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-02-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-02T14:00:00+01:00",
+      "end": "2026-11-02T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-03-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-03T07:00:00+01:00",
+      "end": "2026-11-03T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-03-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-03T07:00:00+01:00",
+      "end": "2026-11-03T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-03-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-03T07:00:00+01:00",
+      "end": "2026-11-03T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-03-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-03T14:00:00+01:00",
+      "end": "2026-11-03T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-04-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-04T07:00:00+01:00",
+      "end": "2026-11-04T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-04-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-04T07:00:00+01:00",
+      "end": "2026-11-04T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-04-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-04T07:00:00+01:00",
+      "end": "2026-11-04T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-04-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-04T14:00:00+01:00",
+      "end": "2026-11-04T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-05-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-05T07:00:00+01:00",
+      "end": "2026-11-05T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-05-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-05T07:00:00+01:00",
+      "end": "2026-11-05T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-05-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-05T07:00:00+01:00",
+      "end": "2026-11-05T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-05-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-05T14:00:00+01:00",
+      "end": "2026-11-05T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-06-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-06T07:00:00+01:00",
+      "end": "2026-11-06T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-06-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-06T07:00:00+01:00",
+      "end": "2026-11-06T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-06-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-06T07:00:00+01:00",
+      "end": "2026-11-06T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-06-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-06T14:00:00+01:00",
+      "end": "2026-11-06T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-07-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-07T07:00:00+01:00",
+      "end": "2026-11-07T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-07-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-07T07:00:00+01:00",
+      "end": "2026-11-07T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-09-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-09T07:00:00+01:00",
+      "end": "2026-11-09T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-09-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-09T07:00:00+01:00",
+      "end": "2026-11-09T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-09-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-09T07:00:00+01:00",
+      "end": "2026-11-09T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-09-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-09T14:00:00+01:00",
+      "end": "2026-11-09T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-10-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-10T07:00:00+01:00",
+      "end": "2026-11-10T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-10-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-10T07:00:00+01:00",
+      "end": "2026-11-10T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-10-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-10T07:00:00+01:00",
+      "end": "2026-11-10T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-10-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-10T14:00:00+01:00",
+      "end": "2026-11-10T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-11-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-11T07:00:00+01:00",
+      "end": "2026-11-11T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-11-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-11T07:00:00+01:00",
+      "end": "2026-11-11T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-11-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-11T07:00:00+01:00",
+      "end": "2026-11-11T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-11-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-11T14:00:00+01:00",
+      "end": "2026-11-11T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-12-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-12T07:00:00+01:00",
+      "end": "2026-11-12T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-12-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-12T07:00:00+01:00",
+      "end": "2026-11-12T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-12-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-12T07:00:00+01:00",
+      "end": "2026-11-12T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-12-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-12T14:00:00+01:00",
+      "end": "2026-11-12T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-13-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-13T07:00:00+01:00",
+      "end": "2026-11-13T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-13-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-13T07:00:00+01:00",
+      "end": "2026-11-13T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-13-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-13T07:00:00+01:00",
+      "end": "2026-11-13T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-13-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-13T14:00:00+01:00",
+      "end": "2026-11-13T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-14-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-14T07:00:00+01:00",
+      "end": "2026-11-14T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-14-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-14T07:00:00+01:00",
+      "end": "2026-11-14T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-16-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-16T07:00:00+01:00",
+      "end": "2026-11-16T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-16-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-16T07:00:00+01:00",
+      "end": "2026-11-16T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-16-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-16T07:00:00+01:00",
+      "end": "2026-11-16T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-16-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-16T14:00:00+01:00",
+      "end": "2026-11-16T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-17-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-17T07:00:00+01:00",
+      "end": "2026-11-17T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-17-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-17T07:00:00+01:00",
+      "end": "2026-11-17T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-17-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-17T07:00:00+01:00",
+      "end": "2026-11-17T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-17-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-17T14:00:00+01:00",
+      "end": "2026-11-17T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-18-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-18T07:00:00+01:00",
+      "end": "2026-11-18T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-18-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-18T07:00:00+01:00",
+      "end": "2026-11-18T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-18-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-18T07:00:00+01:00",
+      "end": "2026-11-18T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-18-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-18T14:00:00+01:00",
+      "end": "2026-11-18T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-19-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-19T07:00:00+01:00",
+      "end": "2026-11-19T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-19-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-19T07:00:00+01:00",
+      "end": "2026-11-19T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-19-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-19T07:00:00+01:00",
+      "end": "2026-11-19T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-19-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-19T14:00:00+01:00",
+      "end": "2026-11-19T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-20-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-20T07:00:00+01:00",
+      "end": "2026-11-20T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-20-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-20T07:00:00+01:00",
+      "end": "2026-11-20T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-20-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-20T07:00:00+01:00",
+      "end": "2026-11-20T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-20-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-20T14:00:00+01:00",
+      "end": "2026-11-20T22:00:00+01:00"
+    },
+    {
+      "id": "2026-11-21-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-21T07:00:00+01:00",
+      "end": "2026-11-21T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-21-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-21T07:00:00+01:00",
+      "end": "2026-11-21T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-23-drift-dag",
+      "required_skill": "Driftsvakt",
+      "required_count": 2,
+      "start": "2026-11-23T07:00:00+01:00",
+      "end": "2026-11-23T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-23-vakttelefon",
+      "required_skill": "Vakttelefon",
+      "required_count": 1,
+      "start": "2026-11-23T07:00:00+01:00",
+      "end": "2026-11-23T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-23-teknisk",
+      "required_skill": "Teknisk beredskap",
+      "required_count": 1,
+      "start": "2026-11-23T07:00:00+01:00",
+      "end": "2026-11-23T15:00:00+01:00"
+    },
+    {
+      "id": "2026-11-23-drift-kveld",
+      "required_skill": "Driftsvakt",
+      "required_count": 1,
+      "start": "2026-11-23T14:00:00+01:00",
+      "end": "2026-11-23T22:00:00+01:00"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "2026-10-19-drift-dag-A01",
+      "shift_id": "2026-10-19-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-19-drift-dag-A02",
+      "shift_id": "2026-10-19-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-19-vakttelefon-A03",
+      "shift_id": "2026-10-19-vakttelefon",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-19-teknisk-A04",
+      "shift_id": "2026-10-19-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-19-drift-kveld-A06",
+      "shift_id": "2026-10-19-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-20-drift-dag-A03",
+      "shift_id": "2026-10-20-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-20-drift-dag-A02",
+      "shift_id": "2026-10-20-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-20-vakttelefon-A07",
+      "shift_id": "2026-10-20-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-20-teknisk-A08",
+      "shift_id": "2026-10-20-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-20-drift-kveld-A05",
+      "shift_id": "2026-10-20-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-21-drift-dag-A01",
+      "shift_id": "2026-10-21-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-21-drift-dag-A08",
+      "shift_id": "2026-10-21-drift-dag",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-21-vakttelefon-A02",
+      "shift_id": "2026-10-21-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-21-teknisk-A04",
+      "shift_id": "2026-10-21-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-21-drift-kveld-A06",
+      "shift_id": "2026-10-21-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-22-drift-dag-A01",
+      "shift_id": "2026-10-22-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-22-drift-dag-A04",
+      "shift_id": "2026-10-22-drift-dag",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-22-vakttelefon-A07",
+      "shift_id": "2026-10-22-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-22-teknisk-A08",
+      "shift_id": "2026-10-22-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-22-drift-kveld-A03",
+      "shift_id": "2026-10-22-drift-kveld",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-23-drift-dag-A02",
+      "shift_id": "2026-10-23-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-23-drift-dag-A06",
+      "shift_id": "2026-10-23-drift-dag",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-23-vakttelefon-A07",
+      "shift_id": "2026-10-23-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-23-teknisk-A05",
+      "shift_id": "2026-10-23-teknisk",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-23-drift-kveld-A04",
+      "shift_id": "2026-10-23-drift-kveld",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-24-drift-dag-A03",
+      "shift_id": "2026-10-24-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-24-vakttelefon-A02",
+      "shift_id": "2026-10-24-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-26-drift-dag-A01",
+      "shift_id": "2026-10-26-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-26-drift-dag-A02",
+      "shift_id": "2026-10-26-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-26-vakttelefon-A07",
+      "shift_id": "2026-10-26-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-26-teknisk-A04",
+      "shift_id": "2026-10-26-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-26-drift-kveld-A06",
+      "shift_id": "2026-10-26-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-27-drift-dag-A03",
+      "shift_id": "2026-10-27-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-27-drift-dag-A02",
+      "shift_id": "2026-10-27-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-27-vakttelefon-A07",
+      "shift_id": "2026-10-27-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-27-teknisk-A08",
+      "shift_id": "2026-10-27-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-27-drift-kveld-A05",
+      "shift_id": "2026-10-27-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-28-drift-dag-A01",
+      "shift_id": "2026-10-28-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-28-drift-dag-A08",
+      "shift_id": "2026-10-28-drift-dag",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-28-vakttelefon-A02",
+      "shift_id": "2026-10-28-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-28-teknisk-A04",
+      "shift_id": "2026-10-28-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-28-drift-kveld-A06",
+      "shift_id": "2026-10-28-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-29-drift-dag-A01",
+      "shift_id": "2026-10-29-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-29-drift-dag-A05",
+      "shift_id": "2026-10-29-drift-dag",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-29-vakttelefon-A07",
+      "shift_id": "2026-10-29-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-29-teknisk-A08",
+      "shift_id": "2026-10-29-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-29-drift-kveld-A03",
+      "shift_id": "2026-10-29-drift-kveld",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-30-drift-dag-A02",
+      "shift_id": "2026-10-30-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-30-drift-dag-A06",
+      "shift_id": "2026-10-30-drift-dag",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-30-vakttelefon-A07",
+      "shift_id": "2026-10-30-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-30-teknisk-A05",
+      "shift_id": "2026-10-30-teknisk",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-30-drift-kveld-A04",
+      "shift_id": "2026-10-30-drift-kveld",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-31-drift-dag-A03",
+      "shift_id": "2026-10-31-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-10-31-vakttelefon-A02",
+      "shift_id": "2026-10-31-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-02-drift-dag-A01",
+      "shift_id": "2026-11-02-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-02-drift-dag-A02",
+      "shift_id": "2026-11-02-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-02-vakttelefon-A03",
+      "shift_id": "2026-11-02-vakttelefon",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-02-teknisk-A04",
+      "shift_id": "2026-11-02-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-02-drift-kveld-A05",
+      "shift_id": "2026-11-02-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-03-drift-dag-A03",
+      "shift_id": "2026-11-03-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-03-drift-dag-A02",
+      "shift_id": "2026-11-03-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-03-vakttelefon-A07",
+      "shift_id": "2026-11-03-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-03-teknisk-A08",
+      "shift_id": "2026-11-03-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-03-drift-kveld-A05",
+      "shift_id": "2026-11-03-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-04-drift-dag-A01",
+      "shift_id": "2026-11-04-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-04-drift-dag-A08",
+      "shift_id": "2026-11-04-drift-dag",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-04-vakttelefon-A02",
+      "shift_id": "2026-11-04-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-04-teknisk-A04",
+      "shift_id": "2026-11-04-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-04-drift-kveld-A06",
+      "shift_id": "2026-11-04-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-05-drift-dag-A01",
+      "shift_id": "2026-11-05-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-05-drift-dag-A05",
+      "shift_id": "2026-11-05-drift-dag",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-05-vakttelefon-A07",
+      "shift_id": "2026-11-05-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-05-teknisk-A08",
+      "shift_id": "2026-11-05-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-05-drift-kveld-A03",
+      "shift_id": "2026-11-05-drift-kveld",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-06-drift-dag-A02",
+      "shift_id": "2026-11-06-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-06-drift-dag-A06",
+      "shift_id": "2026-11-06-drift-dag",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-06-vakttelefon-A07",
+      "shift_id": "2026-11-06-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-06-teknisk-A05",
+      "shift_id": "2026-11-06-teknisk",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-06-drift-kveld-A04",
+      "shift_id": "2026-11-06-drift-kveld",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-07-drift-dag-A03",
+      "shift_id": "2026-11-07-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-07-vakttelefon-A02",
+      "shift_id": "2026-11-07-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-09-drift-dag-A01",
+      "shift_id": "2026-11-09-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-09-drift-dag-A02",
+      "shift_id": "2026-11-09-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-09-vakttelefon-A03",
+      "shift_id": "2026-11-09-vakttelefon",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-09-teknisk-A04",
+      "shift_id": "2026-11-09-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-09-drift-kveld-A06",
+      "shift_id": "2026-11-09-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-10-drift-dag-A03",
+      "shift_id": "2026-11-10-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-10-drift-dag-A02",
+      "shift_id": "2026-11-10-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-10-vakttelefon-A07",
+      "shift_id": "2026-11-10-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-10-teknisk-A08",
+      "shift_id": "2026-11-10-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-10-drift-kveld-A05",
+      "shift_id": "2026-11-10-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-11-drift-dag-A01",
+      "shift_id": "2026-11-11-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-11-drift-dag-A08",
+      "shift_id": "2026-11-11-drift-dag",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-11-vakttelefon-A02",
+      "shift_id": "2026-11-11-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-11-teknisk-A04",
+      "shift_id": "2026-11-11-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-11-drift-kveld-A06",
+      "shift_id": "2026-11-11-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-12-drift-dag-A01",
+      "shift_id": "2026-11-12-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-12-drift-dag-A05",
+      "shift_id": "2026-11-12-drift-dag",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-12-vakttelefon-A07",
+      "shift_id": "2026-11-12-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-12-teknisk-A08",
+      "shift_id": "2026-11-12-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-12-drift-kveld-A03",
+      "shift_id": "2026-11-12-drift-kveld",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-13-drift-dag-A02",
+      "shift_id": "2026-11-13-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-13-drift-dag-A06",
+      "shift_id": "2026-11-13-drift-dag",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-13-vakttelefon-A07",
+      "shift_id": "2026-11-13-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-13-teknisk-A08",
+      "shift_id": "2026-11-13-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-13-drift-kveld-A04",
+      "shift_id": "2026-11-13-drift-kveld",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-14-drift-dag-A03",
+      "shift_id": "2026-11-14-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-14-vakttelefon-A02",
+      "shift_id": "2026-11-14-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-16-drift-dag-A01",
+      "shift_id": "2026-11-16-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-16-drift-dag-A02",
+      "shift_id": "2026-11-16-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-16-vakttelefon-A03",
+      "shift_id": "2026-11-16-vakttelefon",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-16-teknisk-A04",
+      "shift_id": "2026-11-16-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-16-drift-kveld-A06",
+      "shift_id": "2026-11-16-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-17-drift-dag-A03",
+      "shift_id": "2026-11-17-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-17-drift-dag-A02",
+      "shift_id": "2026-11-17-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-17-vakttelefon-A07",
+      "shift_id": "2026-11-17-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-17-teknisk-A08",
+      "shift_id": "2026-11-17-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-17-drift-kveld-A05",
+      "shift_id": "2026-11-17-drift-kveld",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-18-drift-dag-A01",
+      "shift_id": "2026-11-18-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-18-drift-dag-A08",
+      "shift_id": "2026-11-18-drift-dag",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-18-vakttelefon-A02",
+      "shift_id": "2026-11-18-vakttelefon",
+      "employee_id": "A02",
+      "locked": false,
+      "absent": false
+    },
+    {
+      "id": "2026-11-18-teknisk-A04",
+      "shift_id": "2026-11-18-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-18-drift-kveld-A06",
+      "shift_id": "2026-11-18-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-19-drift-dag-A01",
+      "shift_id": "2026-11-19-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-19-drift-dag-A05",
+      "shift_id": "2026-11-19-drift-dag",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-19-vakttelefon-A07",
+      "shift_id": "2026-11-19-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-19-teknisk-A08",
+      "shift_id": "2026-11-19-teknisk",
+      "employee_id": "A08",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-19-drift-kveld-A03",
+      "shift_id": "2026-11-19-drift-kveld",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-20-drift-dag-A02",
+      "shift_id": "2026-11-20-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-20-drift-dag-A06",
+      "shift_id": "2026-11-20-drift-dag",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-20-vakttelefon-A07",
+      "shift_id": "2026-11-20-vakttelefon",
+      "employee_id": "A07",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-20-teknisk-A05",
+      "shift_id": "2026-11-20-teknisk",
+      "employee_id": "A05",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-20-drift-kveld-A04",
+      "shift_id": "2026-11-20-drift-kveld",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-21-drift-dag-A03",
+      "shift_id": "2026-11-21-drift-dag",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-21-vakttelefon-A02",
+      "shift_id": "2026-11-21-vakttelefon",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-23-drift-dag-A01",
+      "shift_id": "2026-11-23-drift-dag",
+      "employee_id": "A01",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-23-drift-dag-A02",
+      "shift_id": "2026-11-23-drift-dag",
+      "employee_id": "A02",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-23-vakttelefon-A03",
+      "shift_id": "2026-11-23-vakttelefon",
+      "employee_id": "A03",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-23-teknisk-A04",
+      "shift_id": "2026-11-23-teknisk",
+      "employee_id": "A04",
+      "locked": true,
+      "absent": false
+    },
+    {
+      "id": "2026-11-23-drift-kveld-A06",
+      "shift_id": "2026-11-23-drift-kveld",
+      "employee_id": "A06",
+      "locked": true,
+      "absent": false
+    }
+  ],
+  "supplements": [
+    {
+      "shift_id": "2026-10-19-drift-dag",
+      "rate": "30",
+      "start": "2026-10-19T07:00:00+02:00",
+      "end": "2026-10-19T08:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-19-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-19T17:00:00+02:00",
+      "end": "2026-10-19T22:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-20-drift-dag",
+      "rate": "30",
+      "start": "2026-10-20T07:00:00+02:00",
+      "end": "2026-10-20T08:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-20-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-20T17:00:00+02:00",
+      "end": "2026-10-20T22:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-21-drift-dag",
+      "rate": "30",
+      "start": "2026-10-21T07:00:00+02:00",
+      "end": "2026-10-21T08:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-21-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-21T17:00:00+02:00",
+      "end": "2026-10-21T22:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-22-drift-dag",
+      "rate": "30",
+      "start": "2026-10-22T07:00:00+02:00",
+      "end": "2026-10-22T08:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-22-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-22T17:00:00+02:00",
+      "end": "2026-10-22T22:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-23-drift-dag",
+      "rate": "30",
+      "start": "2026-10-23T07:00:00+02:00",
+      "end": "2026-10-23T08:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-23-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-23T17:00:00+02:00",
+      "end": "2026-10-23T22:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-24-drift-dag",
+      "rate": "55",
+      "start": "2026-10-24T07:00:00+02:00",
+      "end": "2026-10-24T15:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-24-vakttelefon",
+      "rate": "55",
+      "start": "2026-10-24T07:00:00+02:00",
+      "end": "2026-10-24T15:00:00+02:00"
+    },
+    {
+      "shift_id": "2026-10-26-drift-dag",
+      "rate": "30",
+      "start": "2026-10-26T07:00:00+01:00",
+      "end": "2026-10-26T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-26-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-26T17:00:00+01:00",
+      "end": "2026-10-26T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-27-drift-dag",
+      "rate": "30",
+      "start": "2026-10-27T07:00:00+01:00",
+      "end": "2026-10-27T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-27-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-27T17:00:00+01:00",
+      "end": "2026-10-27T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-28-drift-dag",
+      "rate": "30",
+      "start": "2026-10-28T07:00:00+01:00",
+      "end": "2026-10-28T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-28-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-28T17:00:00+01:00",
+      "end": "2026-10-28T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-29-drift-dag",
+      "rate": "30",
+      "start": "2026-10-29T07:00:00+01:00",
+      "end": "2026-10-29T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-29-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-29T17:00:00+01:00",
+      "end": "2026-10-29T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-30-drift-dag",
+      "rate": "30",
+      "start": "2026-10-30T07:00:00+01:00",
+      "end": "2026-10-30T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-30-drift-kveld",
+      "rate": "45",
+      "start": "2026-10-30T17:00:00+01:00",
+      "end": "2026-10-30T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-31-drift-dag",
+      "rate": "55",
+      "start": "2026-10-31T07:00:00+01:00",
+      "end": "2026-10-31T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-10-31-vakttelefon",
+      "rate": "55",
+      "start": "2026-10-31T07:00:00+01:00",
+      "end": "2026-10-31T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-02-drift-dag",
+      "rate": "30",
+      "start": "2026-11-02T07:00:00+01:00",
+      "end": "2026-11-02T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-02-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-02T17:00:00+01:00",
+      "end": "2026-11-02T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-03-drift-dag",
+      "rate": "30",
+      "start": "2026-11-03T07:00:00+01:00",
+      "end": "2026-11-03T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-03-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-03T17:00:00+01:00",
+      "end": "2026-11-03T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-04-drift-dag",
+      "rate": "30",
+      "start": "2026-11-04T07:00:00+01:00",
+      "end": "2026-11-04T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-04-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-04T17:00:00+01:00",
+      "end": "2026-11-04T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-05-drift-dag",
+      "rate": "30",
+      "start": "2026-11-05T07:00:00+01:00",
+      "end": "2026-11-05T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-05-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-05T17:00:00+01:00",
+      "end": "2026-11-05T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-06-drift-dag",
+      "rate": "30",
+      "start": "2026-11-06T07:00:00+01:00",
+      "end": "2026-11-06T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-06-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-06T17:00:00+01:00",
+      "end": "2026-11-06T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-07-drift-dag",
+      "rate": "55",
+      "start": "2026-11-07T07:00:00+01:00",
+      "end": "2026-11-07T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-07-vakttelefon",
+      "rate": "55",
+      "start": "2026-11-07T07:00:00+01:00",
+      "end": "2026-11-07T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-09-drift-dag",
+      "rate": "30",
+      "start": "2026-11-09T07:00:00+01:00",
+      "end": "2026-11-09T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-09-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-09T17:00:00+01:00",
+      "end": "2026-11-09T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-10-drift-dag",
+      "rate": "30",
+      "start": "2026-11-10T07:00:00+01:00",
+      "end": "2026-11-10T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-10-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-10T17:00:00+01:00",
+      "end": "2026-11-10T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-11-drift-dag",
+      "rate": "30",
+      "start": "2026-11-11T07:00:00+01:00",
+      "end": "2026-11-11T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-11-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-11T17:00:00+01:00",
+      "end": "2026-11-11T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-12-drift-dag",
+      "rate": "30",
+      "start": "2026-11-12T07:00:00+01:00",
+      "end": "2026-11-12T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-12-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-12T17:00:00+01:00",
+      "end": "2026-11-12T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-13-drift-dag",
+      "rate": "30",
+      "start": "2026-11-13T07:00:00+01:00",
+      "end": "2026-11-13T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-13-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-13T17:00:00+01:00",
+      "end": "2026-11-13T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-14-drift-dag",
+      "rate": "55",
+      "start": "2026-11-14T07:00:00+01:00",
+      "end": "2026-11-14T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-14-vakttelefon",
+      "rate": "55",
+      "start": "2026-11-14T07:00:00+01:00",
+      "end": "2026-11-14T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-16-drift-dag",
+      "rate": "30",
+      "start": "2026-11-16T07:00:00+01:00",
+      "end": "2026-11-16T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-16-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-16T17:00:00+01:00",
+      "end": "2026-11-16T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-17-drift-dag",
+      "rate": "30",
+      "start": "2026-11-17T07:00:00+01:00",
+      "end": "2026-11-17T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-17-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-17T17:00:00+01:00",
+      "end": "2026-11-17T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-18-drift-dag",
+      "rate": "30",
+      "start": "2026-11-18T07:00:00+01:00",
+      "end": "2026-11-18T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-18-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-18T17:00:00+01:00",
+      "end": "2026-11-18T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-19-drift-dag",
+      "rate": "30",
+      "start": "2026-11-19T07:00:00+01:00",
+      "end": "2026-11-19T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-19-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-19T17:00:00+01:00",
+      "end": "2026-11-19T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-20-drift-dag",
+      "rate": "30",
+      "start": "2026-11-20T07:00:00+01:00",
+      "end": "2026-11-20T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-20-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-20T17:00:00+01:00",
+      "end": "2026-11-20T22:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-21-drift-dag",
+      "rate": "55",
+      "start": "2026-11-21T07:00:00+01:00",
+      "end": "2026-11-21T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-21-vakttelefon",
+      "rate": "55",
+      "start": "2026-11-21T07:00:00+01:00",
+      "end": "2026-11-21T15:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-23-drift-dag",
+      "rate": "30",
+      "start": "2026-11-23T07:00:00+01:00",
+      "end": "2026-11-23T08:00:00+01:00"
+    },
+    {
+      "shift_id": "2026-11-23-drift-kveld",
+      "rate": "45",
+      "start": "2026-11-23T17:00:00+01:00",
+      "end": "2026-11-23T22:00:00+01:00"
+    }
+  ]
+}

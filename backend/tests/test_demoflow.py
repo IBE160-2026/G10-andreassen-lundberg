@@ -44,7 +44,7 @@ def direct(result, eid):
 
 
 def test_all_bundled_full_datasets_validate(repository):
-    assert len(repository.list_datasets()) == 11
+    assert len(repository.list_datasets()) == 14
     for info in repository.list_datasets():
         assert repository.get_dataset(info.id).dataset == info
 

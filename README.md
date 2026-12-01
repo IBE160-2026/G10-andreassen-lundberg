@@ -120,23 +120,30 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
 ### Prøv demoflyten
 
-1. Åpne «Registrer fravær», behold A01 og X (14.10 kl. 08–16), og velg
-   «Simuler fravær». Dette viser én udekket plass uten å innføre en erstatter.
-2. Velg søkegrense **0** og «Finn alternativer» for den håndregnede hovedfasiten:
-   P1 gir A02 (24 → 32 t) først; bare P2 gir A03 (32 → 40 t) først.
-   Undersøk også A05s hvileavvik og V01s ukjente tilgjengelighet under øvrige funn.
-3. Undersøk et komplett, bestått forslag og velg det. Simuler eventuelt tilbud
-   og svar. Å undersøke, velge eller akseptere endrer ingen vakter.
-4. Åpne «Datagrunnlag», forhåndsvis et datasett og last det inn. Tidligere valg
-   og svar beholdes som økthistorikk; nytt grunnlag krever ny vurdering.
+1. VaktMatch åpner vaktkalenderen for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
+   På onsdagens driftsvakt kl. 07–15 velger du «Åpne fravær» for Maja Solvik.
+2. Velg «Marker fravær på vakta». Bemanningen går fra 2 av 2 til 1 av 2, og
+   appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
+   Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
+3. Åpne et alternativ for å se kontroll, timer, hvile og kostnad. Velg
+   «Forklar forskjellen» hvis du vil be om en sammenligning. Med grense **1**
+   kan søket også undersøke én omfordeling.
+4. Vil du prøve et generert ukeutkast, åpner du «Turnusforslag» i
+   ukesoversikten før du simulerer fravær. Velg «Lag ukeplan», se gjennom
+   tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
+   utkastets kalender.
 
-Standard søkegrense er **1**. Den undersøker også reelle omfordelinger i
-hovedscenarioet og kan derfor gi andre topprangerte forslag enn tabellen for
-direkte erstatning. Hvert konkret forslag viser flytting, berørte personer og
-vakter. P1/P2 gjelder hovedkandidaten etter hele omfordelingen; kostnad er separat.
+For den håndregnede fasiten velger du «To direkte alternativer»
+(`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg
+«Registrer fravær» for A01 og X, deretter «Simuler fravær» og «Finn alternativer»
+med grense **0**. P1 gir A02 (24 → 32 t) først og bare P2 gir A03 (32 → 40 t)
+først. Øvrige funn viser blant annet A05s hvileavvik og V01s ukjente
+tilgjengelighet. Tidligere valg og svar beholdes som økthistorikk ved
+datasettbytte.
 
 | Datasett | Hva det demonstrerer |
 |---|---|
+| Fjordgløtt v1.0, v1.1 og v1.2 | Startplan, bekreftet vikartilgjengelighet og oppdatert bemanning med kildeført fravær. |
 | To direkte alternativer | Hovedfasit, konkrete uke-1–4-vakter og nabovakter i uke 6. |
 | Én flytting: B til X, C til Y | Velg A/X. Grense 0 har ingen beståtte; grense 1 dekker begge vakter. B og C må begge akseptere i simuleringen. |
 | Én flytting uten erstatter på Y | Delvis dekning og konkrete kontroller av mulige erstattere på Y. |
@@ -193,7 +200,9 @@ hosting og Supabase/RLS kan vurderes senere.
 Arbeidsretningen er oppdatert etter avklaringen i SCRUM-16: førsteversjonen
 bruker fire uker historikk og en ferdig planlagt uke 5. Ved frafall sammenligner
 lederen forslag med regelkontroll, synlig historisk kontekst og KI-forklaringer.
-Separat generering av en ny ukeplan er tatt ut av MVP. VaktMatch innfører ikke
+Separat generering av en ny ukeplan er tatt ut av MVP. Turnusforslaget i
+Fjordgløtt er et valgfritt forsøk i demodataene. PRD-ens MVP tar fortsatt
+utgangspunkt i en ferdig planlagt uke. VaktMatch innfører ikke
 forslagene i den faktiske vaktlisten. Reell
 leverandørtilkobling ligger utenfor MVP; oppdaterte demodata lastes inn gjennom
 en demohandling som viser endringer og beregner vurderingen på nytt. Chat er en mulig senere utvidelse.

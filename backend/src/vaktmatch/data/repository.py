@@ -5,6 +5,8 @@ from pydantic import ValidationError
 
 from .schema import Dataset, DatasetInfo
 
+GENERATED_DATASET_ID = "fjordglott-generert"
+
 
 class DatasetNotFoundError(LookupError):
     pass
@@ -27,6 +29,8 @@ class DatasetRepository:
         seen = set()
         for path in sorted(self._data_dir.glob("*.json")):
             info = self._read_info(path)
+            if info.id == GENERATED_DATASET_ID:
+                raise DatasetLoadError(f"Datasett-ID {info.id!r} er reservert for turnusforslag")
             if info.id in seen:
                 raise DatasetLoadError(f"Duplikat datasett-ID {info.id!r} i {path.name}")
             seen.add(info.id)
