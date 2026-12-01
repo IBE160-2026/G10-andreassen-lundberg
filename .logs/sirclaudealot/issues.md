@@ -9,4 +9,5 @@
 - [x] 2026-10-30 [prd-grunnlag-og-loggregel](999-2026-10-29-18-34-37-prd-grunnlag-og-loggregel.md) — Panopto-lenken, sitatene og full innlimt transkripsjon lagret i Obsidian utenfor Git (løst 2026-10-30)
 - [x] 2026-10-30 [prd-grunnlag-og-loggregel](999-2026-10-29-18-34-37-prd-grunnlag-og-loggregel.md) — P1s datalagsdel, P2–P7 og arkitekturstatus er publisert i utkast-PR #4 med kontrollgrunnlag i SCRUM-18 (løst 2026-10-31; HTTP-delen følges separat i SCRUM-22)
 - [ ] 2026-10-30 [prd-grunnlag-og-loggregel](999-2026-10-29-18-34-37-prd-grunnlag-og-loggregel.md) — Memlog: PR-grenens to W4-innslag er presisert med `override` 31.10; tidligere omtale av 28.10-datoer i sesjonsloggen er ikke kontrollert i denne kodeøkten
-- [ ] 2026-11-30 [integrasjon av demoflyten](988-2026-11-30-23-39-52-integrasjon-demoflyt.md) — Fjordgløtt, mobilkalenderen og hurtigfraværet gjenstår i integrasjonen.
+- [x] 2026-11-30 [integrasjon av demoflyten](988-2026-11-30-23-39-52-integrasjon-demoflyt.md) — Fjordgløtt, mobilkalenderen og hurtigfraværet gjenstår i integrasjonen (løst lokalt 2026-12-01).
+- [ ] 2026-12-01 [Fjordgløtt-demoflyten](987-2026-12-01-10-47-38-fjordglott-demoflyt.md) — Prøv mobilflyten på fysisk telefon med en person som har vaktansvar.
