@@ -67,7 +67,14 @@ export interface DatasetComparison {
 }
 
 export const REQUEST_TIMEOUT_MS = 15_000
-class ApiError extends Error {}
+export class ApiError extends Error {
+  readonly status?: number
+
+  constructor(message: string, status?: number) {
+    super(message)
+    this.status = status
+  }
+}
 
 async function request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController()
@@ -91,7 +98,7 @@ async function request<T>(path: string, body?: unknown, signal?: AbortSignal): P
     }
     if (!response.ok) {
       const error = await response.json().catch(() => ({}))
-      throw new ApiError(error.message || 'Backend kan ikke fullføre handlingen. Prøv igjen.')
+      throw new ApiError(error.message || 'Backend kan ikke fullføre handlingen. Prøv igjen.', response.status)
     }
     try { return await response.json() as T }
     catch { throw new ApiError('Backend ga et uleselig svar. Prøv igjen.') }
@@ -107,6 +114,7 @@ async function request<T>(path: string, body?: unknown, signal?: AbortSignal): P
 export const fetchHealth = () => request<Health>('/health')
 export const fetchDatasets = (signal?: AbortSignal) => request<DatasetInfo[]>('/datasets', undefined, signal)
 export const fetchDataset = (id: string, signal?: AbortSignal) => request<Dataset>(`/datasets/${encodeURIComponent(id)}/state`, undefined, signal)
+export const generateWeek = (id: string, version: string) => request<Dataset>(`/datasets/${encodeURIComponent(id)}/generate`, { version })
 export const refreshState = (basis: Basis) => request<Dataset>('/state', basis)
 export const simulateAbsence = (basis: Basis, absence: Absence) => request<Basis & { coverage: Coverage[]; message: string }>('/absences/simulate', { ...basis, absence })
 export const previewAbsence = (basis: Basis, employee_id: string, start_shift_id: string, calendar_days: number, signal?: AbortSignal) => request<Interval & { affected: { shift: Shift; eligible: boolean; limitation: string }[] }>('/absences/preview', { ...basis, employee_id, start_shift_id, calendar_days }, signal)

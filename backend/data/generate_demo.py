@@ -11,6 +11,17 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).parent / "datasets"
+NAMES = {
+    "A01": "Maja Solvik",
+    "A02": "Jonas Eikrem",
+    "A03": "Nora Vågset",
+    "A04": "Sander Årnes",
+    "A05": "Selma Breivik",
+    "A06": "Emil Hovland",
+    "A07": "Amira Bakke",
+    "A08": "Henrik Dahlmo",
+    "V01": "Lea Strandli",
+}
 
 
 def stamp(day, hour=0):

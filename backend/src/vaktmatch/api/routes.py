@@ -7,10 +7,12 @@ from pydantic import BaseModel
 
 from .. import __version__
 from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
+from ..data.repository import GENERATED_DATASET_ID
 from ..data.schema import Absence, Dataset, utc
 from ..explain import Explainer
 from ..explain.demoflow import explain_evaluation
 from ..rules.engine import active_plan, control_person, coverage, evaluate
+from ..rules.roster import generate_roster
 from .models import (
     AbsencePreviewRequest,
     AbsenceRequest,
@@ -29,6 +31,7 @@ from .presentation import readable_change
 from .serialization import exact
 
 router = APIRouter(prefix="/api")
+ROSTER_SOURCE_ID = "fjordglott"
 
 
 def get_repository(request: Request) -> DatasetRepository:
@@ -59,16 +62,24 @@ def list_datasets(repository: Repository) -> list[DatasetInfo]:
     return repository.list_datasets()
 
 
+def resolve_dataset(dataset_id: str, repository: DatasetRepository) -> Dataset:
+    if dataset_id == GENERATED_DATASET_ID:
+        return generate_roster(repository.get_dataset(ROSTER_SOURCE_ID), GENERATED_DATASET_ID)
+    return repository.get_dataset(dataset_id)
+
+
 @router.get("/datasets/{dataset_id}")
 def get_dataset(dataset_id: str, repository: Repository) -> DatasetInfo:
     try:
+        if dataset_id == GENERATED_DATASET_ID:
+            return resolve_dataset(dataset_id, repository).dataset
         return repository.get_info(dataset_id)
     except DatasetNotFoundError:
         raise HTTPException(status_code=404, detail="Datasettet finnes ikke") from None
 
 
 def load_basis(body: Basis, repository: DatasetRepository) -> Dataset:
-    dataset = repository.get_dataset(body.dataset_id)
+    dataset = resolve_dataset(body.dataset_id, repository)
     if body.version != dataset.dataset.version:
         raise HTTPException(
             409, "Dataversjonen er utdatert. Last inn gjeldende data og vurder på nytt."
@@ -128,7 +139,25 @@ def state(dataset, absences):
 
 @router.get("/datasets/{dataset_id}/state", response_model=StateResponse)
 def get_state(dataset_id: str, repository: Repository):
-    return state(repository.get_dataset(dataset_id), [])
+    return state(resolve_dataset(dataset_id, repository), [])
+
+
+class RosterGenerationRequest(BaseModel):
+    version: str
+
+
+@router.post("/datasets/{dataset_id}/generate", response_model=StateResponse)
+def generate_dataset(
+    dataset_id: str, repository: Repository, body: RosterGenerationRequest | None = None
+):
+    if dataset_id != ROSTER_SOURCE_ID:
+        raise HTTPException(422, "Turnusforslaget bruker det opprinnelige Fjordgløtt-datasettet.")
+    source = repository.get_dataset(dataset_id)
+    if body is not None and body.version != source.dataset.version:
+        raise HTTPException(
+            409, "Fjordgløtt er oppdatert. Last inn grunnlaget på nytt og lag et nytt forslag."
+        )
+    return state(generate_roster(source, GENERATED_DATASET_ID), [])
 
 
 @router.post("/state", response_model=StateResponse)
@@ -252,8 +281,8 @@ def explain_request(
 
 @router.post("/datasets/compare", response_model=CompareResponse)
 def compare_datasets(body: CompareRequest, repository: Repository) -> dict:
-    previous = repository.get_dataset(body.previous_id)
-    following = repository.get_dataset(body.next_id)
+    previous = resolve_dataset(body.previous_id, repository)
+    following = resolve_dataset(body.next_id, repository)
     changes = []
     for field in (
         "assessment_time",

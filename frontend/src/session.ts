@@ -2,7 +2,7 @@ import type { Absence, Alternative, Basis, Dataset } from './api'
 
 export interface Selection {
   key: string; basis: Basis; target: string; alternative: Alternative
-  sent: boolean; responses: Record<string, 'venter' | 'akseptert' | 'avslått'>
+  sent: boolean; contact?: 'call'; names?: Record<string, string>; responses: Record<string, 'venter' | 'akseptert' | 'avslått'>
 }
 export function basisKey(basis: Basis, target: string): string {
   return JSON.stringify([basis.dataset_id, basis.version,

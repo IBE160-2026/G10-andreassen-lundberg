@@ -73,11 +73,21 @@ forskjellen mellom det undersøkte og det øverst rangerte alternativet.
 
 ## Data
 
-Elleve fullstendige, versjonerte syntetiske scenarioer ligger i
-`backend/data/datasets/`; metadataplassholderen er erstattet. `schema.py` validerer
+Fjorten versjonerte, syntetiske datasett ligger i `backend/data/datasets/`.
+Fjordgløtt er startscenarioet, og de opprinnelige kontrolldatasettene kan
+velges fra Datagrunnlag. `schema.py` validerer
 tidssoner, intervaller, referanser, unike ID-er, satser og arbeidsperioden.
-`backend/data/generate_demo.py` dokumenterer og kan manuelt gjenskape filene;
-API-et kjører aldri generatoren og skriver aldri til datasettfilene.
+`backend/data/generate_demo.py` og `backend/data/generate_fjordglott.py`
+kan gjenskape filene manuelt. API-et leser datasettfilene.
+
+Det valgfrie ukeutkastet bruker `rules/roster.py` og de eksisterende
+personkontrollene. Algoritmen går gjennom framtidige vakter i uke 5 og prøver
+kandidater i rekkefølge etter planlagte uketimer, med person-ID ved likhet.
+Den fyller plasser der kontrollen består. Vaktene behandles én om gangen, slik
+at en annen fordeling kan dekke flere plasser. Låste tildelinger, påbegynte vakter,
+historikk og kildefravær beholdes. API-laget løser den virtuelle ID-en og
+beregner versjonen ut fra kilde og forslag. Utkastet er avgrenset til syntetiske
+demodata. PRD-ens MVP tar utgangspunkt i en ferdig planlagt uke.
 
 Timer og overlapp beregnes i UTC, med lokal visning og kalenderavgrensning i
 Europe/Oslo. `tzdata` følger backend også på Windows. Uketimer bruker bare faktisk
@@ -97,9 +107,15 @@ valg må finnes som komplett/bestått i ferskt resultat. Bytte mellom forslag
 A → B → A kan gjenbruke svar innen samme innlasting; nye datainnlastinger
 krever nye svar, også ved retur til et tidligere datasett.
 Datasettbytte bevarer gyldige fravær i samme scenariofamilie og arkiverer valg/svar.
-Sene svar ignoreres, navigasjon sperres under handlinger og klientforespørsler
-avsluttes etter 15 sekunder. Ingen `localStorage`, varig beslutningslogg eller ekte tilbud
-er implementert; varig logg er fortsatt utsatt.
+På mobil viser vaktkalenderen én dag om gangen. Der det er bredde til det,
+vises hele uka i kolonner. Kalenderen brukes også til valg av startvakt.
+Ved raskt fravær viser React dekningen fra simuleringen og starter direkte
+søk før den separate kalenderoppdateringen er ferdig. Et forsinket
+kalendersvar kan bare erstatte øyeblikksbildet det hører til. Kortforklaring
+og anrop er tilgjengelige etter søket. KI-kallet ligger i detaljvisningen.
+
+Navigasjon sperres under aktive handlinger. Klientforespørsler avsluttes
+etter 15 sekunder. Anrop, tilbud og svar simuleres i fanen.
 
 ## Kvalitetssikring
 

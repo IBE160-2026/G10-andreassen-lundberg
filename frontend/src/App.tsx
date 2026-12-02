@@ -10,7 +10,7 @@ import { DetailView } from './views/DetailView'
 import { WeekView } from './views/WeekView'
 
 type View = 'week' | 'absence' | 'alternatives' | 'detail' | 'choice' | 'data'
-type FailedAction = 'startup' | 'simulate' | 'search' | 'previewDataset' | 'loadDataset' | 'explainDifference' | null
+type FailedAction = 'startup' | 'simulate' | 'search' | 'previewDataset' | 'loadDataset' | 'generateWeek' | 'reloadRosterSource' | 'adoptDraft' | 'explainDifference' | null
 const pageTitles: Record<View, string> = {
   week: 'Ukesoversikt', absence: 'Registrer fravær', alternatives: 'Sammenlign alternativer',
   detail: 'Undersøk alternativ', choice: 'Valg og tilbud', data: 'Datagrunnlag',
@@ -18,6 +18,8 @@ const pageTitles: Record<View, string> = {
 
 export default function App() {
   const [data, setData] = useState<api.Dataset | null>(null)
+  const [calendarUpdate, setCalendarUpdate] = useState<{ snapshot: api.Dataset; status: 'loading' | 'error' } | null>(null)
+  const [weekDraft, setWeekDraft] = useState<api.Dataset | null>(null)
   const [datasets, setDatasets] = useState<api.DatasetInfo[]>([])
   const [view, setView] = useState<View>('week')
   const [busy, setBusy] = useState('Laster demodata …')
@@ -38,6 +40,7 @@ export default function App() {
   const [limit, setLimit] = useState<0 | 1>(1)
   const [criteria, setCriteria] = useState<api.Criterion[]>(['P1'])
   const [result, setResult] = useState<api.Evaluation | null>(null)
+  const [quickResult, setQuickResult] = useState(false)
   const [resultData, setResultData] = useState<api.Dataset | null>(null)
   const [resultBasis, setResultBasis] = useState('')
   const [detailId, setDetailId] = useState('')
@@ -47,16 +50,18 @@ export default function App() {
   const [comparison, setComparison] = useState<api.DatasetComparison | null>(null)
   const [othersOpen, setOthersOpen] = useState(false)
   const [extraExplanation, setExtraExplanation] = useState<api.ExplanationResponse | null>(null)
+  const simulateQuick = useRef(false)
   const requestId = useRef(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const listPosition = useRef(0)
+  const focusResult = useRef(false)
 
   useEffect(() => {
     let active = true
     const controller = new AbortController()
     const id = ++requestId.current
     api.fetchDatasets(controller.signal).then(async list => {
-      const initial = list.find(d => d.id === 'hovedscenario') || list[0]
+      const initial = list.find(d => d.id === 'fjordglott') || list.find(d => d.id === 'hovedscenario') || list[0]
       if (!initial) throw new Error('Ingen demodatasett er tilgjengelige.')
       const loaded = await api.fetchDataset(initial.id, controller.signal)
       if (!active || id !== requestId.current) return
@@ -69,12 +74,17 @@ export default function App() {
     return () => { active = false; controller.abort() }
   }, [retry])
 
+  const datasetId = data?.dataset.id
+  const datasetVersion = data?.dataset.version
   const basis: api.Basis | null = data ? { dataset_id: data.dataset.id, version: data.dataset.version, absences } : null
   const currentBasis = basis ? basisKey(basis, activeTarget) : ''
   const loadedBasis = `${loadId}:${currentBasis}`
   const previewKey = JSON.stringify([basis, employee, startShift, days])
   const preview = previewState?.key === previewKey ? previewState.value : null
+  const chosenTarget = targetDraft || preview?.affected.find(a => a.eligible && a.shift.id === startShift)?.shift.id ||
+    preview?.affected.find(a => a.eligible)?.shift.id || ''
   const previewError = previewState?.key === previewKey ? previewState.error : ''
+  const outOfScope = result?.search_status === 'utenfor_omfang' && resultBasis === loadedBasis
   const fresh = !!result && resultBasis === loadedBasis && result.search_limit === limit && result.criteria.join(',') === criteria.join(',')
   const detail = result?.alternatives.find(a => a.id === detailId)
   const selected = selectedKey && records[selectedKey] && fresh &&
@@ -84,42 +94,75 @@ export default function App() {
   useEffect(() => {
     let active = true
     const controller = new AbortController()
-    if (!data || !employee || !startShift || !Number.isInteger(Number(days)) || Number(days) < 1) return
-    api.previewAbsence({ dataset_id: data.dataset.id, version: data.dataset.version, absences }, employee, startShift, Number(days), controller.signal)
+    if (view !== 'absence' || !datasetId || datasetVersion === undefined || !employee || !startShift || !Number.isInteger(Number(days)) || Number(days) < 1) return
+    api.previewAbsence({ dataset_id: datasetId, version: datasetVersion, absences }, employee, startShift, Number(days), controller.signal)
       .then(value => { if (active) setPreviewState({ key: previewKey, value, error: '' }) })
       .catch(e => { if (active) setPreviewState({ key: previewKey, value: null, error: errorMessage(e) }) })
     return () => { active = false; controller.abort() }
-  }, [data, employee, startShift, days, absences, previewKey, previewAttempt])
+  }, [view, datasetId, datasetVersion, employee, startShift, days, absences, previewKey, previewAttempt])
 
   // Flytt fokus til overskriften ved visningsbytte, men ikke ved første
   // innlasting: da skal Tab først nå hopplenken og sideinngangene.
   const shownView = useRef<View>(view)
   useEffect(() => { if (shownView.current !== view) { shownView.current = view; heading.current?.focus() } }, [view])
 
+  useEffect(() => {
+    if (view !== 'alternatives' || busy || !fresh || !focusResult.current) return
+    focusResult.current = false
+    const callAction = quickResult ? document.getElementById('direct-contact-action') : null
+    const destination = callAction ?? document.getElementById('result-title')
+    destination?.focus()
+  }, [view, busy, fresh, quickResult, result])
+
   function go(next: View, completed = false) { if (busy && !completed) return; setView(next); setExtraExplanation(null) }
   function retryFailed() {
     if (busy) return
     if (failedAction === 'startup') { setBusy('Laster demodata …'); setError(''); setFailedAction(null); setRetry(r => r + 1) }
     else if (failedAction === 'simulate' && !preview) retryPreview()
-    else if (failedAction === 'simulate') void simulate()
+    else if (failedAction === 'simulate') void simulate(simulateQuick.current)
     else if (failedAction === 'search') void search()
     else if (failedAction === 'previewDataset') void previewDataset()
     else if (failedAction === 'loadDataset') void loadDataset()
+    else if (failedAction === 'generateWeek') void generateWeek()
+    else if (failedAction === 'reloadRosterSource') void generateWeek(true)
+    else if (failedAction === 'adoptDraft') void adoptDraft()
     else if (failedAction === 'explainDifference') void explainDifference()
   }
   function retryPreview() {
     setPreviewState(null); setError(''); setFormErrors({}); setFailedAction(null); setPreviewAttempt(n => n + 1)
   }
   function chooseEmployee(value: string) {
-    setEmployee(value); setStartShift(data ? nextShift(data, value) : ''); setTargetDraft(''); setFormErrors({})
+    const assigned = (shiftId: string) => data?.assignments.some(a => a.shift_id === shiftId && a.employee_id === value && !a.absent)
+    const keepStart = assigned(startShift)
+    setEmployee(value); setStartShift(keepStart ? startShift : data ? nextShift(data, value) : '')
+    if (!keepStart || !assigned(targetDraft)) setTargetDraft('')
+    setFormErrors({})
   }
   function beginShift(shift: api.Shift) {
-    const person = data?.assignments.find(a => a.shift_id === shift.id && !a.absent)?.employee_id || ''
-    setEmployee(person); setStartShift(shift.id); setTargetDraft(shift.id); setDays('1'); go('absence')
+    const person = data?.coverage.find(row => row.shift_id === shift.id)?.assigned[0] || ''
+    setEmployee(person); setStartShift(shift.id); setTargetDraft(shift.id); setDays('1'); setFormErrors({}); go('absence')
   }
-  async function simulate() {
+  function compareShift(shift: api.Shift) {
+    if (shift.id !== activeTarget) {
+      setActiveTarget(shift.id); setSelectedKey(''); setDetailId(''); setQuickResult(false); setResult(null)
+    }
+    go('alternatives')
+    void search(criteria, limit, shift.id)
+  }
+  async function updateCalendar(nextBasis: api.Basis, snapshot: api.Dataset) {
+    setCalendarUpdate({ snapshot, status: 'loading' })
+    try {
+      const updated = await api.refreshState(nextBasis)
+      setData(current => current === snapshot ? { ...current, current_controls: updated.current_controls } : current)
+      setCalendarUpdate(current => current?.snapshot === snapshot ? null : current)
+    } catch {
+      setCalendarUpdate(current => current?.snapshot === snapshot ? { snapshot, status: 'error' } : current)
+    }
+  }
+  async function simulate(quick: boolean) {
     if (!basis || !data || busy) return
-    const target = targetDraft || preview?.affected.find(a => a.eligible)?.shift.id || ''
+    simulateQuick.current = quick
+    const target = chosenTarget
     const errors: Record<string, string> = {}
     if (!employee) errors.employee = 'Velg en ansatt.'
     if (!startShift) errors.startShift = 'Velg en startvakt.'
@@ -132,38 +175,56 @@ export default function App() {
       return
     }
     const id = ++requestId.current
-    setBusy('Simulerer fravær …'); setError('')
+    setBusy(quick ? 'Markerer fravær og finner erstatter …' : 'Simulerer fravær …'); setError('')
     try {
       const value = await api.simulateAbsence(basis, { employee_id: employee, shift_id: target })
-      const updated = await api.refreshState({ ...basis, absences: value.absences })
       if (id !== requestId.current) return
-      const changed = basisKey(basis, activeTarget) !== basisKey({ ...basis, absences: value.absences }, target)
+      const nextBasis = { ...basis, absences: value.absences }
+      const updated = quick ? { ...data, coverage: value.coverage, current_controls: [] } : await api.refreshState(nextBasis)
+      if (id !== requestId.current) return
+      const changed = basisKey(basis, activeTarget) !== basisKey(nextBasis, target)
       setAbsences(value.absences); setData(updated); setActiveTarget(target); setTargetDraft(target)
       if (changed) { setSelectedKey(''); setDetailId('') }
-      setMessage(value.message); setFailedAction(null); go('alternatives', true)
+      setWeekDraft(null); setQuickResult(quick); setMessage(value.message); setFailedAction(null); go('alternatives', true)
+      if (quick) {
+        setLimit(0); setResult(null)
+        const searching = runSearch(id, nextBasis, updated, target, 0, criteria)
+        void updateCalendar(nextBasis, updated)
+        await searching
+      }
     } catch (e) { if (id === requestId.current) { setFailedAction('simulate'); setError(errorMessage(e)) } }
     finally { if (id === requestId.current) setBusy('') }
   }
-  async function search(nextCriteria = criteria) {
-    if (!basis || !activeTarget || busy) return
-    const id = ++requestId.current
-    setBusy(`Søker med grense ${limit} …`); setError('')
+  async function runSearch(id: number, searchBasis: api.Basis, snapshot: api.Dataset, target: string, searchLimit: 0 | 1, nextCriteria: api.Criterion[]) {
     try {
-      const value = await api.evaluate({ ...basis, target_shift_id: activeTarget, search_limit: limit, criteria: nextCriteria })
+      const value = await api.evaluate({ ...searchBasis, target_shift_id: target, search_limit: searchLimit, criteria: nextCriteria })
       if (id !== requestId.current) return
-      setResult(value); setResultData(data); setResultBasis(loadedBasis); setDetailId(''); setExtraExplanation(null)
+      const currentKey = basisKey(searchBasis, target)
+      setResult(value); setResultData(snapshot); setResultBasis(`${loadId}:${currentKey}`); setDetailId(''); setExtraExplanation(null)
       const previousSelection = records[selectedKey]
-      const retained = !previousSelection || value.alternatives.some(a => a.id === previousSelection.alternative.id && a.selectable)
+      const retained = !previousSelection || basisKey(previousSelection.basis, previousSelection.target) !== currentKey ||
+        value.alternatives.some(a => a.id === previousSelection.alternative.id && a.selectable)
       if (!retained) setSelectedKey('')
       setMessage(value.message + (retained ? '' : ' Tidligere valg er utenfor den nye vurderingen og er bevart som historikk.')); setFailedAction(null); go('alternatives', true)
-      queueMicrotask(() => document.getElementById('result-title')?.focus())
+      focusResult.current = true
     } catch (e) { if (id === requestId.current) { setFailedAction('search'); setError(`Søket feilet. ${errorMessage(e)}`) } }
+  }
+  async function search(nextCriteria = criteria, searchLimit = limit, shiftId = activeTarget) {
+    if (!basis || !data || !shiftId || busy) return
+    const id = ++requestId.current
+    setBusy(`Søker med grense ${searchLimit} …`); setError('')
+    try { await runSearch(id, basis, data, shiftId, searchLimit, nextCriteria) }
     finally { if (id === requestId.current) setBusy('') }
+  }
+  function searchWithMove() {
+    if (busy) return
+    setLimit(1)
+    void search(criteria, 1)
   }
   function changeCriteria(next: api.Criterion[]) {
     if (!next.length) { setMessage('Minst ett P-kriterium må være aktivt.'); return }
     setCriteria(next)
-    if (fresh) void search(next)
+    if (fresh && !outOfScope) void search(next)
   }
   function inspect(alternative: api.Alternative) {
     listPosition.current = window.scrollY; setDetailId(alternative.id); go('detail')
@@ -173,11 +234,20 @@ export default function App() {
     go('alternatives')
     setTimeout(() => { document.getElementById(`inspect-${detailId}`)?.focus({ preventScroll: true }); window.scrollTo(0, listPosition.current) }, 0)
   }
-  function selectAlternative() {
-    if (!basis || !detail?.selectable || !fresh) return
-    const key = selectionKey(basis, activeTarget, detail, loadId)
-    setRecords(previous => ({ ...previous, [key]: previous[key] || { key, basis, target: activeTarget, alternative: detail, sent: false, responses: {} } }))
-    setSelectedKey(key); setMessage('Valgt i økten. Vaktlisten er uendret.'); go('choice')
+  function activateSelection(alternative: api.Alternative, call = false) {
+    if (!basis || !alternative.selectable || !fresh || busy) return
+    const key = selectionKey(basis, activeTarget, alternative, loadId)
+    const names = data?.dataset.family_id === 'fjordglott'
+      ? Object.fromEntries(alternative.affected_employee_ids.map(person => [person, currentName(person)]))
+      : undefined
+    setRecords(previous => {
+      const item = previous[key] || { key, basis, target: activeTarget, alternative, names, sent: false, responses: {} }
+      return { ...previous, [key]: call && !item.sent ? {
+        ...item, sent: true, contact: 'call', responses: Object.fromEntries(alternative.affected_employee_ids.map(person => [person, 'venter'])),
+      } : item }
+    })
+    setSelectedKey(key)
+    if (!call) { setMessage('Valgt i økten. Vaktlisten er uendret.'); go('choice') }
   }
   function updateOffer(response?: OfferResponse) {
     if (!selected || busy || !fresh) return
@@ -188,7 +258,7 @@ export default function App() {
         { ...item.responses, [response.employee]: response.value } : item.sent ? item.responses :
           Object.fromEntries(item.alternative.affected_employee_ids.map(p => [p, 'venter'])) } }
     })
-    setMessage(response ? `Svar simulert for ${response.employee}: ${response.value}.` : 'Tilbud sendt i simuleringen. Venter på svar.')
+    setMessage(response ? `Svar simulert for ${selected.names?.[response.employee] || response.employee}: ${response.value}.` : 'Tilbud sendt i simuleringen. Venter på svar.')
   }
   async function previewDataset() {
     if (!data || !nextDataset || nextDataset === data.dataset.id || busy) return
@@ -196,6 +266,58 @@ export default function App() {
     try { const value = await api.compareDatasets(data.dataset.id, nextDataset); if (id === requestId.current) { setComparison(value); setFailedAction(null) } }
     catch (e) { if (id === requestId.current) { setFailedAction('previewDataset'); setError(errorMessage(e)) } }
     finally { if (id === requestId.current) setBusy('') }
+  }
+  async function generateWeek(reloadSource = false) {
+    if (data?.dataset.id !== 'fjordglott' || absences.length || busy) return
+    const id = ++requestId.current
+    setBusy('Lager forslag til ukeplan …'); setError('')
+    try {
+      const source = reloadSource ? await api.fetchDataset(data.dataset.id) : data
+      if (id !== requestId.current) return
+      if (reloadSource) loadPlan(source, [], '')
+      const draft = await api.generateWeek(source.dataset.id, source.dataset.version)
+      if (id !== requestId.current) return
+      setWeekDraft(draft); setFailedAction(null)
+      setTimeout(() => document.getElementById('week-draft-title')?.focus(), 0)
+    } catch (e) {
+      if (id !== requestId.current) return
+      const outdated = e instanceof api.ApiError && e.status === 409
+      if (outdated) setWeekDraft(null)
+      setFailedAction(outdated || reloadSource ? 'reloadRosterSource' : 'generateWeek')
+      setError(errorMessage(e))
+    } finally { if (id === requestId.current) setBusy('') }
+  }
+  function discardDraft() {
+    setWeekDraft(null); setFailedAction(null); setError('')
+    setTimeout(() => document.getElementById('generate-week')?.focus(), 0)
+  }
+  async function adoptDraft() {
+    if (!weekDraft || data?.dataset.id !== 'fjordglott' || absences.length || busy) return
+    const id = ++requestId.current
+    setBusy('Kontrollerer versjonen av ukeplanen …'); setError('')
+    try {
+      const draft = await api.refreshState({ dataset_id: weekDraft.dataset.id, version: weekDraft.dataset.version, absences: [] })
+      if (id !== requestId.current) return
+      loadPlan(draft, [], '')
+      setResult(null); setMessage('Ukeplanen brukes nå i denne demoøkten.')
+      heading.current?.focus()
+    } catch (e) {
+      if (id !== requestId.current) return
+      if (e instanceof api.ApiError && e.status === 409) {
+        setWeekDraft(null); setFailedAction('reloadRosterSource')
+        setError('Ukeutkastet er utdatert. Last inn Fjordgløtt på nytt for å se et oppdatert forslag.')
+      } else { setFailedAction('adoptDraft'); setError(errorMessage(e)) }
+    }
+    finally { if (id === requestId.current) setBusy('') }
+  }
+  function loadPlan(loaded: api.Dataset, kept: api.Absence[], nextTarget: string) {
+    setData(loaded); setCalendarUpdate(null); setLoadId(value => value + 1); setAbsences(kept)
+    setSelectedKey(''); setDetailId(''); setComparison(null); setWeekDraft(null); setQuickResult(false)
+    setNextDataset(datasets.find(d => d.id !== loaded.dataset.id)?.id || '')
+    setActiveTarget(nextTarget); setTargetDraft(''); setFormErrors({})
+    const person = loaded.employees[0]?.id || ''
+    setEmployee(person); setStartShift(nextShift(loaded, person)); setDays('1')
+    setFailedAction(null); go('week', true)
   }
   async function loadDataset() {
     if (!basis || !data || !comparison || comparison.next.id !== nextDataset || busy) return
@@ -207,15 +329,10 @@ export default function App() {
       if (id !== requestId.current) return
       const removed = absences.filter(a => !kept.includes(a))
       const keptTarget = refreshed.shifts.some(s => s.id === activeTarget) ? activeTarget : ''
-      setData(refreshed); setLoadId(value => value + 1); setAbsences(kept); setSelectedKey(''); setDetailId(''); setComparison(null)
-      setNextDataset(datasets.find(d => d.id !== refreshed.dataset.id)?.id || '')
-      setActiveTarget(comparison.same_family ? keptTarget : ''); setTargetDraft('')
-      const person = refreshed.employees[0]?.id || ''
-      setEmployee(person); setStartShift(nextShift(refreshed, person)); setDays('1')
+      loadPlan(refreshed, kept, comparison.same_family ? keptTarget : '')
       setMessage(`Nytt grunnlag er kontrollert. Tidligere valg og svar er historiske. ${comparison.same_family ?
         `${kept.length} tidligere fravær beholdt.` : 'Nytt scenario startet.'} ${removed.length ?
         `Fravær som ikke overføres: ${removed.map(a => `${a.employee_id}/${a.shift_id}`).join(', ')}.` : ''} Kjør ny vurdering.`)
-      setFailedAction(null); go('week', true)
     } catch (e) { if (id === requestId.current) { setFailedAction('loadDataset'); setError(`Innlasting feilet. Siste gyldige dataversjon er beholdt. ${errorMessage(e)}`) } }
     finally { if (id === requestId.current) setBusy('') }
   }
@@ -229,8 +346,17 @@ export default function App() {
   }
 
   const target = data?.shifts.find(s => s.id === activeTarget)
+  const directCandidates = fresh && quickResult && basis ? result.alternatives
+    .filter(alternative => alternative.selectable && alternative.kind === 'direkte')
+    .map(alternative => ({ alternative, record: records[selectionKey(basis, activeTarget, alternative, loadId)] }))
+    .filter(({ alternative, record }) => record?.responses[alternative.candidate_id] !== 'avslått') : []
+  const directCall = directCandidates.find(({ record }) => record?.contact === 'call') ||
+    directCandidates.find(({ record }) => record?.sent) || directCandidates[0]
   const historical = Object.values(records).filter(record => record.key !== selected?.key)
   const isBusy = !!busy
+  const currentName = (id: string) => data?.employees.find(person => person.id === id)?.name || id
+  const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar'
+    : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
   return <>
     <a className="skip" href="#main">Hopp til innhold</a>
     <header className="app-header"><div><strong className="wordmark">VaktMatch</strong><span>Beslutningsstøtte ved frafall</span></div>
@@ -240,12 +366,14 @@ export default function App() {
     <p className="demo-banner">Syntetiske data. Ingen endringer i vaktlisten.</p>
     <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
       <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>
-    <main id="main"><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
+    <main id="main" className={view === 'week' || view === 'absence' ? 'calendar-view' : undefined}><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
       <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
       {error && <div className="error" role="alert"><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
-        <button className="secondary" disabled={isBusy} onClick={retryFailed}>Prøv igjen</button></div>}
+        <button className="secondary" disabled={isBusy} onClick={retryFailed}>
+          {failedAction === 'reloadRosterSource' ? 'Last inn Fjordgløtt på nytt' : 'Prøv igjen'}
+        </button></div>}
       {!data && !error && <p>Laster demodata …</p>}
-      {data && <div className="workspace"><aside className="context panel"><h2>Gjeldende grunnlag</h2>
+      {data && <div className={workspaceClass}><aside className="context panel"><h2>Gjeldende grunnlag</h2>
         <p>{data.dataset.title} · v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
         <p>Registrerte fravær: {absences.length ? absences.map(a => `${a.employee_id} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
         {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
@@ -254,20 +382,27 @@ export default function App() {
         <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
       </aside><div className="work">
         {view === 'week' && <WeekView data={data} absences={absences} activeTarget={activeTarget} busy={isBusy}
-          onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onReassess={() => go('alternatives')} />}
+          draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
+          onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onCompareShift={compareShift} onReassess={() => { if (target) compareShift(target) }}
+          onGenerate={() => void generateWeek(failedAction === 'reloadRosterSource')} onUseDraft={() => void adoptDraft()} onDiscardDraft={discardDraft}
+          onRefreshCalendar={() => { if (basis) void updateCalendar(basis, data) }} />}
         {view === 'absence' && <AbsenceView data={data} busy={isBusy} formErrors={formErrors} employee={employee}
-          startShift={startShift} days={days} targetDraft={targetDraft} preview={preview} previewError={previewError}
+          startShift={startShift} days={days} chosenTarget={chosenTarget} preview={preview} previewError={previewError}
           onEmployee={chooseEmployee}
-          onStartShift={value => { setStartShift(value); setTargetDraft('') }}
+          onStartShift={value => { setStartShift(value); setTargetDraft(''); setFormErrors({}) }}
           onDays={value => { setDays(value); setTargetDraft('') }}
-          onTarget={setTargetDraft} onSubmit={() => void simulate()} onRetryPreview={retryPreview} />}
+          onTarget={setTargetDraft} onSubmit={quick => void simulate(quick)} onRetryPreview={retryPreview} />}
         {view === 'alternatives' && <AlternativesView activeTarget={activeTarget} busy={isBusy} limit={limit}
-          criteria={criteria} result={result} fresh={fresh} selectedId={fresh ? selected?.alternative.id : undefined}
+          criteria={criteria} result={result} fresh={fresh} outOfScope={outOfScope} selectedId={fresh ? selected?.alternative.id : undefined}
+          quickResult={quickResult} target={target} directCall={directCall}
+          name={id => resultData?.employees.find(person => person.id === id)?.name || id}
+          onCall={alternative => activateSelection(alternative, true)}
+          onCallResponse={key => { setSelectedKey(key); go('choice') }} onSearchWithMove={searchWithMove}
           othersOpen={othersOpen} onLimit={setLimit} onCriteria={changeCriteria} onSearch={() => void search()}
           onGoAbsence={() => go('absence')} onOthersToggle={setOthersOpen} onInspect={inspect} />}
         {view === 'detail' && <DetailView data={data} detail={detail} result={result} resultData={resultData}
           fresh={fresh} busy={isBusy} extraExplanation={extraExplanation} onBack={backToList}
-          onExplain={() => void explainDifference()} onSelect={selectAlternative} />}
+          onExplain={() => void explainDifference()} onSelect={() => { if (detail) activateSelection(detail) }} />}
         {view === 'choice' && <ChoiceView selected={selected} historical={historical} fresh={fresh} busy={isBusy}
           onOffer={updateOffer} onAlternatives={() => go('alternatives')} />}
         {view === 'data' && <DataView data={data} datasets={datasets} nextDataset={nextDataset} comparison={comparison}
