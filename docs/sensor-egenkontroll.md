@@ -10,6 +10,55 @@ som er gjengitt i [leveringskravene](ibe160-leveringskrav.md#vurdering-og-dokume
 PDF-en er ikke lagt i repoet. Kontrollert grunnlag er grenen `scrum-19-demoflyt`
 etter etterkontrollen samme dag. `main` mangler fortsatt denne grenen.
 
+## Oppdatering 03.12.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 03.12.2026, på Stians oppdrag. Kontrollert
+grunnlag er `main` på commit `3b51b31`, etter PR #7–#9.*
+
+**Løst siden 28.11:**
+- KI-sporet (SCRUM-59 → SCRUM-39 → SCRUM-41) er implementert og merget i
+  [PR #7](https://github.com/IBE160-2026/G10-andreassen-lundberg/pull/7).
+  Odins integrasjonsspesifikasjon 01.12
+  ([spec-integrer-fjordglott-demoflyt](../_bmad-output/implementation-artifacts/spec-integrer-fjordglott-demoflyt.md))
+  beholder dette sporet. Sakene står i *In Review* i Jira.
+- Demo og alle kontroller kjøres med én kommando hver (PR #8), og
+  Fjordgløtt-demoflyten er integrert (PR #9).
+- `App.tsx` er delt i visninger og komponenter (kriterium 5).
+
+**Førstegangsinstallasjon etter README (SCRUM-48):** Fersk klon fra GitHub til
+tom mappe. Bare README-kommandoene er brukt. Miljø: Windows 11, Node.js
+24.13.1, npm 11.8.0 og uv 0.12.16.
+
+| Steg | Resultat |
+|---|---|
+| `git clone` | 2 s |
+| `npm run demo` | Klar etter ca. 30 s: 111 pakker, 0 sårbarheter, uv valgte CPython 3.12.11. `/` gir appen, og `/api/health` svarer `ok` med regelbasert forklaring uten `.env` |
+| Hovedfasit via API (`hovedscenario`, A01/X, grense 0) | P1 gir A02 først (24 → 32 t), P2 gir A03 først, som i README |
+| Feil input via API | Ukjent datasett 404, gammel versjon 409, duplisert kriterium 422, søkegrense 5 gir 422 |
+| Gjentatt identisk fravær | Idempotent: 200 og ingen dublett |
+| `/api/explain` uten nøkkel | `mode: standard` |
+| `npm run sjekk` | Alle 10 steg OK på 38 s: pytest 100, vitest 26, ruff, oxlint, typesjekk og bygg, Playwright 13 av 13 |
+| `git status` etter kjøringene | Rent, ingen genererte filer utenfor `.gitignore` |
+
+Avgrensning: Mellomlageret for uv og npm var varmt, så tidene er kortere enn på
+en helt ren maskin. macOS og Linux er ikke prøvd, og KI-forklaringen er ikke
+prøvd med ekte nøkkel.
+
+**Fortsatt åpent, i prioritert rekkefølge:**
+1. Ingen av PR #1–#9 har registrert gjennomgang i GitHub, og 15 saker står i
+   *In Review*. En gjennomgang mellom gruppemedlemmene med kommentarer i GitHub
+   eller Jira, før sakene settes til `Done`, styrker kriterium 1 og 3.
+2. Odin bekrefter modell og grenser for KI-forklaringen
+   ([PRD §9](../_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/prd.md),
+   spørsmål 3). Deretter kan PRD-en få endelig status.
+3. Stikkprøve av ekte modellforklaringer (SCRUM-41, akseptansekriterium 2),
+   eller en tydelig avgrensning i README og PRD om at den ikke er gjort.
+4. `technology.md` i arkitekturmappen beskriver fortsatt et annet prosjekt.
+   Den må avklares med faglærer (kriterium 1 og 7).
+5. SCRUM-49: skriftlig frist og leveringskanal for refleksjonsrapporten.
+6. SCRUM-1–4 er tomme Jira-eksempler. De slettes etter avklaring mellom
+   prosjektadministratorene.
+
 ## Oppdatering 28.11.2026
 
 *Skrevet: Claude Code (Opus 5.5) · 28.11.2026, på Stians oppdrag. Kontrollert
