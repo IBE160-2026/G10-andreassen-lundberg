@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 
 from fastapi.testclient import TestClient
 
@@ -24,6 +25,8 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     )
     base_path = "/api/datasets/fjordglott"
     source = client.get(f"{base_path}/state").json()
+    wednesday = source["assessment_time"][:10]
+    versions = {item["id"]: item["version"] for item in client.get("/api/datasets").json()}
     response = client.post(f"{base_path}/generate")
     assert response.status_code == 200
     draft = response.json()
@@ -59,12 +62,12 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     assert all(a in draft["assignments"] for a in source["assignments"] if a["locked"])
     assert {person["control_status"] for person in draft["current_controls"]} == {"bestatt"}
     phone_shift = next(
-        item for item in draft["coverage"] if item["shift_id"] == "2026-11-18-vakttelefon"
+        item for item in draft["coverage"] if item["shift_id"] == f"{wednesday}-vakttelefon"
     )
     assert phone_shift["assigned"] == ["A07"]
 
     basis = {"dataset_id": info["id"], "version": info["version"], "absences": []}
-    target = "2026-11-18-drift-dag"
+    target = f"{wednesday}-drift-dag"
     absence = {"employee_id": "A01", "shift_id": target}
     preview = client.post(
         "/api/absences/preview",
@@ -97,14 +100,18 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
 
     confirmed = client.post(
         "/api/evaluate",
-        json={**request, "dataset_id": "fjordglott-vikar", "version": "1.1"},
+        json={**request, "dataset_id": "fjordglott-vikar", "version": versions["fjordglott-vikar"]},
     )
     assert confirmed.status_code == 200
     assert confirmed.json()["alternatives"][0]["candidate_id"] == "V01"
     assert confirmed.json()["alternatives"][0]["rank"] == 1
     updated = client.post(
         "/api/evaluate",
-        json={**request, "dataset_id": "fjordglott-oppdatert", "version": "1.2"},
+        json={
+            **request,
+            "dataset_id": "fjordglott-oppdatert",
+            "version": versions["fjordglott-oppdatert"],
+        },
     )
     assert updated.status_code == 200
     assert updated.json()["search_status"] == "utenfor_omfang"
@@ -118,7 +125,8 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
 
 def test_roster_preserves_source_absence_and_reports_unfilled_shift():
     source = DatasetRepository(DEFAULT_DATA_DIR).get_dataset("fjordglott")
-    target = "2026-11-18-vakttelefon"
+    target = f"{source.assessment_time.date()}-vakttelefon"
+    monday = source.week_start.date()
     source_absence = next(a for a in source.assignments if a.shift_id == target).model_copy(
         update={"absent": True}
     )
@@ -127,9 +135,9 @@ def test_roster_preserves_source_absence_and_reports_unfilled_shift():
             update={"locked": False}
         )
         for shift_id in (
-            "2026-11-13-drift-dag",  # Historikk.
-            "2026-11-16-drift-dag",  # Påbegynt i demouken.
-            "2026-11-23-drift-dag",  # Etter demouken.
+            f"{monday - timedelta(days=3)}-drift-dag",  # Historikk.
+            f"{monday}-drift-dag",  # Påbegynt i demouken.
+            f"{source.week_end.date()}-drift-dag",  # Etter demouken.
         )
     ]
     unchanged = {a.id: a for a in [source_absence, *protected]}

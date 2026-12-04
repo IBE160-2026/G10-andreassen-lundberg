@@ -9,6 +9,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+.app-shell { container: app / inline-size; }
+.app-shell--mobile { max-width: 390px; margin-inline: auto; box-shadow: 0 0 0 1px #d7dfd8; min-height: 100vh; }
 button, input, select { font: inherit; }
 button, input, select, summary, a { -webkit-tap-highlight-color: transparent; }
 button, select, input:not([type='checkbox']):not([type='radio']) {
@@ -39,7 +41,8 @@ legend { padding: 0 .3rem; }
 .radio-row span { min-width: 0; }
 .radio-row .meta { display: block; }
 .app-header { display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; background: white; border-bottom: 1px solid #d7dfd8; }
-.app-header > div:first-child { display: grid; }
+.app-header > div { display: grid; }
+.app-dates { gap: .15rem; }
 .app-header nav, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .wordmark { font-size: 1.5rem; letter-spacing: -.03em; }
 .demo-banner { margin: 0; padding: .75rem 2rem; color: #123d3a; background: #e5f0e9; font-weight: 650; }
@@ -96,16 +99,17 @@ summary { cursor: pointer; min-height: 44px; padding: .75rem 0; font-weight: 650
 .calendar-day-picker button[data-open-places='true']:not([aria-pressed='true']) { background: #fff3d6; border-color: #946b22; }
 .calendar-day-picker button[aria-pressed='true'] { color: #fff; background: #123d3a; border-color: #123d3a; }
 .calendar-day-picker button[aria-pressed='true'] small { color: #d9eee5; }
+.calendar-day-picker button[aria-current='date']:not([aria-pressed='true']) { border-color: #1a665d; }
+.calendar-day-picker button .calendar-today-label { font-size: .62rem; font-weight: 700; text-transform: none; }
 .calendar-warning { display: inline-block; margin-left: .15em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .calendar-grid { display: grid; }
 .calendar-day { min-width: 0; background: #f3f6f2; padding: .55rem; border-radius: .75rem; }
 .calendar-day[data-active='false'] { display: none; }
 .calendar-day h3 {
-  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem;
-  color: #22564d; font-size: .9rem; margin: .1rem .2rem .6rem; text-transform: capitalize;
+  color: #22564d; font-size: .9rem; margin: .1rem .2rem .6rem;
 }
-.calendar-day h3 time { font-size: .78rem; color: #52645e; font-weight: 550; text-transform: none; }
+.calendar-day h3::first-letter { text-transform: uppercase; }
 .calendar-shift, button.start-card {
   display: grid; gap: .22rem; width: 100%; padding: .64rem; margin: .36rem 0 0;
   color: #172c2a; background: #fff; border: 1px solid #b4c5ba; border-left: 3px solid #538477;
@@ -141,12 +145,15 @@ code { white-space: normal; overflow-wrap: anywhere; font-size: .875rem; }
 .skip { position: absolute; left: 1rem; top: -5rem; padding: 1rem; background: white; z-index: 2; }
 .skip:focus { top: 1rem; }
 strong, dd { font-variant-numeric: tabular-nums; }
-@media (max-width: 1023px) {
+@media (max-width: 420px) {
+  .app-shell:not(.app-shell--mobile) .layout-toggle { display: none; }
+}
+@container app (max-width: 1023px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .workspace-quick .work { grid-row: 1; }
   .app-header { flex-wrap: wrap; }
 }
-@media (max-width: 767px) {
+@container app (max-width: 767px) {
   .app-header { padding: 1rem; gap: 1rem; }
   .app-header nav { width: 100%; }
   .demo-banner { padding: .75rem 1rem; }

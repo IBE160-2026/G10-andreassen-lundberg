@@ -35,7 +35,7 @@ ROSTER_SOURCE_ID = "fjordglott"
 
 
 def get_repository(request: Request) -> DatasetRepository:
-    return request.app.state.repository
+    return DatasetRepository(request.app.state.data_dir)
 
 
 def get_explainer_dep(request: Request) -> Explainer:
@@ -104,10 +104,7 @@ def load_basis(body: Basis, repository: DatasetRepository) -> Dataset:
         ):
             raise HTTPException(
                 422,
-                (
-                    "Fraværsgrunnlaget må gjelde framtidige uke-5-vakter "
-                    "eller kildeført fravær i uke 5."
-                ),
+                ("Fraværsgrunnlaget må gjelde framtidige vakter eller kildeført fravær i demouka."),
             )
     return dataset
 
@@ -186,7 +183,7 @@ def simulate_absence(body: AbsenceRequest, repository: Repository) -> dict:
         or utc(shift.start) >= utc(dataset.week_end)
     ):
         raise HTTPException(
-            422, "Velg en framtidig vakt helt innenfor uke 5. Påbegynte vakter kan ikke velges."
+            422, "Velg en framtidig vakt helt innenfor demouka. Påbegynte vakter kan ikke velges."
         )
     duplicate = absence in body.absences or assignment.absent
     absences = list(body.absences)
@@ -233,7 +230,7 @@ def preview_absence(body: AbsencePreviewRequest, repository: Repository) -> dict
             {
                 "shift": item,
                 "eligible": eligible,
-                "limitation": "" if eligible else "Påbegynt eller utenfor uke 5; kan ikke velges.",
+                "limitation": "" if eligible else "Påbegynt eller utenfor demouka.",
             }
         )
     return {"start": start, "end": end, "affected": affected}

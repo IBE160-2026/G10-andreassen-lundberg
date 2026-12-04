@@ -62,6 +62,27 @@ test('simulering og søk er separate handlinger med API-beregnet dekning', async
   expect(fetchMock.mock.calls.some(([url]) => url === '/api/evaluate')).toBe(true)
 })
 
+test('et datasett som endres etter forhåndsvisning må forhåndsvises på nytt', async () => {
+  const fetchMock = setupApi()
+  const original = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (url, options) => {
+    const response = await original(url, options)
+    if (url === '/api/datasets/komplettert/state') {
+      const value = await response.json()
+      return new Response(JSON.stringify({ ...value, dataset: { ...updatedInfo, version: 'ny-versjon' } }))
+    }
+    return response
+  })
+  render(<App />)
+  await screen.findByRole('heading', { name: 'Vaktplan' })
+  fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Forhåndsvis endringene på nytt.')
+  expect(screen.queryByRole('button', { name: 'Last inn oppdaterte vaktdata' })).not.toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url]) => url === '/api/state')).toBe(false)
+})
+
 test('A → B → A bevarer svar for riktig forslag uten å endre vaktlisten', async () => {
   setupApi(); await startSearch()
   fireEvent.click(screen.getByRole('button', { name: /Undersøk A02/ }))
@@ -90,7 +111,7 @@ test('datasettbytte arkiverer valg og svar og bevarer gyldig fravær', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
   fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
-  await screen.findByRole('heading', { name: 'Planlagt uke 5' })
+  await screen.findByRole('heading', { name: 'Vaktplan' })
   fireEvent.click(screen.getByRole('button', { name: '3 Valg' }))
   expect(screen.getByText(/Ingen gjeldende valg/)).toBeInTheDocument()
   fireEvent.click(screen.getByText('Tidligere valg (1)'))
@@ -135,7 +156,7 @@ test('datasett A → B → A krever ny aksept men beholder tidligere svar histor
     fireEvent.change(screen.getByLabelText('Nytt datasett'), { target: { value: identifier } })
     fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
-    await screen.findByRole('heading', { name: 'Planlagt uke 5' })
+    await screen.findByRole('heading', { name: 'Vaktplan' })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Datagrunnlag' })).toBeEnabled())
   }
   fireEvent.click(screen.getByRole('button', { name: '2 Alternativer' }))
@@ -173,7 +194,7 @@ test('Prøv igjen gjentar både feilet datasammenligning og innlasting', async (
   failOnce(fetchMock, '/api/datasets/komplettert/state')
   fireEvent.click(screen.getByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Prøv igjen' }))
-  await screen.findByRole('heading', { name: 'Planlagt uke 5' })
+  await screen.findByRole('heading', { name: 'Vaktplan' })
   expect(fetchMock.mock.calls.filter(([url]) => url === '/api/datasets/komplettert/state')).toHaveLength(2)
 })
 
@@ -248,7 +269,7 @@ test('ny vurderingstid fjerner utløpt simulert fravær og forklarer paret ved i
   fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
   fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
-  await screen.findByRole('heading', { name: 'Planlagt uke 5' })
+  await screen.findByRole('heading', { name: 'Vaktplan' })
   expect(screen.getByRole('status')).toHaveTextContent('Fravær som ikke overføres: A01/X')
   const last = fetchMock.mock.calls.filter(([url]) => url === '/api/state').at(-1)!
   expect(JSON.parse(String(last[1]?.body)).absences).toEqual([])
@@ -326,7 +347,7 @@ test('K6 og K10: endringer vises med lesbare felt og neste datasett er aldri det
   expect(screen.getByText('Før: Mangler opplysninger / ingen oppføring')).toBeInTheDocument()
   expect(screen.getByText('Etter: Kjent utilgjengelig')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
-  await screen.findByRole('heading', { name: 'Planlagt uke 5' })
+  await screen.findByRole('heading', { name: 'Vaktplan' })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Datagrunnlag' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
   expect(screen.getByLabelText('Nytt datasett')).toHaveValue(info.id)

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { addDays, fullDay, localDay, midnight } from '../src/calendarDates'
 
 // Kjerneflytene fra README «Prøv demoflyten», kjørt mot faktisk backend
 // med syntetiske data. Hver test starter en ny økt i en ny fane.
@@ -204,8 +205,15 @@ test('tastatur: hopplenke og fraværsinngang kan nås uten mus', async ({ page }
 })
 
 
-const dayShift = '2026-11-18-drift-dag'
-const techShift = '2026-11-18-teknisk'
+async function fjordglottWeek(page: Page) {
+  const reply = await page.request.get('/api/datasets/fjordglott/state')
+  expect(reply.ok()).toBe(true)
+  const source = await reply.json()
+  const monday = localDay(source.week_start)
+  const wednesday = addDays(monday, 2)
+  return { monday, wednesday, thursday: addDays(monday, 3), sourceVersion: source.dataset.version,
+    dayShift: `${wednesday}-drift-dag`, techShift: `${wednesday}-teknisk` }
+}
 
 async function openCalendarShift(page: Page, shiftId: string) {
   const shift = page.getByRole('region', { name: 'Vaktkalender' })
@@ -220,6 +228,7 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
   await start(page)
   await expect(page.locator('.app-header')).toContainText('Fjordgløtt driftssenter')
   await expect(page.locator('.calendar-day:visible')).toHaveCount(1)
+  const { wednesday, thursday, dayShift } = await fjordglottWeek(page)
 
   let releaseCalendar!: () => void
   const calendarGate = new Promise<void>(resolve => { releaseCalendar = resolve })
@@ -242,10 +251,10 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
 
   try {
     const roster = page.getByRole('region', { name: 'Vaktkalender' })
-    await roster.locator('button[data-day="2026-11-19"]').click()
-    await openCalendarShift(page, '2026-11-19-drift-dag')
+    await roster.locator(`button[data-day="${thursday}"]`).click()
+    await openCalendarShift(page, `${thursday}-drift-dag`)
     const startCalendar = page.getByRole('region', { name: 'Kalender for startvakt' })
-    await startCalendar.locator('button[data-day="2026-11-18"]').click()
+    await startCalendar.locator(`button[data-day="${wednesday}"]`).click()
     const start = startCalendar.locator(`button[data-shift-id="${dayShift}"]`).filter({ visible: true })
     await start.click()
     await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
@@ -302,7 +311,7 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
     const calendarResponse = page.waitForResponse(response => response.url().endsWith('/api/state'))
     releaseCalendar()
     expect((await calendarResponse).ok()).toBe(true)
-    await expect(page.locator('.app-header')).toContainText('hovedscenario / v1.0')
+    await expect(page.locator('.context')).toContainText('hovedscenario / v1.0')
     await expect(page.locator('.context')).toContainText('Ingen simulerte fravær')
     await page.getByText('Kontroll av nåværende bemanning', { exact: true }).click()
     await expect(page.getByRole('heading', { name: 'A01 · konsekvenser' })).toBeVisible()
@@ -317,6 +326,7 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
 
 test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og grense 1', async ({ page }) => {
   await start(page)
+  const { dayShift, techShift, sourceVersion } = await fjordglottWeek(page)
   await expect(page.locator('.calendar-day:visible')).toHaveCount(7)
   await page.getByText('Turnusforslag', { exact: true }).click()
   const generationPath = '/api/datasets/fjordglott/generate'
@@ -337,7 +347,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
   await expect(page.getByRole('alert')).toContainText('Last inn grunnlaget på nytt')
   await button(page, 'Last inn Fjordgløtt på nytt').click()
   await expect(page.getByRole('heading', { name: 'Forslag til ukeplan' })).toBeVisible()
-  await expect(page.locator('.app-header')).toContainText('fjordglott / v1.0')
+  await expect(page.locator('.context')).toContainText(`fjordglott / v${sourceVersion}`)
   await expect(page.locator('#week-draft-title + p')).toContainText('utdatert-utkast')
   await expect(page.locator('section[aria-labelledby="week-draft-title"] li').filter({ hasText: 'Maja i forhåndsvisningen' }).first()).toBeVisible()
   await button(page, 'Bruk ukeplan i demoen').click()
@@ -347,10 +357,10 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
   await button(page, 'Last inn Fjordgløtt på nytt').click()
   const draft = await (await generation).json()
   const draftBasis = { dataset_id: 'fjordglott-generert', version: draft.dataset.version }
-  expect(generatedVersions).toEqual(['1.0', '1.0', '1.0'])
+  expect(generatedVersions).toEqual([sourceVersion, sourceVersion, sourceVersion])
   await expect(page.getByText(`Versjon ${draftBasis.version}`, { exact: false })).toBeVisible()
   await button(page, 'Bruk ukeplan i demoen').click()
-  await expect(page.locator('.app-header')).toContainText(`${draftBasis.dataset_id} / v${draftBasis.version}`)
+  await expect(page.locator('.context')).toContainText(`${draftBasis.dataset_id} / v${draftBasis.version}`)
 
   const searches: unknown[] = []
   let simulations = 0
@@ -399,6 +409,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
 
 test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt søk', async ({ page }) => {
   await start(page)
+  const { dayShift, monday } = await fjordglottWeek(page)
   await swapDataset(page, 'fjordglott-oppdatert')
   const roster = page.getByRole('region', { name: 'Vaktkalender' })
   const shift = roster.locator(`article[data-shift-id="${dayShift}"]`).filter({ visible: true })
@@ -408,7 +419,7 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   const evaluated = page.waitForRequest(request => request.url().endsWith('/api/evaluate'))
   await shift.getByRole('button', { name: /^Se vurdering/ }).click()
   expect((await evaluated).postDataJSON()).toMatchObject({
-    dataset_id: 'fjordglott-oppdatert', version: '1.2', target_shift_id: dayShift,
+    dataset_id: 'fjordglott-oppdatert', version: `1.2+${monday}`, target_shift_id: dayShift,
   })
   await expect(page.getByText('Søkestatus: Ikke kjørt – utenfor omfang')).toBeVisible()
   await expect(button(page, 'Finn alternativer')).toBeDisabled()
@@ -424,4 +435,57 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   await expect(button(page, 'Ring nå')).toHaveCount(0)
   await expect(page.getByText('Ingen direkte erstatter å ringe fra denne vurderingen.')).toHaveCount(0)
   await expect(button(page, 'Undersøk andre alternativer med grense 1')).toHaveCount(0)
+})
+
+test('PC kan vise dagens vakter i mobilformat og bytte layout midt i fraværsflyten', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await start(page)
+  const { wednesday, dayShift } = await fjordglottWeek(page)
+  const today = localDay(new Date().toISOString())
+  const dayLabel = fullDay.format(midnight(today))
+  await expect(page.locator('.app-dates')).toContainText(`I dag · ${dayLabel}`)
+  await expect(page.locator('.app-dates')).toContainText('Simulert vurdering · onsdag')
+  await expect(page.locator('.calendar-day:visible')).toHaveCount(7)
+
+  await button(page, 'Vis mobilvisning').click()
+  await expect(page.locator('.app-shell')).toHaveCSS('width', '390px')
+  await expect(page.locator('.calendar-day:visible')).toHaveCount(1)
+  const roster = page.getByRole('region', { name: 'Vaktkalender' })
+  const todayButton = roster.locator(`button[data-day="${today}"]`)
+  await expect(todayButton).toHaveAttribute('aria-current', 'date')
+  await expect(todayButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(roster.locator('.calendar-day:visible')).toContainText(`I dag · ${dayLabel}`)
+  await roster.locator(`button[data-day="${wednesday}"]`).click()
+  await openCalendarShift(page, dayShift)
+
+  await button(page, 'Tilbake til vanlig visning').click()
+  await expect(page.locator('.app-shell')).toHaveCSS('width', '1280px')
+  await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
+  await button(page, 'Marker fravær på vakta').click()
+  await expect(button(page, 'Ring nå')).toBeEnabled()
+  await button(page, 'Vis mobilvisning').click()
+  await expect(page.locator('.call-card')).toContainText('Amira Bakke')
+  await expect(page.locator('.context')).toContainText('Faktisk udekket: 1 plass(er)')
+})
+
+test('en åpen fane kan laste gjeldende Fjordgløtt-uke ved ukeskiftet', async ({ page }) => {
+  const path = '/api/datasets/fjordglott/state'
+  const current = await (await page.request.get(path)).json()
+  const monday = localDay(current.week_start)
+  const previousMonday = addDays(monday, -7)
+  await page.clock.setFixedTime(midnight(addDays(monday, -1)))
+  await page.route(`**${path}`, route => route.fulfill({ json: {
+    ...current, week_start: midnight(previousMonday).toISOString(), week_end: current.week_start,
+    dataset: { ...current.dataset, version: `1.0+${previousMonday}` },
+  } }), { times: 1 })
+  await start(page)
+  await expect(page.locator('.context')).toContainText(`v1.0+${previousMonday}`)
+  await expect(button(page, 'Last inn denne uka')).toHaveCount(0)
+
+  await page.clock.setFixedTime(midnight(monday))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await button(page, 'Last inn denne uka').click()
+  await expect(page.locator('.context')).toContainText(`v${current.dataset.version}`)
+  await expect(button(page, 'Last inn denne uka')).toHaveCount(0)
+  await expect(page.locator('.app-dates')).toContainText('I dag · mandag')
 })

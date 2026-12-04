@@ -5,6 +5,7 @@ import { RosterCalendar } from '../WeekCalendar'
 
 interface Props {
   data: api.Dataset
+  today: string
   absences: api.Absence[]
   activeTarget: string
   busy: boolean
@@ -20,16 +21,16 @@ interface Props {
   onRefreshCalendar: () => void
 }
 
-export function WeekView({ data, absences, activeTarget, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
+export function WeekView({ data, today, absences, activeTarget, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
   return <section className="panel">
-    <div className="section-heading"><h2>Planlagt uke 5</h2>
+    <div className="section-heading"><h2>Vaktplan</h2>
       <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
     <p>Bemanning og regelkontroll vises separat.</p>
     {data.coverage.length
-      ? <RosterCalendar key={data.dataset.id} data={data} absences={absences} name={name} busy={busy}
+      ? <RosterCalendar key={data.dataset.id} data={data} today={today} absences={absences} name={name} busy={busy}
         activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />
       : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
     {activeTarget && <button className="secondary" disabled={busy} onClick={onReassess}>Vurder gjeldende målskift på nytt</button>}

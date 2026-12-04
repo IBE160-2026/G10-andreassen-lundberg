@@ -56,6 +56,11 @@ intervallsplitting og halv-opp-avrunding per tildeling til øre før summering.
 Bruk en felles norsk feilrespons med `message` og eventuelle feltfeil.
 Interne filstier eller stacktraces skal ikke vises i grensesnittet.
 
+Fjordgløtt-planene får datoer fra inneværende uke i Oslo. Ukestart inngår i
+versjonen for de tre forhåndslagde variantene, og datoavledede vakt-ID-er
+oppdateres ved ukeskift. Etter 409 ved ukeskift henter klienten versjon og
+vakt-ID-er på nytt via `GET /api/datasets/{id}/state` før en ny vurdering.
+
 Uke/historikk/påbegynt målskift er ikke gyldig som nytt fravær i denne flyten.
 Evaluering av et påbegynt, allerede dekket eller på annen måte utenfor
 omfang målskift returnerer forståelig `utenfor_omfang` med bemanningsbehovet

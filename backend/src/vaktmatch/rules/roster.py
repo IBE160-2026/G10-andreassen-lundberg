@@ -64,7 +64,7 @@ def generate_roster(dataset: Dataset, dataset_id: str) -> Dataset:
             "id": dataset_id,
             "version": version,
             "title": "Fjordgløtt – generert vaktplan",
-            "description": "Forslag for framtidige vakter i uke 5. Låste tildelinger beholdes.",
+            "description": "Forslag for framtidige vakter i demouka. Låste tildelinger beholdes.",
         }
     )
     return result.model_copy(update={"dataset": info})

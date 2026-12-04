@@ -3,6 +3,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .demo_week import current_monday, rebase_demo_week, week_version
 from .schema import Dataset, DatasetInfo
 
 GENERATED_DATASET_ID = "fjordglott-generert"
@@ -21,6 +22,7 @@ class DatasetRepository:
 
     def __init__(self, data_dir: Path) -> None:
         self._data_dir = data_dir
+        self._monday = current_monday()
 
     def list_datasets(self) -> list[DatasetInfo]:
         if not self._data_dir.is_dir():
@@ -34,7 +36,7 @@ class DatasetRepository:
             if info.id in seen:
                 raise DatasetLoadError(f"Duplikat datasett-ID {info.id!r} i {path.name}")
             seen.add(info.id)
-            datasets.append(info)
+            datasets.append(week_version(info, self._monday))
         return datasets
 
     def get_info(self, dataset_id: str) -> DatasetInfo:
@@ -48,7 +50,8 @@ class DatasetRepository:
         for path in sorted(self._data_dir.glob("*.json")):
             if self._read_info(path).id == dataset_id:
                 try:
-                    return Dataset.model_validate_json(path.read_text(encoding="utf-8"))
+                    dataset = Dataset.model_validate_json(path.read_text(encoding="utf-8"))
+                    return rebase_demo_week(dataset, self._monday)
                 except (OSError, UnicodeError, ValueError) as error:
                     raise DatasetLoadError("Datasettet mangler gyldig kontrollgrunnlag") from error
         raise DatasetNotFoundError(dataset_id)

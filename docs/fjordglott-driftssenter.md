@@ -1,6 +1,6 @@
 # Fjordgløtt driftssenter
 
-Fjordgløtt er et fiktivt driftssenter som håndterer daglig drift, henvendelser på vakttelefonen og tekniske hendelser. VaktMatch åpner planen for mandag 16. til søndag 22. november 2026. Vurderingen starter onsdag kl. 06.30. Alle navn, arbeidsforhold, tider og satser er konstruert for demoen.
+Fjordgløtt er et fiktivt driftssenter som håndterer daglig drift, henvendelser på vakttelefonen og tekniske hendelser. VaktMatch viser mandag til søndag i inneværende uke i Oslo. Dagens dato er merket «I dag», og den simulerte vurderingen bruker onsdag kl. 06.30. Alle navn, arbeidsforhold, tider og satser er konstruert for demoen.
 
 ## Arbeidsplassen
 
@@ -34,7 +34,7 @@ Tilgjengeligheten er bekreftet for de planlagte vaktene og for noen avtalte ekst
 3. **Fjordgløtt – vikaren har meldt seg ledig, v1.1.** Last inn via **Datagrunnlag**. Majas simulerte fravær beholdes. Velg **Vurder gjeldende målskift på nytt** fra ukesoversikten, sett søkegrensen til **0** og velg **P1** som eneste kriterium. Trykk **Finn alternativer**. Lea er nå bekreftet ledig onsdag kl. 07–15 og kommer først med 8 planlagte timer etter forslaget.
 4. **Fjordgløtt – oppdatert vaktplan, v1.2.** I denne demoversjonen er Majas fravær kildeført og Amira er tildelt onsdagsvakten. Denne vakten har null udekkede plasser. Tidligere tilbud og svar vises i økthistorikken hvis de ble simulert.
 
-Prøv deretter et nytt fravær i den oppdaterte planen. Velg fredag 20. november i vaktkalenderen. På driftsvakten kl. 14–22 velger du **Åpne fravær** og simulerer fravær for Sander Årnes. Maja og Henrik er direkte alternativer. Onsdagens bemanning beholdes.
+Prøv deretter et nytt fravær i den oppdaterte planen. Velg fredag i vaktkalenderen. På driftsvakten kl. 14–22 velger du **Åpne fravær** og simulerer fravær for Sander Årnes. Maja og Henrik er direkte alternativer. Onsdagens bemanning beholdes.
 
 ## Prøv et ukeutkast
 
@@ -53,5 +53,7 @@ Vaktplan, kompetanse, satser, tilgjengelighet og kildeoppdateringer ligger i [ge
 ```powershell
 uv run --project backend python backend/data/generate_fjordglott.py
 ```
+
+Ved innlasting flytter VaktMatch plan, kontrollperiode og tilhørende tidsvinduer til demouken. Ukestart inngår i versjonen. Når uka skifter i en åpen fane, bruker du **Last inn denne uka** før en ny vurdering. JSON-malene har faste referansedatoer.
 
 Bruk en ny datasett-ID og versjon for en oppdatering som skal kunne velges i appen. Behold familie-ID og relevante vakt- og person-ID-er når det er samme arbeidssted og plan. Da kan appen vise endringer og videreføre fravær som fortsatt er gyldige. Test at grunnplanen er dekket, at en person har kompetanse og bekreftet tilgjengelighet for egne vakter, og at uke- og hvilekontrollen fortsatt har grunnlag på tvers av ukegrensene. [Data- og HTTP-kontrakten](api-demoflyt.md)

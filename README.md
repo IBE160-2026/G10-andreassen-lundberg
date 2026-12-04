@@ -120,8 +120,10 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
 ### Prøv demoflyten
 
-1. VaktMatch åpner vaktkalenderen for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
-   På onsdagens driftsvakt kl. 07–15 velger du «Åpne fravær» for Maja Solvik.
+1. VaktMatch åpner inneværende ukes vaktkalender for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
+   Velg onsdag i kalenderen hvis bare én dag vises. På driftsvakten kl. 07–15
+   velger du «Åpne fravær» for Maja Solvik. Med «Vis mobilvisning» kan du prøve
+   mobiloppsettet fra PC og bytte tilbake i samme økt.
 2. Velg «Marker fravær på vakta». Bemanningen går fra 2 av 2 til 1 av 2, og
    appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
    Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
@@ -153,8 +155,9 @@ datasettbytte.
 | S2, S4 og S5 | Ingen direkte beståtte, lik rang og manglende P2-grunnlag. |
 
 Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
-Codex på Odins mandat 08.11.2026. Vurderingstidspunktet kommer fra datasettet,
-ikke dagens dato. Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
+Codex på Odins mandat 08.11.2026. Fjordgløtt bruker onsdag kl. 06.30 i den
+viste uka som simulert vurderingstid. Kontrollscenarioene har faste datoer.
+Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
 «Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på
 (se under) skrives forklaringen av en språkmodell, kontrolleres mot
