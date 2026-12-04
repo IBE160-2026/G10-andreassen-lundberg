@@ -77,6 +77,7 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
   const target = options.find(shift => shift.id === shiftChoice) ?? (options.length === 1 ? options[0] : undefined)
   const name = (id: string) => data?.employees.find(person => person.id === id)?.name ?? id
   const candidate = replacementFor(activeCase)
+  const onCallCandidate = candidate && data?.employees.some(person => person.id === candidate.candidate_id && person.kind === 'external')
   const needsResponse = activeCase && activeCase.response !== 'accepted' && (!activeCase.result || !!candidate)
   const canAct = !busy && !failure?.expired
   const resultAnnouncement = data && activeCase?.response === 'idle' && activeCase.result
@@ -158,7 +159,9 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
         <h2 id="morning-case-title" ref={caseTitle} tabIndex={-1}>Fravær for {activeCase.employee}</h2>
         <p className="meta">{shiftTime(activeCase.shift)} · {activeCase.shift.required_skill}</p>
         {candidate ? <>
-          <h3 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h3><p>{candidate.explanation.short_answer}</p>
+          <h3 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h3>
+          {onCallCandidate && <span className="badge">Ringevikar</span>}
+          <p>{candidate.explanation.short_answer.replace(candidate.candidate_id, name(candidate.candidate_id))}</p>
           {activeCase.response === 'idle' && <button className="morning-primary" disabled={!canAct}
             onClick={() => {
               setActiveCase({ ...activeCase, response: 'waiting' })

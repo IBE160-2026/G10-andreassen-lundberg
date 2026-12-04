@@ -6,10 +6,30 @@ from vaktmatch.config import DEFAULT_DATA_DIR, Settings
 from vaktmatch.data import DatasetRepository, repository
 from vaktmatch.data.schema import Dataset
 from vaktmatch.main import create_app
+from vaktmatch.rules.engine import available
 
 
 def test_bundled_datasets_are_valid():
     assert DatasetRepository(DEFAULT_DATA_DIR).list_datasets()
+
+
+def test_fjordglott_on_call_windows_cover_most_shifts():
+    dataset = DatasetRepository(DEFAULT_DATA_DIR).get_dataset("fjordglott")
+    temps = [person for person in dataset.employees if person.id in ("V02", "V03")]
+    assert len(temps) == 2 and all(person.kind == "external" for person in temps)
+    assert not any(assignment.employee_id in ("V02", "V03") for assignment in dataset.assignments)
+    shifts = [
+        shift for shift in dataset.shifts if dataset.week_start <= shift.start < dataset.week_end
+    ]
+    covered = [
+        shift
+        for shift in shifts
+        if any(
+            shift.required_skill in (person.skills or []) and available(person, shift)
+            for person in temps
+        )
+    ]
+    assert (len(covered), len(shifts)) == (19, 22)
 
 
 def test_fjordglott_preserves_local_hours_and_references_when_week_crosses_dst(monkeypatch):
@@ -83,7 +103,21 @@ def test_morning_assessment_is_daily_and_limits_operations_to_today(monkeypatch)
     assert {a["candidate_id"] for a in result.json()["alternatives"] if a["selectable"]} == {
         "A01",
         "A08",
+        "V03",
     }
+    assert result.json()["alternatives"][0]["candidate_id"] == "V03"
+    technical = client.post(
+        "/api/evaluate",
+        json={
+            **basis,
+            "target_shift_id": "2026-12-04-teknisk",
+            "search_limit": 0,
+            "absences": [{"employee_id": "A05", "shift_id": "2026-12-04-teknisk"}],
+        },
+    )
+    assert technical.status_code == 200
+    assert technical.json()["alternatives"][0]["candidate_id"] == "V02"
+    assert technical.json()["alternatives"][0]["selectable"]
     assert client.post("/api/evaluate", json={**search, "search_limit": 1}).status_code == 422
     tomorrow = "2026-12-05-drift-dag"
     assert (

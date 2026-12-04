@@ -15,7 +15,7 @@ PHONE = "Vakttelefon"
 TECH = "Teknisk beredskap"
 TARGET = f"{WEDNESDAY}-drift-dag"
 
-# Avtalte uketimer, syntetisk timesats og interne kompetanser.
+# Avtalte uketimer, syntetisk timesats og kompetanse.
 EMPLOYEES = {
     "A01": (32, 280, (DRIFT,)),
     "A02": (40, 275, (DRIFT, PHONE)),
@@ -26,6 +26,15 @@ EMPLOYEES = {
     "A07": (24, 260, (DRIFT, PHONE)),
     "A08": (32, 295, (DRIFT, TECH)),
     "V01": (24, 335, (DRIFT,)),
+    "V02": (24, 350, (DRIFT, PHONE, TECH)),
+    "V03": (24, 340, (DRIFT, PHONE)),
+}
+PERSON_NAMES = {**NAMES, "V02": "Iben Sæther", "V03": "Tobias Rønning"}
+
+# Ukedag (mandag = 0), start og slutt for bekreftet tilgjengelighet.
+ON_CALL = {
+    "V02": [(day, 7, 15) for day in (0, 1, 3, 4, 5)],
+    "V03": [(day, 14, 22) for day in range(5)] + [(5, 7, 15)],
 }
 
 # Mandag til lørdag: driftsvakt dag, vakttelefon, teknisk beredskap, driftsvakt kveld.
@@ -114,6 +123,10 @@ def build_plan():
     friday = WEEK_START + timedelta(days=4)
     for person in ("A01", "A08"):
         availability[person].append(window(friday, 14, 22))
+    for person, windows in ON_CALL.items():
+        availability[person].extend(
+            window(WEEK_START + timedelta(days=day), start, end) for day, start, end in windows
+        )
 
     return {
         "assessment_time": stamp(WEDNESDAY, 6, 30),
@@ -124,8 +137,8 @@ def build_plan():
         "employees": [
             {
                 "id": person,
-                "name": NAMES[person],
-                "kind": "external" if person == "V01" else "internal",
+                "name": PERSON_NAMES[person],
+                "kind": "external" if person == "V01" or person in ON_CALL else "internal",
                 "skills": list(skills),
                 "availability": None
                 if person == "V01"
@@ -165,7 +178,7 @@ def main():
     save(
         original,
         "fjordglott",
-        "1.0",
+        "1.0.1",
         "Fjordgløtt driftssenter",
         "Fiktivt driftssenter med dags- og kveldsvakter, vakttelefon og teknisk beredskap.",
     )
@@ -176,7 +189,7 @@ def main():
     save(
         confirmed,
         "fjordglott-vikar",
-        "1.1",
+        "1.1.1",
         "Fjordgløtt – vikaren har meldt seg ledig",
         "Lea Strandli har bekreftet tilgjengelighet onsdag kl. 07–15. Vaktplanen er uendret.",
     )
@@ -192,7 +205,7 @@ def main():
     save(
         published,
         "fjordglott-oppdatert",
-        "1.2",
+        "1.2.1",
         "Fjordgløtt – oppdatert vaktplan",
         "Majas fravær er registrert og Amira Bakke er satt inn på onsdagens driftsvakt.",
     )

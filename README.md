@@ -154,7 +154,7 @@ datasettbytte.
 
 | Datasett | Hva det demonstrerer |
 |---|---|
-| Fjordgløtt v1.0, v1.1 og v1.2 | Startplan, bekreftet vikartilgjengelighet og oppdatert bemanning med kildeført fravær. |
+| Fjordgløtt | Startplan med to ringevikarer, bekreftelse for Lea og oppdatert bemanning med kildeført fravær. |
 | To direkte alternativer | Hovedfasit, konkrete uke-1–4-vakter og nabovakter i uke 6. |
 | Én flytting: B til X, C til Y | Velg A/X. Grense 0 har ingen beståtte; grense 1 dekker begge vakter. B og C må begge akseptere i simuleringen. |
 | Én flytting uten erstatter på Y | Delvis dekning og konkrete kontroller av mulige erstattere på Y. |
@@ -163,9 +163,10 @@ datasettbytte.
 | Ny versjon, uendret innhold | Ingen innholdsendringer, men nytt vurderingsgrunnlag og ingen arvet aksept. |
 | S2, S4 og S5 | Ingen direkte beståtte, lik rang og manglende P2-grunnlag. |
 
-Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
-Codex på Odins mandat 08.11.2026. Fullversjonen av Fjordgløtt bruker onsdag
-kl. 06.30 i den viste uka som simulert vurderingstid. Kontrollscenarioene har faste datoer.
+Personer, historikkopplysninger og satser er syntetiske. Codex konstruerte de
+opprinnelige kontrollscenarioene på Odins mandat 08.11.2026. Fullversjonen av
+Fjordgløtt bruker onsdag kl. 06.30 i den viste uka som simulert vurderingstid.
+Kontrollscenarioene har faste datoer.
 Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
 «Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på

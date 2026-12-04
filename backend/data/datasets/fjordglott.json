@@ -1,7 +1,7 @@
 {
   "dataset": {
     "id": "fjordglott",
-    "version": "1.0",
+    "version": "1.0.1",
     "title": "Fjordgløtt driftssenter",
     "family_id": "fjordglott",
     "description": "Fiktivt driftssenter med dags- og kveldsvakter, vakttelefon og teknisk beredskap."
@@ -728,6 +728,83 @@
       "availability": null,
       "contract_hours": "24",
       "hourly_rate": "335",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "V02",
+      "name": "Iben Sæther",
+      "kind": "external",
+      "skills": [
+        "Driftsvakt",
+        "Vakttelefon",
+        "Teknisk beredskap"
+      ],
+      "availability": [
+        {
+          "start": "2026-11-16T07:00:00+01:00",
+          "end": "2026-11-16T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T07:00:00+01:00",
+          "end": "2026-11-17T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T07:00:00+01:00",
+          "end": "2026-11-19T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T07:00:00+01:00",
+          "end": "2026-11-20T15:00:00+01:00"
+        },
+        {
+          "start": "2026-11-21T07:00:00+01:00",
+          "end": "2026-11-21T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "24",
+      "hourly_rate": "350",
+      "work_context_complete": true,
+      "history_complete": true,
+      "history_source": "Fjordgløtts syntetiske vaktjournal"
+    },
+    {
+      "id": "V03",
+      "name": "Tobias Rønning",
+      "kind": "external",
+      "skills": [
+        "Driftsvakt",
+        "Vakttelefon"
+      ],
+      "availability": [
+        {
+          "start": "2026-11-16T14:00:00+01:00",
+          "end": "2026-11-16T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-17T14:00:00+01:00",
+          "end": "2026-11-17T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-18T14:00:00+01:00",
+          "end": "2026-11-18T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-19T14:00:00+01:00",
+          "end": "2026-11-19T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-20T14:00:00+01:00",
+          "end": "2026-11-20T22:00:00+01:00"
+        },
+        {
+          "start": "2026-11-21T07:00:00+01:00",
+          "end": "2026-11-21T15:00:00+01:00"
+        }
+      ],
+      "contract_hours": "24",
+      "hourly_rate": "340",
       "work_context_complete": true,
       "history_complete": true,
       "history_source": "Fjordgløtts syntetiske vaktjournal"

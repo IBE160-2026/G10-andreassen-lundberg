@@ -206,8 +206,8 @@ test('tastatur: hopplenke og fraværsinngang kan nås uten mus', async ({ page }
 })
 
 
-async function fjordglottWeek(page: Page) {
-  const reply = await page.request.get('/api/datasets/fjordglott/state')
+async function fjordglottWeek(page: Page, datasetId = 'fjordglott') {
+  const reply = await page.request.get(`/api/datasets/${datasetId}/state`)
   expect(reply.ok()).toBe(true)
   const source = await reply.json()
   const monday = localDay(source.week_start)
@@ -410,7 +410,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
 
 test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt søk', async ({ page }) => {
   await start(page)
-  const { dayShift, monday } = await fjordglottWeek(page)
+  const { dayShift, sourceVersion } = await fjordglottWeek(page, 'fjordglott-oppdatert')
   await swapDataset(page, 'fjordglott-oppdatert')
   const roster = page.getByRole('region', { name: 'Vaktkalender' })
   const shift = roster.locator(`article[data-shift-id="${dayShift}"]`).filter({ visible: true })
@@ -420,7 +420,7 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   const evaluated = page.waitForRequest(request => request.url().endsWith('/api/evaluate'))
   await shift.getByRole('button', { name: /^Se vurdering/ }).click()
   expect((await evaluated).postDataJSON()).toMatchObject({
-    dataset_id: 'fjordglott-oppdatert', version: `1.2+${monday}`, target_shift_id: dayShift,
+    dataset_id: 'fjordglott-oppdatert', version: sourceVersion, target_shift_id: dayShift,
   })
   await expect(page.getByText('Søkestatus: Ikke kjørt – utenfor omfang')).toBeVisible()
   await expect(button(page, 'Finn alternativer')).toBeDisabled()
@@ -508,6 +508,9 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   await page.goto('/')
   const roster = page.getByRole('region', { name: 'Dagens bemanning' })
   await expect(roster).toBeVisible()
+  for (const id of ['V02', 'V03']) {
+    await expect(roster).not.toContainText(source.employees.find(employee => employee.id === id)!.name)
+  }
   if (!first) {
     await expect(roster.getByRole('button')).toHaveCount(0)
     await expect(roster).toContainText('Ingen planlagte vakter i dag.')
@@ -524,6 +527,39 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   expect(response.request().postDataJSON()).toMatchObject({
     dataset_id: source.dataset.id, version: source.dataset.version, target_shift_id: first.shift_id, search_limit: 0,
   })
+})
+
+test('fredagens tekniske vakt og kveldsvakt får forslag merket Ringevikar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const friday = addDays(localDay(source.week_start), 4)
+  const morning = {
+    ...source.dataset, id: 'fjordglott-morgen', version: 'test-morgen-fredag',
+  }
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: {
+    ...source, dataset: morning, assessment_time: source.assessment_time.replace(localDay(source.assessment_time), friday),
+  } }))
+  await page.route(/\/api\/(absences\/simulate|evaluate)$/, async route => {
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({ dataset_id: morning.id, version: morning.version })
+    const response = await route.fetch({ postData: { ...body, dataset_id: source.dataset.id, version: source.dataset.version } })
+    await route.fulfill({ response })
+  })
+
+  for (const [absent, replacement] of [['Selma Breivik', 'Iben Sæther'], ['Sander Årnes', 'Tobias Rønning']]) {
+    await page.goto('/')
+    const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+    await expect(roster).toBeVisible()
+    await expect(roster).not.toContainText(replacement)
+    await roster.getByRole('button', { name: absent }).click()
+    await roster.getByRole('button', { name: 'Meld fravær og finn erstatter' }).click()
+    const casePanel = page.locator('.morning-case')
+    await expect(casePanel.getByRole('heading', { name: replacement })).toBeVisible()
+    await expect(casePanel.getByText('Ringevikar', { exact: true })).toBeVisible()
+    await casePanel.getByRole('button', { name: 'Ring nå' }).click()
+    await casePanel.getByRole('button', { name: 'Takker ja' }).click()
+    await expect(casePanel.getByText(replacement + ' har takket ja i demoen.')).toBeVisible()
+  }
 })
 
 test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', async ({ page }) => {
@@ -598,13 +634,14 @@ test('en åpen fane kan laste gjeldende Fjordgløtt-uke ved ukeskiftet', async (
   const current = await (await page.request.get(path)).json()
   const monday = localDay(current.week_start)
   const previousMonday = addDays(monday, -7)
+  const previousVersion = `${current.dataset.version.split('+')[0]}+${previousMonday}`
   await page.clock.setFixedTime(midnight(addDays(monday, -1)))
   await page.route(`**${path}`, route => route.fulfill({ json: {
     ...current, week_start: midnight(previousMonday).toISOString(), week_end: current.week_start,
-    dataset: { ...current.dataset, version: `1.0+${previousMonday}` },
+    dataset: { ...current.dataset, version: previousVersion },
   } }), { times: 1 })
   await start(page)
-  await expect(page.locator('.context')).toContainText(`v1.0+${previousMonday}`)
+  await expect(page.locator('.context')).toContainText(`v${previousVersion}`)
   await expect(button(page, 'Last inn denne uka')).toHaveCount(0)
 
   await page.clock.setFixedTime(midnight(monday))
