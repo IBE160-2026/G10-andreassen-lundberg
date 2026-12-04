@@ -12,28 +12,18 @@ interface Props {
   resultData: api.Dataset | null
   fresh: boolean
   busy: boolean
+  compact: boolean
   extraExplanation: api.ExplanationResponse | null
   onBack: () => void
   onExplain: () => void
   onSelect: () => void
 }
 
-export function DetailView({ data, detail, result, resultData, fresh, busy, extraExplanation, onBack, onExplain, onSelect }: Props) {
+export function DetailView({ data, detail, result, resultData, fresh, busy, compact, extraExplanation, onBack, onExplain, onSelect }: Props) {
   const hasReference = !!result?.alternatives.some(a => a.rank === 1)
   const shiftPeriod = (shiftId: string) =>
     period((resultData || data).shifts.find(s => s.id === shiftId) || { start: data.week_start, end: data.week_end })
-  return <section className="panel"><button className="secondary" onClick={onBack}>Tilbake til alternativer</button>
-    {detail ? <><h2>{detail.candidate_id} · {labels[detail.kind]}</h2>
-      <p className="meta">Forslag {detail.id} · {result?.dataset_id} / v{result?.version}</p>
-      <div className="badges"><Badge status={detail.control_status} />
-        <Badge prefix="Forslagets dekning" status={detail.complete ? 'Full' : 'delvis'} /></div>
-      {!fresh && <p className="notice">Tidligere vurdering. Kjør ny vurdering før valg og tilbud.</p>}
-
-      <section className="proposal"><h3>Forslag til plan · vaktlisten er uendret</h3>
-        {detail.plan.map(item => <div key={item.shift_id}><strong>{item.shift_id} · {shiftPeriod(item.shift_id)}</strong>
-          <p>Gjeldende: {item.before.join(', ') || 'Udekket'} → Forslag: {item.after.join(', ') || 'Udekket'}</p></div>)}
-        {detail.uncovered.map(c => <p key={c.shift_id}>{c.shift_id}: {c.uncovered} udekket plass i forslaget.</p>)}</section>
-
+  const supportingFacts = detail && <>
       <Consequences items={detail.consequences} />
 
       {detail.coverage_reason && <section><h3>Hvorfor er dekningen ikke bekreftet?</h3><p>{detail.coverage_reason}</p>
@@ -60,6 +50,23 @@ export function DetailView({ data, detail, result, resultData, fresh, busy, extr
           : <><h4>Standard sammenligning · KI er ikke tilgjengelig</h4>
             <p className="meta">{extraExplanation.message}</p><Explanation value={extraExplanation.explanation} /></>)}
       </section>
+  </>
+  return <section className="panel"><button className="secondary" onClick={onBack}>Tilbake til alternativer</button>
+    {detail ? <><h2>{detail.candidate_id} · {labels[detail.kind]}</h2>
+      <p className="meta">Forslag {detail.id} · {result?.dataset_id} / v{result?.version}</p>
+      <div className="badges"><Badge status={detail.control_status} />
+        <Badge prefix="Forslagets dekning" status={detail.complete ? 'Full' : 'delvis'} /></div>
+      {!fresh && <p className="notice">Tidligere vurdering. Kjør ny vurdering før valg og tilbud.</p>}
+
+      <section className="proposal"><h3>Forslag til plan · vaktlisten er uendret</h3>
+        {detail.plan.map(item => <div key={item.shift_id}><strong>{item.shift_id} · {shiftPeriod(item.shift_id)}</strong>
+          <p>Gjeldende: {item.before.join(', ') || 'Udekket'} → Forslag: {item.after.join(', ') || 'Udekket'}</p></div>)}
+        {detail.uncovered.map(c => <p key={c.shift_id}>{c.shift_id}: {c.uncovered} udekket plass i forslaget.</p>)}</section>
+
+      {compact ? <>
+        <p>{detail.explanation.short_answer}</p>
+        <details><summary>Kontroll, historikk og forklaring</summary>{supportingFacts}</details>
+      </> : supportingFacts}
       <button disabled={busy || !fresh || !detail.selectable} onClick={onSelect}>Velg alternativ</button>
       {(!detail.selectable || !fresh) && <p>Valg krever komplett dekning og bestått kontroll på gjeldende grunnlag.</p>}
     </> : <p>Velg et alternativ fra listen for å undersøke det.</p>}

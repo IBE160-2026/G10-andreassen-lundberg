@@ -6,6 +6,7 @@ import { RosterCalendar } from '../WeekCalendar'
 interface Props {
   data: api.Dataset
   today: string
+  compact: boolean
   absences: api.Absence[]
   activeTarget: string
   busy: boolean
@@ -21,18 +22,11 @@ interface Props {
   onRefreshCalendar: () => void
 }
 
-export function WeekView({ data, today, absences, activeTarget, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
+export function WeekView({ data, today, compact, absences, activeTarget, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
-  return <section className="panel">
-    <div className="section-heading"><h2>Vaktplan</h2>
-      <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
-    <p>Bemanning og regelkontroll vises separat.</p>
-    {data.coverage.length
-      ? <RosterCalendar key={data.dataset.id} data={data} today={today} absences={absences} name={name} busy={busy}
-        activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />
-      : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
+  const additionalActions = <>
     {activeTarget && <button className="secondary" disabled={busy} onClick={onReassess}>Vurder gjeldende målskift på nytt</button>}
     {data.dataset.id === 'fjordglott' && absences.length === 0 && <details>
       <summary>Turnusforslag</summary>
@@ -59,5 +53,15 @@ export function WeekView({ data, today, absences, activeTarget, busy, calendarSt
       {calendarStatus === 'error' && <p>Regelkontrollen for kalenderen kunne ikke oppdateres. <button className="secondary" disabled={busy} onClick={onRefreshCalendar}>Oppdater regelkontroll</button></p>}
       {!calendarStatus && <Consequences items={data.current_controls} />}
     </details>
+  </>
+  return <section className="panel">
+    <div className="section-heading"><h2>Vaktplan</h2>
+      <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
+    {!compact && <p>Bemanning og regelkontroll vises separat.</p>}
+    {data.coverage.length
+      ? <RosterCalendar key={data.dataset.id} data={data} today={today} compact={compact} absences={absences} name={name} busy={busy}
+        activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />
+      : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
+    {compact ? <details className="additional-actions"><summary>Flere valg</summary>{additionalActions}</details> : additionalActions}
   </section>
 }

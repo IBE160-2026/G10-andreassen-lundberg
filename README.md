@@ -135,6 +135,12 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
    tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
    utkastets kalender.
 
+På mobil velger du dag og vakt fra kalenderens nedtrekksfelt. **Meny** gir
+tilgang til datagrunnlag, alternativer og valg. Fra mobilvisning på PC finner
+du også **Tilbake til vanlig visning** der. Etter hurtigsøk åpner **Se
+alternativer** rangeringen og søkeinnstillingene. **Flere valg** under
+vaktplanen har turnusforslag og kontroll av bemanningen.
+
 For den håndregnede fasiten velger du «To direkte alternativer»
 (`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg
 «Registrer fravær» for A01 og X, deretter «Simuler fravær» og «Finn alternativer»

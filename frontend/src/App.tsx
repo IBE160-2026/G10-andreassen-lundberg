@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as api from './api'
 import { calendarPeriod, fullDay, localDay, localTime, midnight } from './calendarDates'
 import { errorMessage, nextShift, period } from './format'
@@ -16,6 +16,14 @@ const pageTitles: Record<View, string> = {
   week: 'Ukesoversikt', absence: 'Registrer fravær', alternatives: 'Sammenlign alternativer',
   detail: 'Undersøk alternativ', choice: 'Valg og tilbud', data: 'Datagrunnlag',
 }
+const mobileViewport = '(max-width: 767px)'
+const isMobileViewport = () => window.matchMedia?.(mobileViewport).matches ?? false
+
+function watchMobileViewport(onChange: () => void) {
+  const query = window.matchMedia?.(mobileViewport)
+  query?.addEventListener('change', onChange)
+  return () => query?.removeEventListener('change', onChange)
+}
 
 export default function App() {
   const [data, setData] = useState<api.Dataset | null>(null)
@@ -24,6 +32,8 @@ export default function App() {
   const [datasets, setDatasets] = useState<api.DatasetInfo[]>([])
   const [view, setView] = useState<View>('week')
   const [mobilePreview, setMobilePreview] = useState(false)
+  const narrowViewport = useSyncExternalStore(watchMobileViewport, isMobileViewport)
+  const compact = mobilePreview || narrowViewport
   const [today, setToday] = useState(() => localDay(new Date().toISOString()))
   const [busy, setBusy] = useState('Laster demodata …')
   const [error, setError] = useState('')
@@ -52,12 +62,15 @@ export default function App() {
   const [nextDataset, setNextDataset] = useState('')
   const [comparison, setComparison] = useState<api.DatasetComparison | null>(null)
   const [othersOpen, setOthersOpen] = useState(false)
+  const [searchOptionsOpen, setSearchOptionsOpen] = useState(false)
   const [extraExplanation, setExtraExplanation] = useState<api.ExplanationResponse | null>(null)
   const simulateQuick = useRef(false)
   const requestId = useRef(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const listPosition = useRef(0)
   const focusResult = useRef(false)
+  const mobileMenu = useRef<HTMLDetailsElement>(null)
+  const previewToggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const updateDay = () => setToday(localDay(new Date().toISOString()))
@@ -123,12 +136,20 @@ export default function App() {
     if (view !== 'alternatives' || busy || !fresh || !focusResult.current) return
     focusResult.current = false
     const callAction = quickResult ? document.getElementById('direct-contact-action') : null
-    const destination = callAction ?? document.getElementById('result-title')
+    const fullResult = document.getElementById('result-title')
+    const destination = callAction ?? (fullResult?.closest('[hidden]') ? null : fullResult) ?? document.getElementById('compact-result-title')
     destination?.focus()
     callAction?.scrollIntoView({ block: 'center', inline: 'nearest' })
   }, [view, busy, fresh, quickResult, result])
 
-  function go(next: View, completed = false) { if (busy && !completed) return; setView(next); setExtraExplanation(null) }
+  function go(next: View, completed = false) {
+    if (busy && !completed) return
+    if (mobileMenu.current?.open) {
+      mobileMenu.current.open = false
+      if (next === view) heading.current?.focus()
+    }
+    setView(next); setExtraExplanation(null)
+  }
   function retryFailed() {
     if (busy) return
     if (failedAction === 'startup') { setBusy('Laster demodata …'); setError(''); setFailedAction(null); setRetry(r => r + 1) }
@@ -200,7 +221,7 @@ export default function App() {
       const changed = basisKey(basis, activeTarget) !== basisKey(nextBasis, target)
       setAbsences(value.absences); setData(updated); setActiveTarget(target); setTargetDraft(target)
       if (changed) { setSelectedKey(''); setDetailId('') }
-      setWeekDraft(null); setQuickResult(quick); setMessage(value.message); setFailedAction(null); go('alternatives', true)
+      setWeekDraft(null); setQuickResult(quick); setSearchOptionsOpen(false); setMessage(value.message); setFailedAction(null); go('alternatives', true)
       if (quick) {
         setLimit(0); setResult(null)
         const searching = runSearch(id, nextBasis, updated, target, 0, criteria)
@@ -246,6 +267,7 @@ export default function App() {
   }
   function backToList() {
     if (busy) return
+    setSearchOptionsOpen(true)
     go('alternatives')
     setTimeout(() => { document.getElementById(`inspect-${detailId}`)?.focus({ preventScroll: true }); window.scrollTo(0, listPosition.current) }, 0)
   }
@@ -406,26 +428,38 @@ export default function App() {
   const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar'
     : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
   const oldDemoWeek = data?.dataset.family_id === 'fjordglott' && today >= localDay(data.week_end)
-  return <div className={mobilePreview ? 'app-shell app-shell--mobile' : 'app-shell'}>
+  function togglePreview() {
+    setMobilePreview(value => !value)
+    requestAnimationFrame(() => (mobileMenu.current?.querySelector('summary') ?? previewToggle.current)?.focus())
+  }
+  const navActions = <>
+    {oldDemoWeek && <button className="secondary" disabled={isBusy} onClick={() => void reloadDemoWeek()}>Last inn denne uka</button>}
+    <button className="secondary" disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button>
+    <button className="secondary" disabled={isBusy} onClick={() => go('data')}>Datagrunnlag</button>
+    {compact && <>
+      <button className="secondary" disabled={isBusy} onClick={() => go('absence')}>Fravær</button>
+      <button className="secondary" disabled={isBusy} onClick={() => go('alternatives')}>Alternativer</button>
+      <button className="secondary" disabled={isBusy} onClick={() => go('choice')}>Valg og svar</button>
+    </>}
+    {(!compact || mobilePreview) && <button className="secondary" ref={previewToggle} onClick={togglePreview}>
+      {mobilePreview ? 'Tilbake til vanlig visning' : 'Vis mobilvisning'}
+    </button>}
+  </>
+  return <div className={mobilePreview ? 'app-shell app-shell--mobile' : 'app-shell'} data-compact={compact}>
     <a className="skip" href="#main">Hopp til innhold</a>
-    <header className="app-header"><div><strong className="wordmark">VaktMatch</strong><span>Beslutningsstøtte ved frafall</span></div>
+    <header className="app-header"><div><strong className="wordmark">VaktMatch</strong>{!compact && <span>Beslutningsstøtte ved frafall</span>}</div>
       <div className="app-dates">
         <strong>I dag · <time dateTime={today}>{fullDay.format(midnight(today))}</time></strong>
         {data && <><span>{data.dataset.title}</span>
           <span className="meta">Simulert vurdering · {fullDay.format(midnight(localDay(data.assessment_time)))} kl. {localTime(data.assessment_time)}</span></>}
       </div>
-      <nav aria-label="Sideinnganger">
-        {oldDemoWeek && <button className="secondary" disabled={isBusy} onClick={() => void reloadDemoWeek()}>Last inn denne uka</button>}
-        <button className="secondary" disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button>
-        <button className="secondary" disabled={isBusy} onClick={() => go('data')}>Datagrunnlag</button>
-        <button className="secondary layout-toggle" onClick={() => setMobilePreview(value => !value)}>
-          {mobilePreview ? 'Tilbake til vanlig visning' : 'Vis mobilvisning'}
-        </button>
-      </nav>
+      {compact ? <details className="mobile-menu" ref={mobileMenu}>
+        <summary>Meny</summary><nav aria-label="Sideinnganger">{navActions}</nav>
+      </details> : <nav aria-label="Sideinnganger">{navActions}</nav>}
     </header>
-    <p className="demo-banner">Syntetiske data. Ingen endringer i vaktlisten.</p>
-    <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
-      <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>
+    <p className="demo-banner">{compact ? 'Demo · syntetiske data' : 'Syntetiske data. Ingen endringer i vaktlisten.'}</p>
+    {!compact && <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
+      <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>}
     <main id="main" className={view === 'week' || view === 'absence' ? 'calendar-view' : undefined}><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
       <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
       {error && <div className="error" role="alert"><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
@@ -441,12 +475,12 @@ export default function App() {
           <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
         <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
       </aside><div className="work">
-        {view === 'week' && <WeekView data={data} today={today} absences={absences} activeTarget={activeTarget} busy={isBusy}
+        {view === 'week' && <WeekView data={data} today={today} compact={compact} absences={absences} activeTarget={activeTarget} busy={isBusy}
           draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
           onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onCompareShift={compareShift} onReassess={() => { if (target) compareShift(target) }}
           onGenerate={() => void generateWeek(failedAction === 'reloadRosterSource')} onUseDraft={() => void adoptDraft()} onDiscardDraft={discardDraft}
           onRefreshCalendar={() => { if (basis) void updateCalendar(basis, data) }} />}
-        {view === 'absence' && <AbsenceView data={data} today={today} busy={isBusy} formErrors={formErrors} employee={employee}
+        {view === 'absence' && <AbsenceView data={data} today={today} compact={compact} busy={isBusy} formErrors={formErrors} employee={employee}
           startShift={startShift} days={days} chosenTarget={chosenTarget} preview={preview} previewError={previewError}
           onEmployee={chooseEmployee}
           onStartShift={value => { setStartShift(value); setTargetDraft(''); setFormErrors({}) }}
@@ -454,16 +488,17 @@ export default function App() {
           onTarget={setTargetDraft} onSubmit={quick => void simulate(quick)} onRetryPreview={retryPreview} />}
         {view === 'alternatives' && <AlternativesView activeTarget={activeTarget} busy={isBusy} limit={limit}
           criteria={criteria} result={result} fresh={fresh} outOfScope={outOfScope} selectedId={fresh ? selected?.alternative.id : undefined}
-          quickResult={quickResult} target={target} directCall={directCall}
+          quickResult={quickResult} target={target} directCall={directCall} compact={compact}
+          searchOptionsOpen={searchOptionsOpen} onSearchOptionsToggle={setSearchOptionsOpen} inspectedId={detailId}
           name={id => resultData?.employees.find(person => person.id === id)?.name || id}
           onCall={alternative => activateSelection(alternative, true)}
           onCallResponse={key => { setSelectedKey(key); go('choice') }} onSearchWithMove={searchWithMove}
           othersOpen={othersOpen} onLimit={setLimit} onCriteria={changeCriteria} onSearch={() => void search()}
           onGoAbsence={() => go('absence')} onOthersToggle={setOthersOpen} onInspect={inspect} />}
         {view === 'detail' && <DetailView data={data} detail={detail} result={result} resultData={resultData}
-          fresh={fresh} busy={isBusy} extraExplanation={extraExplanation} onBack={backToList}
+          fresh={fresh} busy={isBusy} compact={compact} extraExplanation={extraExplanation} onBack={backToList}
           onExplain={() => void explainDifference()} onSelect={() => { if (detail) activateSelection(detail) }} />}
-        {view === 'choice' && <ChoiceView selected={selected} historical={historical} fresh={fresh} busy={isBusy}
+        {view === 'choice' && <ChoiceView selected={selected} historical={historical} fresh={fresh} busy={isBusy} compact={compact}
           onOffer={updateOffer} onAlternatives={() => go('alternatives')} />}
         {view === 'data' && <DataView data={data} datasets={datasets} nextDataset={nextDataset} comparison={comparison}
           busy={isBusy} onNextDataset={value => { setNextDataset(value); setComparison(null) }}

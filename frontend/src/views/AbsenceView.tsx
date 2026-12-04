@@ -7,6 +7,7 @@ export type AbsencePreview = Awaited<ReturnType<typeof api.previewAbsence>>
 interface Props {
   data: api.Dataset
   today: string
+  compact: boolean
   busy: boolean
   formErrors: Record<string, string>
   employee: string
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export function AbsenceView(props: Props) {
-  const { data, today, busy, formErrors, employee, startShift, days, chosenTarget, preview, previewError } = props
+  const { data, today, compact, busy, formErrors, employee, startShift, days, chosenTarget, preview, previewError } = props
   const chosenStart = data.shifts.find(s => s.id === startShift)
   const shownIds = visibleShiftIds(data.shifts, data.dataset.family_id)
   const describe = (shift: api.Shift) => [shiftDescription(shift), shownIds.has(shift.id) ? shift.id : ''].filter(Boolean).join(' · ')
@@ -49,6 +50,17 @@ export function AbsenceView(props: Props) {
         {startShifts.length ? <WeekCalendar key={employee} label="Kalender for startvakt" anchor={localDay(data.week_start)} today={today}
           focusDay={localDay(chosenStart?.start ?? startShifts[0].start)} entries={startShifts.map(shift => ({ shift }))}
           bounds={{ first: localDay(startShifts[0].start), last: localDay(startShifts[startShifts.length - 1].start) }}
+          renderMobileDay={compact ? entries => <>
+            <label htmlFor="compact-start-shift">Velg startvakt</label>
+            <select id="compact-start-shift" className="calendar-select" disabled={busy}
+              value={entries.some(({ shift }) => shift.id === startShift) ? startShift : ''}
+              onChange={event => props.onStartShift(event.target.value)}>
+              <option value="" disabled>Velg vakt</option>
+              {entries.map(({ shift }) => <option key={shift.id} value={shift.id}>
+                {shiftTime(shift)} · {shift.required_skill}{shownIds.has(shift.id) && ` · ${shift.id}`}
+              </option>)}
+            </select>
+          </> : undefined}
           renderShift={shift => <button type="button" className="start-card" key={shift.id} data-shift-id={shift.id}
             aria-pressed={startShift === shift.id} disabled={busy} onClick={() => props.onStartShift(shift.id)}>
             <strong>{shiftTime(shift)}</strong><span>{shift.required_skill}{shownIds.has(shift.id) && ` · ${shift.id}`}</span><span className="visually-hidden">{shiftDay(shift)}</span>
