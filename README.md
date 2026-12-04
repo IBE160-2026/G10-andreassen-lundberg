@@ -123,7 +123,7 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 1. VaktMatch åpner inneværende ukes vaktkalender for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
    Velg onsdag i kalenderen hvis bare én dag vises. På driftsvakten kl. 07–15
    velger du «Åpne fravær» for Maja Solvik. Med «Vis mobilvisning» kan du prøve
-   mobiloppsettet fra PC og bytte tilbake i samme økt.
+   morgenflyten fra PC og bytte tilbake til fullversjonen.
 2. Velg «Marker fravær på vakta». Bemanningen går fra 2 av 2 til 1 av 2, og
    appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
    Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
@@ -135,11 +135,14 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
    tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
    utkastets kalender.
 
-På mobil velger du dag og vakt fra kalenderens nedtrekksfelt. **Meny** gir
-tilgang til datagrunnlag, alternativer og valg. Fra mobilvisning på PC finner
-du også **Tilbake til vanlig visning** der. Etter hurtigsøk åpner **Se
-alternativer** rangeringen og søkeinnstillingene. **Flere valg** under
-vaktplanen har turnusforslag og kontroll av bemanningen.
+På mobil åpner **På jobb i dag** med dagens Fjordgløtt-bemanning. Velg
+**Registrer fravær**, finn den ansatte i lista og velg vakt hvis personen har
+flere i dag. **Finn erstatter** registrerer det simulerte fraværet og søker etter
+en direkte erstatter. Oppstarten bruker dagens dato i Oslo kl. 06.30 som
+simulert vurderingstid. **Tilbake til fullversjon** ligger under **Meny** når
+du prøver mobilvisningen på PC. Velg **Fjordgløtt · dagens plan** under
+**Datagrunnlag** på PC hvis et fravær krever vurdering av omfordeling.
+Hver visning har sin egen lokale demoøkt.
 
 For den håndregnede fasiten velger du «To direkte alternativer»
 (`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg
@@ -161,8 +164,8 @@ datasettbytte.
 | S2, S4 og S5 | Ingen direkte beståtte, lik rang og manglende P2-grunnlag. |
 
 Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
-Codex på Odins mandat 08.11.2026. Fjordgløtt bruker onsdag kl. 06.30 i den
-viste uka som simulert vurderingstid. Kontrollscenarioene har faste datoer.
+Codex på Odins mandat 08.11.2026. Fullversjonen av Fjordgløtt bruker onsdag
+kl. 06.30 i den viste uka som simulert vurderingstid. Kontrollscenarioene har faste datoer.
 Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
 «Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på

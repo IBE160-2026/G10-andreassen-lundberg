@@ -1,15 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, fullDay, localDay, midnight } from '../src/calendarDates'
+import type { Dataset } from '../src/api'
 
 // Kjerneflytene fra README «Prøv demoflyten», kjørt mot faktisk backend
 // med syntetiske data. Hver test starter en ny økt i en ny fane.
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-
-async function openMenu(page: Page) {
-  const menu = page.locator('.mobile-menu > summary')
-  if (await menu.isVisible()) await menu.click()
-}
 
 async function start(page: Page) {
   await page.goto('/')
@@ -24,8 +20,6 @@ async function simulateAbsence(page: Page) {
 }
 
 async function search(page: Page, limit: '0' | '1') {
-  const settings = page.locator('details:not([open]) > summary').filter({ hasText: 'Søkeinnstillinger' })
-  if (await settings.isVisible()) await settings.click()
   await page.getByLabel('Søkegrense', { exact: true }).selectOption(limit)
   await button(page, 'Finn alternativer').click()
   await expect(page.locator('#result-title')).toBeVisible()
@@ -44,7 +38,6 @@ async function inspect(page: Page, person: string, kind = 'Direkte erstatter') {
 }
 
 async function swapDataset(page: Page, id: string) {
-  await openMenu(page)
   await button(page, 'Datagrunnlag').click()
   await page.getByLabel('Nytt datasett', { exact: true }).selectOption(id)
   await button(page, 'Forhåndsvis endringer').click()
@@ -93,13 +86,13 @@ test('valg og tilbud endrer ikke vaktlisten, og tilbud kan ikke sendes to ganger
   await inspect(page, 'A03')
   await button(page, 'Velg alternativ').click()
   await expect(page.getByRole('heading', { name: 'Valg og tilbud', exact: true })).toBeVisible()
-  await expect(page.locator('main')).toContainText('Valgt i økten. Vaktlisten er uendret.')
+  await expect(page.getByRole('main')).toContainText('Valgt i økten. Vaktlisten er uendret.')
 
   await expect(button(page, 'Simuler aksept for A03')).toBeDisabled()
   await button(page, 'Simuler tilbud').click()
   await expect(button(page, 'Simuler tilbud')).toBeDisabled()
   await button(page, 'Simuler aksept for A03').click()
-  await expect(page.locator('main')).toContainText('Full simulert aksept')
+  await expect(page.getByRole('main')).toContainText('Full simulert aksept')
 
   // Ukesoversikten viser fortsatt X som udekket: valget innfører ingen tildeling.
   await button(page, 'Ukesoversikt').click()
@@ -119,7 +112,7 @@ test('datasettbytte beholder tidligere valg som historikk uten gjeldende aksept'
   await swapDataset(page, 'komplettert')
   await expect(page.getByRole('status')).toContainText('Kjør ny vurdering')
   await button(page, '3 Valg').click()
-  await expect(page.locator('main')).toContainText('Ingen gjeldende valg')
+  await expect(page.getByRole('main')).toContainText('Ingen gjeldende valg')
   await page.getByText(/^Tidligere valg/).click()
   await expect(page.locator('details').filter({ hasText: /^Tidligere valg/ })).toContainText('hovedscenario')
 })
@@ -129,16 +122,16 @@ test('én flytting: grense 0 har ingen valgbare, grense 1 dekker begge vakter me
   await swapDataset(page, 'en-flytting')
   await simulateAbsence(page)
   await search(page, '0')
-  await expect(page.locator('main')).toContainText('Ingen komplette rangerte forslag på dette grunnlaget.')
+  await expect(page.getByRole('main')).toContainText('Ingen komplette rangerte forslag på dette grunnlaget.')
 
   await search(page, '1')
   await inspect(page, 'B', 'Én flytting')
   await button(page, 'Velg alternativ').click()
   await button(page, 'Simuler tilbud').click()
   await button(page, 'Simuler aksept for B').click()
-  await expect(page.locator('main')).not.toContainText('Full simulert aksept')
+  await expect(page.getByRole('main')).not.toContainText('Full simulert aksept')
   await button(page, 'Simuler aksept for C').click()
-  await expect(page.locator('main')).toContainText('Full simulert aksept')
+  await expect(page.getByRole('main')).toContainText('Full simulert aksept')
 })
 
 test('ugyldig fraværsskjema gir koblede feltfeil og ingen simulering', async ({ page }) => {
@@ -183,8 +176,8 @@ test('backend utilgjengelig gir norsk feil, og «Prøv igjen» laster grunnlaget
   await expect(button(page, 'Registrer fravær')).toBeVisible()
 })
 
-test('360 px bredde gir ingen vannrett rulling gjennom flyten', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 })
+test('smal fullversjon gir ingen vannrett rulling gjennom flyten', async ({ page }) => {
+  await page.setViewportSize({ width: 780, height: 800 })
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
   await start(page)
   await swapDataset(page, 'hovedscenario')
@@ -194,7 +187,6 @@ test('360 px bredde gir ingen vannrett rulling gjennom flyten', async ({ page })
   expect(await noHorizontalScroll()).toBe(true)
   await inspect(page, 'A02')
   expect(await noHorizontalScroll()).toBe(true)
-  await openMenu(page)
   await button(page, 'Datagrunnlag').click()
   expect(await noHorizontalScroll()).toBe(true)
 })
@@ -225,19 +217,17 @@ async function fjordglottWeek(page: Page) {
 }
 
 async function openCalendarShift(page: Page, shiftId: string) {
-  const calendar = page.getByRole('region', { name: 'Vaktkalender' })
-  const shiftPicker = calendar.getByLabel('Velg vakt', { exact: true })
-  if (await shiftPicker.isVisible()) await shiftPicker.selectOption(shiftId)
-  const shift = calendar.locator(`article[data-shift-id="${shiftId}"]`).filter({ visible: true })
+  const shift = page.getByRole('region', { name: 'Vaktkalender' })
+    .locator(`article[data-shift-id="${shiftId}"]`).filter({ visible: true })
   await shift.getByRole('button', { name: /^Åpne fravær/ }).click()
   await expect(page.getByRole('region', { name: 'Kalender for startvakt' })).toBeVisible()
   await expect(page.locator('input[name="target"]:checked')).toHaveValue(shiftId)
 }
 
-test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på forespørsel', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 600 })
+test('kalenderen i fullversjonen gir direkte anrop før kalenderkontroll, med KI på forespørsel', async ({ page }) => {
+  await page.setViewportSize({ width: 970, height: 600 })
   await start(page)
-  await expect(page.locator('.app-header')).toContainText('Fjordgløtt driftssenter')
+  await expect(page.locator('.app-header:visible')).toContainText('Fjordgløtt driftssenter')
   await expect(page.locator('.calendar-day:visible')).toHaveCount(1)
   const { wednesday, thursday, dayShift } = await fjordglottWeek(page)
 
@@ -262,19 +252,19 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
 
   try {
     const roster = page.getByRole('region', { name: 'Vaktkalender' })
-    await roster.getByLabel('Velg dag', { exact: true }).selectOption(thursday)
+    await roster.locator(`button[data-day="${thursday}"]`).click()
     await openCalendarShift(page, `${thursday}-drift-dag`)
     const startCalendar = page.getByRole('region', { name: 'Kalender for startvakt' })
-    await startCalendar.getByLabel('Velg dag', { exact: true }).selectOption(wednesday)
-    const start = startCalendar.getByLabel('Velg startvakt', { exact: true })
-    await start.selectOption(dayShift)
+    await startCalendar.locator(`button[data-day="${wednesday}"]`).click()
+    const start = startCalendar.locator(`button[data-shift-id="${dayShift}"]`).filter({ visible: true })
+    await start.click()
     await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
     const employee = page.getByLabel('Ansatt', { exact: true })
     await employee.selectOption('A08')
-    await expect(start).toHaveValue(dayShift)
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
     await employee.selectOption('A01')
-    await expect(start).toHaveValue(dayShift)
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
     await expect(page.getByText('2 av 2 → 1 av 2')).toBeVisible()
     const searched = page.waitForRequest(request => request.url().endsWith('/api/evaluate'))
@@ -297,12 +287,8 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
     expect((await call.boundingBox())?.height).toBeGreaterThanOrEqual(48)
     await expect(call).toBeFocused()
     await expect(call).toBeInViewport({ ratio: 1 })
-    await expect(button(page, 'Finn alternativer')).toHaveCount(0)
-    await expect(page.locator('button:visible, summary:visible')).toHaveCount(3)
     await call.click()
     await expect(card).toContainText('Anrop til Amira Bakke simulert.')
-    await button(page, 'Se alternativer').click()
-    await page.getByText('Søkeinnstillinger', { exact: true }).click()
     await page.getByRole('checkbox', { name: /^P2/ }).check()
     await expect(button(page, 'Finn alternativer')).toBeEnabled()
     await page.getByRole('checkbox', { name: /^P1/ }).uncheck()
@@ -310,16 +296,12 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
     await expect(card).toContainText('Anrop til Amira Bakke simulert.')
     await expect(call).toHaveCount(0)
     await button(page, 'Registrer svar').click()
-    await expect(button(page, 'Simuler tilbud')).toHaveCount(0)
-    await expect(page.locator('button:visible, summary:visible')).toHaveCount(4)
     await button(page, 'Simuler avslag for Amira Bakke').click()
     await button(page, 'Undersøk et annet alternativ').click()
     await expect(card.getByRole('heading', { name: 'Nora Vågset', exact: true })).toBeVisible()
     expect(explainRequests).toBe(0)
 
     await inspect(page, 'A03')
-    expect(await page.locator('button:visible, summary:visible').count()).toBeLessThanOrEqual(4)
-    await page.getByText('Kontroll, historikk og forklaring', { exact: true }).click()
     const explained = page.waitForResponse(response => response.url().endsWith('/api/explain'))
     await button(page, 'Forklar forskjellen').click()
     expect((await explained).ok()).toBe(true)
@@ -332,12 +314,10 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
     expect((await calendarResponse).ok()).toBe(true)
     await expect(page.locator('.context')).toContainText('hovedscenario / v1.0')
     await expect(page.locator('.context')).toContainText('Ingen simulerte fravær')
-    await page.getByText('Flere valg', { exact: true }).click()
     await page.getByText('Kontroll av nåværende bemanning', { exact: true }).click()
     await expect(page.getByRole('heading', { name: 'A01 · konsekvenser' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Foreldet kontroll · konsekvenser' })).toHaveCount(0)
-    await openMenu(page)
-    await button(page, 'Valg og svar').click()
+    await button(page, '3 Valg').click()
     await page.getByText('Tidligere valg (1)', { exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Amira Bakke · Direkte erstatter' })).toBeVisible()
   } finally {
@@ -458,45 +438,99 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   await expect(button(page, 'Undersøk andre alternativer med grense 1')).toHaveCount(0)
 })
 
-test('PC kan vise dagens vakter i mobilformat og bytte layout midt i fraværsflyten', async ({ page }) => {
+test('PC kan prøve morgenvisningen uten å miste vaktvalget i fullversjonen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await start(page)
-  const { wednesday, dayShift } = await fjordglottWeek(page)
-  const today = localDay(new Date().toISOString())
-  const dayLabel = fullDay.format(midnight(today))
-  await expect(page.locator('.app-dates')).toContainText(`I dag · ${dayLabel}`)
-  await expect(page.locator('.app-dates')).toContainText('Simulert vurdering · onsdag')
-  await expect(page.locator('.calendar-day:visible')).toHaveCount(7)
-
-  await button(page, 'Vis mobilvisning').click()
-  await expect(page.locator('.app-shell')).toHaveCSS('width', '390px')
-  await expect(page.locator('.calendar-day:visible')).toHaveCount(1)
-  const roster = page.getByRole('region', { name: 'Vaktkalender' })
-  const dayPicker = roster.getByLabel('Velg dag', { exact: true })
-  await expect(dayPicker).toHaveValue(today)
-  await expect(dayPicker.locator('option:checked')).toContainText(`I dag · ${dayLabel}`)
-  await expect(roster.locator('.calendar-day:visible')).toContainText(`I dag · ${dayLabel}`)
-  await expect(roster.locator('article.calendar-shift')).toHaveCount(await roster.locator('.calendar-empty').count() ? 0 : 1)
-  expect(await page.locator('button:visible, summary:visible').count()).toBeLessThanOrEqual(4)
-  await openMenu(page)
-  await expect(button(page, 'Datagrunnlag')).toBeVisible()
-  const menuBox = (await page.getByRole('navigation', { name: 'Sideinnganger' }).boundingBox())!
-  const shellBox = (await page.locator('.app-shell').boundingBox())!
-  expect(menuBox.x).toBeGreaterThanOrEqual(shellBox.x)
-  expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(shellBox.x + shellBox.width)
-  await openMenu(page)
-  await dayPicker.selectOption(wednesday)
+  const { dayShift } = await fjordglottWeek(page)
   await openCalendarShift(page, dayShift)
-
-  await openMenu(page)
-  await button(page, 'Tilbake til vanlig visning').click()
-  await expect(page.locator('.app-shell')).toHaveCSS('width', '1280px')
-  await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
-  await button(page, 'Marker fravær på vakta').click()
-  await expect(button(page, 'Ring nå')).toBeEnabled()
   await button(page, 'Vis mobilvisning').click()
-  await expect(page.locator('.call-card')).toContainText('Amira Bakke')
-  await expect(page.locator('.context')).toContainText('Faktisk udekket: 1 plass(er)')
+  await expect(page.locator('.morning-app')).toHaveCSS('width', '390px')
+  await expect(page.getByRole('heading', { name: 'På jobb i dag' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Kalender for startvakt' })).toHaveCount(0)
+  await page.locator('.morning-app summary').click()
+  await button(page, 'Tilbake til fullversjon').click()
+  await expect(page.getByRole('heading', { name: 'Registrer fravær' })).toBeVisible()
+  await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
+})
+
+test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatter', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const source = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const day = localDay(source.assessment_time)
+  const morning = { ...source.dataset, id: 'fjordglott-morgen', version: `test-morgen-${day}` }
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: { ...source, dataset: morning } }))
+  await page.route(/\/api\/(absences\/simulate|evaluate)$/, async route => {
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({ dataset_id: morning.id, version: morning.version })
+    if (route.request().url().endsWith('/evaluate')) expect(body.search_limit).toBe(0)
+    const response = await route.fetch({ postData: { ...body, dataset_id: source.dataset.id, version: source.dataset.version } })
+    await route.fulfill({ response })
+  })
+  await page.goto('/')
+  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  const people = roster.getByRole('listitem')
+  await expect(people).toHaveCount(5)
+  await expect(roster).toContainText('Maja Solvik')
+  await expect(roster).not.toContainText('Amira Bakke')
+  await expect(page.locator('.morning-app')).toContainText(fullDay.format(midnight(day)))
+  await button(page, 'Registrer fravær').click()
+  await expect(page.getByLabel('Velg uke')).toHaveCount(0)
+  const employee = page.getByLabel('Hvem er borte?')
+  await expect(employee.locator('option[value="A07"]')).toHaveCount(0)
+  await employee.selectOption('A01')
+  await expect(page.getByLabel('Hvilken vakt?')).toHaveCount(0)
+  await button(page, 'Finn erstatter').click()
+  await expect(page.getByRole('heading', { name: 'Amira Bakke' })).toBeVisible()
+  await button(page, 'Ring nå').click()
+  await button(page, 'Takker ja').click()
+  await expect(page.getByText('Amira Bakke har takket ja i demoen.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await button(page, 'Til dagens bemanning').click()
+  await expect(people).toHaveCount(4)
+  await expect(roster.getByText('Simulert fravær · Maja Solvik')).toBeVisible()
+})
+
+test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott-morgen/state')).json()
+  const day = localDay(source.assessment_time)
+  const dayShifts = source.shifts.filter(shift => localDay(shift.start) === day)
+  const first = source.coverage.find(row => row.assigned.length && dayShifts.some(shift => shift.id === row.shift_id &&
+    +new Date(shift.start) > +new Date(source.assessment_time)))
+  await page.goto('/')
+  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  await expect(roster).toBeVisible()
+  if (!first) {
+    await expect(button(page, 'Registrer fravær')).toHaveCount(0)
+    await expect(roster).toContainText('Ingen planlagte vakter i dag.')
+    return
+  }
+  await button(page, 'Registrer fravær').click()
+  await page.getByLabel('Hvem er borte?').selectOption(first.assigned[0])
+  const shiftChoice = page.getByLabel('Hvilken vakt?')
+  if (await shiftChoice.isVisible()) await shiftChoice.selectOption(first.shift_id)
+  const searched = page.waitForResponse(response => response.url().endsWith('/api/evaluate'))
+  await button(page, 'Finn erstatter').click()
+  const response = await searched
+  expect(response.ok()).toBe(true)
+  expect(response.request().postDataJSON()).toMatchObject({
+    dataset_id: source.dataset.id, version: source.dataset.version, target_shift_id: first.shift_id, search_limit: 0,
+  })
+})
+
+test('morgenvisningen skjuler utdatert bemanning hvis et dagskift ikke kan lastes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const path = '/api/datasets/fjordglott-morgen/state'
+  const today = localDay(new Date().toISOString())
+  await page.clock.setFixedTime(midnight(today))
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toBeVisible()
+  await page.route(`**${path}`, route => route.fulfill({ status: 503, json: { message: 'Dagens plan er utilgjengelig.' } }))
+  await page.clock.setFixedTime(midnight(addDays(today, 1)))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('alert')).toContainText('Dagens plan er utilgjengelig.')
+  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toHaveCount(0)
 })
 
 test('en åpen fane kan laste gjeldende Fjordgløtt-uke ved ukeskiftet', async ({ page }) => {
@@ -518,5 +552,5 @@ test('en åpen fane kan laste gjeldende Fjordgløtt-uke ved ukeskiftet', async (
   await button(page, 'Last inn denne uka').click()
   await expect(page.locator('.context')).toContainText(`v${current.dataset.version}`)
   await expect(button(page, 'Last inn denne uka')).toHaveCount(0)
-  await expect(page.locator('.app-dates')).toContainText('I dag · mandag')
+  await expect(page.locator('.app-dates:visible')).toContainText('I dag · mandag')
 })

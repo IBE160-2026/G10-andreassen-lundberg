@@ -1,9 +1,19 @@
 import json
+from datetime import timedelta
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from .demo_week import current_monday, rebase_demo_week, week_version
+from .demo_week import (
+    FJORDGLOTT_SOURCE_ID,
+    MORNING_DATASET_ID,
+    TODAY_DATASET_ID,
+    daily_info,
+    daily_snapshot,
+    oslo_today,
+    rebase_demo_week,
+    week_version,
+)
 from .schema import Dataset, DatasetInfo
 
 GENERATED_DATASET_ID = "fjordglott-generert"
@@ -22,7 +32,8 @@ class DatasetRepository:
 
     def __init__(self, data_dir: Path) -> None:
         self._data_dir = data_dir
-        self._monday = current_monday()
+        self._today = oslo_today()
+        self._monday = self._today - timedelta(days=self._today.weekday())
 
     def list_datasets(self) -> list[DatasetInfo]:
         if not self._data_dir.is_dir():
@@ -31,21 +42,28 @@ class DatasetRepository:
         seen = set()
         for path in sorted(self._data_dir.glob("*.json")):
             info = self._read_info(path)
-            if info.id == GENERATED_DATASET_ID:
-                raise DatasetLoadError(f"Datasett-ID {info.id!r} er reservert for turnusforslag")
+            if info.id in (GENERATED_DATASET_ID, MORNING_DATASET_ID, TODAY_DATASET_ID):
+                raise DatasetLoadError(f"Datasett-ID {info.id!r} er reservert for avledede planer")
             if info.id in seen:
                 raise DatasetLoadError(f"Duplikat datasett-ID {info.id!r} i {path.name}")
             seen.add(info.id)
             datasets.append(week_version(info, self._monday))
+        source = next((info for info in datasets if info.id == FJORDGLOTT_SOURCE_ID), None)
+        if source is not None:
+            datasets.append(daily_info(source, self._today, TODAY_DATASET_ID))
         return datasets
 
     def get_info(self, dataset_id: str) -> DatasetInfo:
+        if dataset_id == MORNING_DATASET_ID:
+            return daily_info(self.get_info(FJORDGLOTT_SOURCE_ID), self._today, dataset_id)
         for info in self.list_datasets():
             if info.id == dataset_id:
                 return info
         raise DatasetNotFoundError(dataset_id)
 
     def get_dataset(self, dataset_id: str) -> Dataset:
+        if dataset_id in (MORNING_DATASET_ID, TODAY_DATASET_ID):
+            return daily_snapshot(self.get_dataset(FJORDGLOTT_SOURCE_ID), self._today, dataset_id)
         self.get_info(dataset_id)
         for path in sorted(self._data_dir.glob("*.json")):
             if self._read_info(path).id == dataset_id:

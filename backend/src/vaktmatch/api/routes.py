@@ -7,8 +7,9 @@ from pydantic import BaseModel
 
 from .. import __version__
 from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
+from ..data.demo_week import FJORDGLOTT_SOURCE_ID, MORNING_DATASET_ID, OSLO
 from ..data.repository import GENERATED_DATASET_ID
-from ..data.schema import Absence, Dataset, utc
+from ..data.schema import Absence, Dataset, Shift, utc
 from ..explain import Explainer
 from ..explain.demoflow import explain_evaluation
 from ..rules.engine import active_plan, control_person, coverage, evaluate
@@ -31,7 +32,6 @@ from .presentation import readable_change
 from .serialization import exact
 
 router = APIRouter(prefix="/api")
-ROSTER_SOURCE_ID = "fjordglott"
 
 
 def get_repository(request: Request) -> DatasetRepository:
@@ -64,7 +64,7 @@ def list_datasets(repository: Repository) -> list[DatasetInfo]:
 
 def resolve_dataset(dataset_id: str, repository: DatasetRepository) -> Dataset:
     if dataset_id == GENERATED_DATASET_ID:
-        return generate_roster(repository.get_dataset(ROSTER_SOURCE_ID), GENERATED_DATASET_ID)
+        return generate_roster(repository.get_dataset(FJORDGLOTT_SOURCE_ID), GENERATED_DATASET_ID)
     return repository.get_dataset(dataset_id)
 
 
@@ -93,6 +93,7 @@ def load_basis(body: Basis, repository: DatasetRepository) -> Dataset:
                 422, "Et tidligere fravær viser til en ukjent ansatt eller tildeling."
             )
         shift = next(s for s in dataset.shifts if s.id == absence.shift_id)
+        require_morning_shift(dataset, shift)
         source_absence = any(
             a.employee_id == absence.employee_id and a.shift_id == absence.shift_id and a.absent
             for a in dataset.assignments
@@ -107,6 +108,13 @@ def load_basis(body: Basis, repository: DatasetRepository) -> Dataset:
                 ("Fraværsgrunnlaget må gjelde framtidige vakter eller kildeført fravær i demouka."),
             )
     return dataset
+
+
+def require_morning_shift(dataset: Dataset, shift: Shift) -> None:
+    if dataset.dataset.id == MORNING_DATASET_ID and (
+        shift.start.astimezone(OSLO).date() != dataset.assessment_time.astimezone(OSLO).date()
+    ):
+        raise HTTPException(422, "Morgenvisningen gjelder vakter som starter i dag.")
 
 
 def state(dataset, absences):
@@ -147,7 +155,7 @@ class RosterGenerationRequest(BaseModel):
 def generate_dataset(
     dataset_id: str, repository: Repository, body: RosterGenerationRequest | None = None
 ):
-    if dataset_id != ROSTER_SOURCE_ID:
+    if dataset_id != FJORDGLOTT_SOURCE_ID:
         raise HTTPException(422, "Turnusforslaget bruker det opprinnelige Fjordgløtt-datasettet.")
     source = repository.get_dataset(dataset_id)
     if body is not None and body.version != source.dataset.version:
@@ -177,6 +185,7 @@ def simulate_absence(body: AbsenceRequest, repository: Repository) -> dict:
     if assignment is None:
         raise HTTPException(422, "Velg en ansatt og en vakt vedkommende er tildelt.")
     shift = next(s for s in dataset.shifts if s.id == absence.shift_id)
+    require_morning_shift(dataset, shift)
     if (
         utc(shift.start) <= utc(dataset.assessment_time)
         or utc(shift.start) < utc(dataset.week_start)
@@ -213,6 +222,9 @@ def preview_absence(body: AbsencePreviewRequest, repository: Repository) -> dict
     )
     if shift is None:
         raise HTTPException(422, "Velg en startvakt for denne ansatte.")
+    require_morning_shift(dataset, shift)
+    if dataset.dataset.id == MORNING_DATASET_ID and body.calendar_days != 1:
+        raise HTTPException(422, "Morgenvisningen gjelder én kalenderdag.")
     oslo = ZoneInfo("Europe/Oslo")
     start = datetime.combine(shift.start.astimezone(oslo).date(), datetime.min.time(), oslo)
     try:
@@ -238,8 +250,12 @@ def preview_absence(body: AbsencePreviewRequest, repository: Repository) -> dict
 
 def run_evaluation(body, repository, dataset=None):
     dataset = dataset or load_basis(body, repository)
-    if not any(s.id == body.target_shift_id for s in dataset.shifts):
+    target = next((s for s in dataset.shifts if s.id == body.target_shift_id), None)
+    if target is None:
         raise HTTPException(422, "Målskiftet finnes ikke i dette datasettet.")
+    require_morning_shift(dataset, target)
+    if dataset.dataset.id == MORNING_DATASET_ID and body.search_limit != 0:
+        raise HTTPException(422, "Utvidet søk gjøres i fullversjonen på PC.")
     return explain_evaluation(
         evaluate(dataset, body.absences, body.target_shift_id, body.search_limit, body.criteria)
     )

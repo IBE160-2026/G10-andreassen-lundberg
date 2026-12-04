@@ -1,14 +1,36 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from .schema import Dataset, DatasetInfo, Interval
 
 OSLO = ZoneInfo("Europe/Oslo")
+MORNING_DATASET_ID = "fjordglott-morgen"
+TODAY_DATASET_ID = "fjordglott-dagens-plan"
+FJORDGLOTT_SOURCE_ID = "fjordglott"
 
 
-def current_monday() -> date:
-    today = datetime.now(OSLO).date()
-    return today - timedelta(days=today.weekday())
+def oslo_today() -> date:
+    return datetime.now(OSLO).date()
+
+
+def daily_info(info: DatasetInfo, today: date, dataset_id: str) -> DatasetInfo:
+    return info.model_copy(
+        update={
+            "id": dataset_id,
+            "version": f"{info.version}+dag-{today}",
+            "title": "Fjordgløtt · dagens plan" if dataset_id == TODAY_DATASET_ID else info.title,
+            "description": "Dagens Fjordgløtt-plan med simulert vurdering kl. 06.30.",
+        }
+    )
+
+
+def daily_snapshot(dataset: Dataset, today: date, dataset_id: str) -> Dataset:
+    return dataset.model_copy(
+        update={
+            "dataset": daily_info(dataset.dataset, today, dataset_id),
+            "assessment_time": datetime.combine(today, time(6, 30), OSLO),
+        }
+    )
 
 
 def week_version(info: DatasetInfo, monday: date) -> DatasetInfo:

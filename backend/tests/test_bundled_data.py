@@ -14,7 +14,7 @@ def test_bundled_datasets_are_valid():
 
 def test_fjordglott_preserves_local_hours_and_references_when_week_crosses_dst(monkeypatch):
     monday = date(2027, 3, 29)
-    monkeypatch.setattr(repository, "current_monday", lambda: monday)
+    monkeypatch.setattr(repository, "oslo_today", lambda: monday)
     datasets = DatasetRepository(DEFAULT_DATA_DIR)
     updated = datasets.get_dataset("fjordglott-oppdatert")
     assert Dataset.model_validate(updated.model_dump()) == updated
@@ -35,7 +35,7 @@ def test_fjordglott_preserves_local_hours_and_references_when_week_crosses_dst(m
 
 def test_previous_fjordglott_week_is_rejected_after_rollover(monkeypatch):
     monday = date(2026, 11, 30)
-    monkeypatch.setattr(repository, "current_monday", lambda: monday)
+    monkeypatch.setattr(repository, "oslo_today", lambda: monday)
     client = TestClient(create_app(Settings(static_dir=None, llm_provider="", _env_file=None)))
     endpoint = "/api/datasets/fjordglott/state"
     first = client.get(endpoint).json()
@@ -47,3 +47,93 @@ def test_previous_fjordglott_week_is_rejected_after_rollover(monkeypatch):
     assert following["week_start"].startswith("2026-12-07T00:00:00")
     assert following["dataset"]["version"] != basis["version"]
     assert client.post("/api/state", json=basis).status_code == 409
+
+
+def test_morning_assessment_is_daily_and_limits_operations_to_today(monkeypatch):
+    today = date(2026, 12, 4)
+    monkeypatch.setattr(repository, "oslo_today", lambda: today)
+    client = TestClient(create_app(Settings(static_dir=None, llm_provider="", _env_file=None)))
+    desktop = client.get("/api/datasets/fjordglott/state").json()
+    endpoint = "/api/datasets/fjordglott-morgen/state"
+    mobile = client.get(endpoint).json()
+    assert mobile["assessment_time"] == "2026-12-04T06:30:00+01:00"
+    assert desktop["assessment_time"] == "2026-12-02T06:30:00+01:00"
+    assert mobile["shifts"] == desktop["shifts"]
+    assert mobile["employees"] == desktop["employees"]
+    assert all(info["id"] != "fjordglott-morgen" for info in client.get("/api/datasets").json())
+    basis = {
+        "dataset_id": mobile["dataset"]["id"],
+        "version": mobile["dataset"]["version"],
+        "absences": [],
+    }
+    target = "2026-12-04-drift-kveld"
+    marked = client.post(
+        "/api/absences/simulate",
+        json={**basis, "absence": {"employee_id": "A04", "shift_id": target}},
+    )
+    assert marked.status_code == 200
+    search = {
+        **basis,
+        "absences": marked.json()["absences"],
+        "target_shift_id": target,
+        "search_limit": 0,
+    }
+    result = client.post("/api/evaluate", json=search)
+    assert result.status_code == 200
+    assert {a["candidate_id"] for a in result.json()["alternatives"] if a["selectable"]} == {
+        "A01",
+        "A08",
+    }
+    assert client.post("/api/evaluate", json={**search, "search_limit": 1}).status_code == 422
+    tomorrow = "2026-12-05-drift-dag"
+    assert (
+        client.post(
+            "/api/evaluate",
+            json={**basis, "target_shift_id": tomorrow, "search_limit": 0},
+        ).status_code
+        == 422
+    )
+
+    off_day = {"employee_id": "A03", "shift_id": tomorrow}
+    assert (
+        client.post("/api/absences/simulate", json={**basis, "absence": off_day}).status_code == 422
+    )
+    assert client.post("/api/state", json={**basis, "absences": [off_day]}).status_code == 422
+    for shift_id, employee_id, days in ((tomorrow, "A03", 1), (target, "A04", 2)):
+        preview = client.post(
+            "/api/absences/preview",
+            json={
+                **basis,
+                "employee_id": employee_id,
+                "start_shift_id": shift_id,
+                "calendar_days": days,
+            },
+        )
+        assert preview.status_code == 422
+
+    today += timedelta(days=1)
+    assert client.get(endpoint).json()["assessment_time"] == "2026-12-05T06:30:00+01:00"
+    assert client.post("/api/state", json=basis).status_code == 409
+
+
+def test_desktop_daily_plan_can_assess_monday_with_reassignment(monkeypatch):
+    monday = date(2026, 11, 30)
+    monkeypatch.setattr(repository, "oslo_today", lambda: monday)
+    client = TestClient(create_app(Settings(static_dir=None, llm_provider="", _env_file=None)))
+    dataset_id = "fjordglott-dagens-plan"
+    plan = client.get(f"/api/datasets/{dataset_id}/state").json()
+    assert plan["dataset"] in client.get("/api/datasets").json()
+    assert plan["assessment_time"] == "2026-11-30T06:30:00+01:00"
+    target = "2026-11-30-drift-dag"
+    search = client.post(
+        "/api/evaluate",
+        json={
+            "dataset_id": dataset_id,
+            "version": plan["dataset"]["version"],
+            "absences": [{"employee_id": "A01", "shift_id": target}],
+            "target_shift_id": target,
+            "search_limit": 1,
+        },
+    )
+    assert search.status_code == 200
+    assert search.json()["search_status"] == "fullfort"

@@ -61,6 +61,13 @@ versjonen for de tre forhåndslagde variantene, og datoavledede vakt-ID-er
 oppdateres ved ukeskift. Etter 409 ved ukeskift henter klienten versjon og
 vakt-ID-er på nytt via `GET /api/datasets/{id}/state` før en ny vurdering.
 
+`fjordglott-morgen` er et avledet datasett for mobil utenfor katalogen. Det
+bruker samme plan som Fjordgløtt og vurderer den kl. 06.30 på dagens Oslo-dato.
+En ny dag gir ny versjon. Fravær og søk gjelder vakter som starter den dagen,
+og søkegrensen er 0. Hele planen inngår i regelkontrollen.
+Med `fjordglott-dagens-plan` får fullversjonen samme vurderingstid
+og kan også undersøke én omfordeling.
+
 Uke/historikk/påbegynt målskift er ikke gyldig som nytt fravær i denne flyten.
 Evaluering av et påbegynt, allerede dekket eller på annen måte utenfor
 omfang målskift returnerer forståelig `utenfor_omfang` med bemanningsbehovet

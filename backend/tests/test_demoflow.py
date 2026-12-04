@@ -43,9 +43,10 @@ def direct(result, eid):
     return next(a for a in result["alternatives"] if a["candidate_id"] == eid and not a["moves"])
 
 
-def test_all_bundled_full_datasets_validate(repository):
-    assert len(repository.list_datasets()) == 14
-    for info in repository.list_datasets():
+def test_all_catalog_datasets_validate(repository):
+    catalog = repository.list_datasets()
+    assert len(catalog) == 15
+    for info in catalog:
         assert repository.get_dataset(info.id).dataset == info
 
 
