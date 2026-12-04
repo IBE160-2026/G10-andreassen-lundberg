@@ -65,6 +65,15 @@ vakt-ID-er på nytt via `GET /api/datasets/{id}/state` før en ny vurdering.
 bruker samme plan som Fjordgløtt og vurderer den kl. 06.30 på dagens Oslo-dato.
 En ny dag gir ny versjon. Fravær og søk gjelder vakter som starter den dagen,
 og søkegrensen er 0. Hele planen inngår i regelkontrollen.
+
+Tilstands- og fraværsrespons for `fjordglott-morgen` har feltet
+`direct_replacement_gaps` med par av `employee_id` og `shift_id`. Hvert
+par gjelder en kommende vakt som etter fullført kontroll vil mangle en
+valgbar direkte erstatter ved ett ekstra fravær. Feltet beregnes med
+gjeldende fravær før mobilen oppdaterer markeringen i dagens liste. En vakt
+kan stå uten markering fordi søket ligger utenfor omfang, for eksempel hvis
+ett ekstra fravær ville gitt to udekkede plasser.
+
 Med `fjordglott-dagens-plan` får fullversjonen samme vurderingstid
 og kan også undersøke én omfordeling.
 

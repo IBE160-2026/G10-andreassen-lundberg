@@ -71,6 +71,12 @@ legend { padding: 0 .3rem; }
 .morning-person:disabled { background: transparent; color: #52645e; }
 .morning-person:disabled::after { display: none; }
 .morning-slots { display: grid; color: #52645e; font-size: .875rem; font-weight: 400; }
+.morning-person.morning-person--no-replacement { background: #edf0ed; color: #45514d; }
+.morning-person--no-replacement[aria-expanded='true'],
+.morning-person--no-replacement:not(:disabled):hover { background: #e2e7e3; }
+.morning-slot--no-replacement { padding: .15rem .35rem; border-radius: .25rem; background: #edf0ed; color: #45514d; }
+.morning-person--no-replacement .morning-slot--no-replacement { padding-inline: 0; background: transparent; }
+.morning-slot-status { display: block; font-weight: 600; }
 .morning-absence { padding: 0 .5rem .75rem; }
 .morning-absence .morning-primary { margin-top: .5rem; }
 .app-header nav, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }

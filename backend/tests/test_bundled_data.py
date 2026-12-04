@@ -69,6 +69,40 @@ def test_previous_fjordglott_week_is_rejected_after_rollover(monkeypatch):
     assert client.post("/api/state", json=basis).status_code == 409
 
 
+def test_morning_marks_only_completed_searches_without_a_direct_replacement(monkeypatch):
+    today = date(2026, 12, 2)
+    monkeypatch.setattr(repository, "oslo_today", lambda: today)
+    client = TestClient(create_app(Settings(static_dir=None, llm_provider="", _env_file=None)))
+    path = "/api/datasets/fjordglott-morgen/state"
+    morning = client.get(path).json()
+    technical = {"employee_id": "A04", "shift_id": "2026-12-02-teknisk"}
+    assert morning["direct_replacement_gaps"] == [technical]
+    assert "direct_replacement_gaps" not in client.get("/api/datasets/fjordglott/state").json()
+
+    basis = {
+        "dataset_id": morning["dataset"]["id"],
+        "version": morning["dataset"]["version"],
+        "absences": [],
+    }
+    first = {"employee_id": "A01", "shift_id": "2026-12-02-drift-dag"}
+    marked = client.post("/api/absences/simulate", json={**basis, "absence": first})
+    assert marked.status_code == 200
+    # Søket for medbemanningen på driftsvakta vil ha to udekkede plasser.
+    assert marked.json()["direct_replacement_gaps"] == [technical]
+
+    recorded = client.post(
+        "/api/absences/simulate",
+        json={**basis, "absences": marked.json()["absences"], "absence": technical},
+    )
+    assert recorded.status_code == 200
+    assert recorded.json()["direct_replacement_gaps"] == []
+
+    today = date(2026, 12, 4)
+    assert client.get(path).json()["direct_replacement_gaps"] == []
+    today = date(2026, 12, 6)
+    assert client.get(path).json()["direct_replacement_gaps"] == []
+
+
 def test_morning_assessment_is_daily_and_limits_operations_to_today(monkeypatch):
     today = date(2026, 12, 4)
     monkeypatch.setattr(repository, "oslo_today", lambda: today)

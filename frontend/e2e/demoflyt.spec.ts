@@ -529,6 +529,38 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   })
 })
 
+test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const wednesday = localDay(source.assessment_time)
+  const technical = { employee_id: 'A04', shift_id: wednesday + '-teknisk' }
+  const morning = { ...source.dataset, id: 'fjordglott-morgen', version: 'test-morgen-onsdag' }
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: {
+    ...source, dataset: morning, direct_replacement_gaps: [technical],
+  } }))
+  await page.route(/\/api\/(absences\/simulate|evaluate)$/, async route => {
+    const body = route.request().postDataJSON()
+    const response = await route.fetch({ postData: { ...body, dataset_id: source.dataset.id, version: source.dataset.version } })
+    await route.fulfill({ response })
+  })
+
+  await page.goto('/')
+  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  const sander = roster.getByRole('button', { name: 'Sander Årnes' })
+  await expect(sander).toHaveClass(/morning-person--no-replacement/)
+  await expect(sander).toHaveAccessibleDescription(/Ingen bekreftet direkte erstatter/)
+  await expect(sander).toBeEnabled()
+  await expect(roster.getByRole('button', { name: 'Maja Solvik' })).not.toHaveClass(/morning-person--no-replacement/)
+  await sander.click()
+  await roster.getByRole('button', { name: 'Meld fravær og finn erstatter' }).click()
+
+  const result = page.locator('.morning-case')
+  await expect(result.getByRole('heading', { name: 'Fravær for Sander Årnes' })).toBeVisible()
+  await expect(result.getByText('Ingen direkte erstatter oppfyller reglene.')).toBeVisible()
+  await expect(result.getByRole('button', { name: 'Ring nå' })).toHaveCount(0)
+  await expect(roster.getByText('Simulert fravær · Sander Årnes')).toBeVisible()
+})
+
 test('fredagens tekniske vakt og kveldsvakt får forslag merket Ringevikar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 })
   const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
@@ -572,12 +604,18 @@ test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', 
   await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: {
     ...source,
     shifts: [...source.shifts, extraShift],
+    direct_replacement_gaps: [{ employee_id: 'A01', shift_id: extraShift.id }],
     coverage: [...source.coverage, { shift_id: extraShift.id, required: 1, assigned: ['A01'], uncovered: 0 }],
   } }))
   await page.goto('/')
-  await button(page, 'Maja Solvik').click()
+  const majaButton = button(page, 'Maja Solvik')
+  await expect(majaButton.locator('.morning-slot--no-replacement')).toContainText('Ekstravakt')
+  await expect(majaButton).not.toHaveClass(/morning-person--no-replacement/)
+  await majaButton.click()
   const submit = button(page, 'Meld fravær og finn erstatter')
   await expect(submit).toBeDisabled()
+  await expect(page.getByRole('radio', { name: /Ekstravakt.*Ingen bekreftet direkte erstatter/ })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /Driftsvakt.*Ingen bekreftet direkte erstatter/ })).toHaveCount(0)
   await page.getByRole('radio', { name: /Ekstravakt/ }).check()
   await expect(submit).toBeEnabled()
   await button(page, 'Jonas Eikrem').click()
@@ -593,9 +631,11 @@ test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', 
     const body = route.request().postDataJSON()
     expect(body.absence).toEqual({ employee_id: 'A01', shift_id: extraShift.id })
     if (++attempts === 1) return route.fulfill({ status: 503, json: { message: 'Fraværet ble ikke registrert. Prøv igjen.' } })
-    return route.fulfill({ json: { absences: [body.absence], coverage: [
-      ...source.coverage, { shift_id: extraShift.id, required: 1, assigned: [], uncovered: 1 },
-    ] } })
+    return route.fulfill({ json: {
+      absences: [body.absence],
+      direct_replacement_gaps: [{ employee_id: 'A01', shift_id: dayShift.id }],
+      coverage: [...source.coverage, { shift_id: extraShift.id, required: 1, assigned: [], uncovered: 1 }],
+    } })
   })
   await page.route('**/api/evaluate', route => {
     const body = route.request().postDataJSON()
@@ -613,6 +653,8 @@ test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', 
   const maja = page.getByRole('listitem').filter({ hasText: 'Maja Solvik' })
   await expect(maja).toContainText('Driftsvakt')
   await expect(maja).not.toContainText('Ekstravakt')
+  await expect(majaButton).toHaveClass(/morning-person--no-replacement/)
+  await expect(majaButton.locator('.morning-slot--no-replacement')).toContainText('Driftsvakt')
 })
 
 test('morgenvisningen skjuler utdatert bemanning hvis et dagskift ikke kan lastes', async ({ page }) => {

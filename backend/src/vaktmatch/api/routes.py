@@ -9,7 +9,7 @@ from .. import __version__
 from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
 from ..data.demo_week import FJORDGLOTT_SOURCE_ID, MORNING_DATASET_ID, OSLO
 from ..data.repository import GENERATED_DATASET_ID
-from ..data.schema import Absence, Dataset, Shift, utc
+from ..data.schema import Absence, Assignment, Dataset, Shift, utc
 from ..explain import Explainer
 from ..explain.demoflow import explain_evaluation
 from ..rules.engine import active_plan, control_person, coverage, evaluate
@@ -117,6 +117,30 @@ def require_morning_shift(dataset: Dataset, shift: Shift) -> None:
         raise HTTPException(422, "Morgenvisningen gjelder vakter som starter i dag.")
 
 
+def morning_replacement_gaps(
+    dataset: Dataset, absences: list[Absence], plan: list[Assignment]
+) -> list[Absence]:
+    """Finn vakter som står uten et direkte forslag ved ett nytt fravær."""
+    today = dataset.assessment_time.astimezone(OSLO).date()
+    upcoming = {
+        shift.id
+        for shift in dataset.shifts
+        if shift.start.astimezone(OSLO).date() == today
+        and utc(shift.start) > utc(dataset.assessment_time)
+    }
+    gaps = []
+    for assignment in plan:
+        if assignment.shift_id not in upcoming:
+            continue
+        absence = Absence(employee_id=assignment.employee_id, shift_id=assignment.shift_id)
+        result = evaluate(dataset, [*absences, absence], assignment.shift_id, search_limit=0)
+        if result["search_status"] == "fullfort" and not any(
+            alternative["selectable"] for alternative in result["alternatives"]
+        ):
+            gaps.append(absence)
+    return gaps
+
+
 def state(dataset, absences):
     plan = active_plan(dataset, absences)
     weekly = {
@@ -126,6 +150,11 @@ def state(dataset, absences):
     }
     return {
         **dataset.model_dump(),
+        **(
+            {"direct_replacement_gaps": morning_replacement_gaps(dataset, absences, plan)}
+            if dataset.dataset.id == MORNING_DATASET_ID
+            else {}
+        ),
         "coverage": coverage(dataset, plan),
         "current_controls": [
             control_person(
@@ -200,11 +229,17 @@ def simulate_absence(body: AbsenceRequest, repository: Repository) -> dict:
         absences.append(absence)
     absences = sorted(set((a.employee_id, a.shift_id) for a in absences))
     active_absences = [Absence(employee_id=eid, shift_id=sid) for eid, sid in absences]
+    plan = active_plan(dataset, active_absences)
     return {
         "dataset_id": dataset.dataset.id,
         "version": dataset.dataset.version,
         "absences": active_absences,
-        "coverage": coverage(dataset, active_plan(dataset, active_absences)),
+        "coverage": coverage(dataset, plan),
+        **(
+            {"direct_replacement_gaps": morning_replacement_gaps(dataset, active_absences, plan)}
+            if dataset.dataset.id == MORNING_DATASET_ID
+            else {}
+        ),
         "message": "Fravær er allerede simulert for denne vakten."
         if duplicate
         else "Fraværet er simulert for valgt vakt. Finn alternativer når du er klar.",

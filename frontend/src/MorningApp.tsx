@@ -4,6 +4,7 @@ import { fullDay, lastCoveredDay, localDay, midnight, shiftTime } from './calend
 import { errorMessage } from './format'
 
 const morningDataset = 'fjordglott-morgen'
+const noDirectReplacement = 'Ingen bekreftet direkte erstatter'
 type MorningCase = {
   input: api.EvaluationInput
   employee: string
@@ -121,7 +122,9 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
         input: { ...basis, absences: marked.absences, target_shift_id: target.id, search_limit: 0, criteria: ['P1'] },
         employee: name(employee), shift: target, declined: [], response: 'idle',
       }
-      setSnapshot({ day: today, data: { ...data, coverage: marked.coverage } }); setAbsences(marked.absences); setActiveCase(item)
+      setSnapshot({ day: today, data: {
+        ...data, coverage: marked.coverage, direct_replacement_gaps: marked.direct_replacement_gaps,
+      } }); setAbsences(marked.absences); setActiveCase(item)
       setEmployee(''); setShiftChoice('')
       await findReplacement(item, id)
     } catch (error) {
@@ -186,10 +189,17 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
             const slotsId = `morning-slots-${person.id}`
             const expanded = person.id === employee
             const personShifts = shiftsFor(person.id)
+            const eligible = eligibleShifts(person.id)
+            const gaps = new Set(data.direct_replacement_gaps?.filter(gap => gap.employee_id === person.id).map(gap => gap.shift_id))
+            const allUnavailable = eligible.length > 0 && eligible.every(shift => gaps.has(shift.id))
             const slots = <span id={slotsId} className="morning-slots">{personShifts.map(shift =>
-              <span key={shift.id}>{shiftTime(shift)} · {shift.required_skill}</span>)}</span>
+              <span key={shift.id} className={gaps.has(shift.id) ? 'morning-slot--no-replacement' : undefined}>
+                {shiftTime(shift)} · {shift.required_skill}
+                {gaps.has(shift.id) && <span className="morning-slot-status">{noDirectReplacement}</span>}
+              </span>)}</span>
             return <li key={person.id}>
-              {eligibleShifts(person.id).length > 0 ? <button type="button" className="morning-person" aria-label={person.name}
+              {eligible.length > 0 ? <button type="button"
+                className={allUnavailable ? 'morning-person morning-person--no-replacement' : 'morning-person'} aria-label={person.name}
                 aria-describedby={slotsId} aria-expanded={expanded} aria-controls={expanded ? 'morning-absence' : undefined}
                 disabled={!canAct || !!needsResponse} onClick={() => selectPerson(person.id)}>
                 <strong>{person.name}</strong>{slots}
@@ -201,7 +211,9 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
                   {options.map(shift => <label className="radio-row" key={shift.id}>
                     <input type="radio" name="morning-shift" value={shift.id} checked={shiftChoice === shift.id}
                       disabled={!canAct} onChange={() => setShiftChoice(shift.id)} />
-                    <span>{shiftTime(shift)} · {shift.required_skill}</span>
+                    <span>{shiftTime(shift)} · {shift.required_skill}
+                      {gaps.has(shift.id) && <span className="morning-slot-status">{noDirectReplacement}</span>}
+                    </span>
                   </label>)}
                 </fieldset>}
                 {target && options.length === 1 && personShifts.length > 1 &&
