@@ -474,19 +474,26 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
   await expect(roster).toContainText('Maja Solvik')
   await expect(roster).not.toContainText('Amira Bakke')
   await expect(page.locator('.morning-app')).toContainText(fullDay.format(midnight(day)))
-  await button(page, 'Registrer fravær').click()
-  await expect(page.getByLabel('Velg uke')).toHaveCount(0)
-  const employee = page.getByLabel('Hvem er borte?')
-  await expect(employee.locator('option[value="A07"]')).toHaveCount(0)
-  await employee.selectOption('A01')
-  await expect(page.getByLabel('Hvilken vakt?')).toHaveCount(0)
-  await button(page, 'Finn erstatter').click()
+  let registrations = 0
+  page.on('request', request => { if (request.url().endsWith('/api/absences/simulate')) registrations++ })
+  const maja = button(page, 'Maja Solvik')
+  await maja.click()
+  await expect(maja).toHaveAttribute('aria-expanded', 'true')
+  const absence = roster.getByRole('form', { name: 'Meld fravær for Maja Solvik' })
+  await expect(absence.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'På jobb i dag' })).toBeVisible()
+  await expect(people).toHaveCount(5)
+  expect(registrations).toBe(0)
+  await absence.getByRole('button', { name: 'Meld fravær og finn erstatter' }).click()
   await expect(page.getByRole('heading', { name: 'Amira Bakke' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fravær for Maja Solvik' })).toBeFocused()
+  await expect(roster).toBeVisible()
+  await expect(people).toHaveCount(4)
+  expect(registrations).toBe(1)
   await button(page, 'Ring nå').click()
   await button(page, 'Takker ja').click()
   await expect(page.getByText('Amira Bakke har takket ja i demoen.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
-  await button(page, 'Til dagens bemanning').click()
   await expect(people).toHaveCount(4)
   await expect(roster.getByText('Simulert fravær · Maja Solvik')).toBeVisible()
 })
@@ -502,21 +509,74 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   const roster = page.getByRole('region', { name: 'Dagens bemanning' })
   await expect(roster).toBeVisible()
   if (!first) {
-    await expect(button(page, 'Registrer fravær')).toHaveCount(0)
+    await expect(roster.getByRole('button')).toHaveCount(0)
     await expect(roster).toContainText('Ingen planlagte vakter i dag.')
     return
   }
-  await button(page, 'Registrer fravær').click()
-  await page.getByLabel('Hvem er borte?').selectOption(first.assigned[0])
-  const shiftChoice = page.getByLabel('Hvilken vakt?')
-  if (await shiftChoice.isVisible()) await shiftChoice.selectOption(first.shift_id)
+  const person = source.employees.find(employee => employee.id === first.assigned[0])!
+  await button(page, person.name).click()
+  const shiftChoice = page.locator(`input[name="morning-shift"][value="${first.shift_id}"]`)
+  if (await shiftChoice.isVisible()) await shiftChoice.check()
   const searched = page.waitForResponse(response => response.url().endsWith('/api/evaluate'))
-  await button(page, 'Finn erstatter').click()
+  await button(page, 'Meld fravær og finn erstatter').click()
   const response = await searched
   expect(response.ok()).toBe(true)
   expect(response.request().postDataJSON()).toMatchObject({
     dataset_id: source.dataset.id, version: source.dataset.version, target_shift_id: first.shift_id, search_limit: 0,
   })
+})
+
+test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const day = localDay(source.assessment_time)
+  const dayShift = source.shifts.find(shift => shift.id === `${day}-drift-dag`)!
+  const extraShift = { ...dayShift, id: 'ekstravakt', required_skill: 'Ekstravakt', required_count: 1,
+    start: dayShift.start.replace('T07:', 'T16:'), end: dayShift.end.replace('T15:', 'T18:') }
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: {
+    ...source,
+    shifts: [...source.shifts, extraShift],
+    coverage: [...source.coverage, { shift_id: extraShift.id, required: 1, assigned: ['A01'], uncovered: 0 }],
+  } }))
+  await page.goto('/')
+  await button(page, 'Maja Solvik').click()
+  const submit = button(page, 'Meld fravær og finn erstatter')
+  await expect(submit).toBeDisabled()
+  await page.getByRole('radio', { name: /Ekstravakt/ }).check()
+  await expect(submit).toBeEnabled()
+  await button(page, 'Jonas Eikrem').click()
+  await expect(button(page, 'Maja Solvik')).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('form', { name: 'Meld fravær for Jonas Eikrem' })).toBeVisible()
+  await button(page, 'Maja Solvik').click()
+  await expect(submit).toBeDisabled()
+  await button(page, 'Maja Solvik').click()
+  await expect(submit).toHaveCount(0)
+
+  let attempts = 0
+  await page.route('**/api/absences/simulate', route => {
+    const body = route.request().postDataJSON()
+    expect(body.absence).toEqual({ employee_id: 'A01', shift_id: extraShift.id })
+    if (++attempts === 1) return route.fulfill({ status: 503, json: { message: 'Fraværet ble ikke registrert. Prøv igjen.' } })
+    return route.fulfill({ json: { absences: [body.absence], coverage: [
+      ...source.coverage, { shift_id: extraShift.id, required: 1, assigned: [], uncovered: 1 },
+    ] } })
+  })
+  await page.route('**/api/evaluate', route => {
+    const body = route.request().postDataJSON()
+    expect(body.target_shift_id).toBe(extraShift.id)
+    return route.fulfill({ json: { ...body, search_status: 'fullfort', alternatives: [] } })
+  })
+  await button(page, 'Maja Solvik').click()
+  await page.getByRole('radio', { name: /Ekstravakt/ }).check()
+  await submit.click()
+  const error = page.getByRole('form', { name: 'Meld fravær for Maja Solvik' }).getByRole('alert')
+  await expect(error).toContainText('Fraværet ble ikke registrert.')
+  await expect(error).toBeFocused()
+  await submit.click()
+  await expect(page.getByText('Ingen direkte erstatter oppfyller reglene.')).toBeVisible()
+  const maja = page.getByRole('listitem').filter({ hasText: 'Maja Solvik' })
+  await expect(maja).toContainText('Driftsvakt')
+  await expect(maja).not.toContainText('Ekstravakt')
 })
 
 test('morgenvisningen skjuler utdatert bemanning hvis et dagskift ikke kan lastes', async ({ page }) => {

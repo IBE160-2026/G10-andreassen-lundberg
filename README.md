@@ -135,10 +135,10 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
    tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
    utkastets kalender.
 
-På mobil åpner **På jobb i dag** med dagens Fjordgløtt-bemanning. Velg
-**Registrer fravær**, finn den ansatte i lista og velg vakt hvis personen har
-flere i dag. **Finn erstatter** registrerer det simulerte fraværet og søker etter
-en direkte erstatter. Oppstarten bruker dagens dato i Oslo kl. 06.30 som
+På mobil åpner **På jobb i dag** med dagens Fjordgløtt-bemanning. Trykk på
+navnet til den som er borte. Velg vakt hvis personen har flere i dag. **Meld
+fravær og finn erstatter** oppdaterer bemanningen i demoen og viser et direkte
+forslag over samme liste. Oppstarten bruker dagens dato i Oslo kl. 06.30 som
 simulert vurderingstid. **Tilbake til fullversjon** ligger under **Meny** når
 du prøver mobilvisningen på PC. Velg **Fjordgløtt · dagens plan** under
 **Datagrunnlag** på PC hvis et fravær krever vurdering av omfordeling.

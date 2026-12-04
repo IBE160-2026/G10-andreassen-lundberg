@@ -4,7 +4,6 @@ import { fullDay, lastCoveredDay, localDay, midnight, shiftTime } from './calend
 import { errorMessage } from './format'
 
 const morningDataset = 'fjordglott-morgen'
-type MorningView = 'today' | 'absence' | 'replacement'
 type MorningCase = {
   input: api.EvaluationInput
   employee: string
@@ -22,7 +21,6 @@ function replacementFor(item: MorningCase | null) {
 export function MorningApp({ today, preview, onExit }: { today: string; preview: boolean; onExit?: () => void }) {
   const [reload, setReload] = useState(0)
   const [snapshot, setSnapshot] = useState<{ day: string; data: api.Dataset } | null>(null)
-  const [view, setView] = useState<MorningView>('today')
   const [employee, setEmployee] = useState('')
   const [shiftChoice, setShiftChoice] = useState('')
   const [absences, setAbsences] = useState<api.Absence[]>([])
@@ -33,6 +31,9 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
   const requestId = useRef(0)
   const menu = useRef<HTMLDetailsElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
+  const caseTitle = useRef<HTMLHeadingElement>(null)
+  const lastFocusedCase = useRef<api.EvaluationInput>(null)
+  const errorBox = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const key = `${today}:${reload}`
@@ -43,7 +44,7 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
     api.fetchDataset(morningDataset, controller.signal).then(result => {
       if (controller.signal.aborted || id !== requestId.current) return
       loaded.current = key
-      setSnapshot({ day: today, data: result }); setView('today'); setAbsences([]); setActiveCase(null); setEmployee(''); setShiftChoice('')
+      setSnapshot({ day: today, data: result }); setAbsences([]); setActiveCase(null); setEmployee(''); setShiftChoice('')
     }).catch(error => {
       if (!controller.signal.aborted && id === requestId.current) setFailure({ message: errorMessage(error), expired: true })
     }).finally(() => { if (!controller.signal.aborted && id === requestId.current) setBusy('') })
@@ -51,6 +52,18 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
   }, [today, reload])
 
   const data = snapshot?.day === today ? snapshot.data : null
+  const currentCase = data ? activeCase?.input : undefined
+  const inlineError = data && employee ? failure : null
+
+  useEffect(() => {
+    if (currentCase && lastFocusedCase.current !== currentCase) {
+      lastFocusedCase.current = currentCase
+      caseTitle.current?.focus()
+    }
+  }, [currentCase])
+
+  useEffect(() => { if (inlineError) errorBox.current?.focus() }, [inlineError])
+
   const day = data ? localDay(data.assessment_time) : today
   const coverage = new Map(data?.coverage.map(row => [row.shift_id, row]))
   const shifts = data?.shifts.filter(shift => coverage.has(shift.id) && localDay(shift.start) <= day && lastCoveredDay(shift.end) >= day)
@@ -60,17 +73,26 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
     .sort((a, b) => a.name.localeCompare(b.name, 'nb-NO')) ?? []
   const eligibleShifts = (person: string) => shiftsFor(person).filter(shift =>
     localDay(shift.start) === day && !!data && +new Date(shift.start) > +new Date(data.assessment_time))
-  const eligiblePeople = people.filter(person => eligibleShifts(person.id).length)
   const options = eligibleShifts(employee)
   const target = options.find(shift => shift.id === shiftChoice) ?? (options.length === 1 ? options[0] : undefined)
   const name = (id: string) => data?.employees.find(person => person.id === id)?.name ?? id
   const candidate = replacementFor(activeCase)
   const needsResponse = activeCase && activeCase.response !== 'accepted' && (!activeCase.result || !!candidate)
   const canAct = !busy && !failure?.expired
-  const go = (next: MorningView) => {
+  const resultAnnouncement = data && activeCase?.response === 'idle' && activeCase.result
+    ? candidate ? `Direkte forslag: ${name(candidate.candidate_id)}.` : 'Søket er ferdig. Se resultatet i fraværssaken.'
+    : ''
+  const errorNotice = failure && <div ref={errorBox} className="error" tabIndex={-1} role="alert"><p>{failure.message}</p>
+    {failure.expired && <button type="button" className="secondary" disabled={!!busy} onClick={() => setReload(value => value + 1)}>Last inn dagens plan</button>}
+  </div>
+  const focusSection = (id: string) => {
     if (menu.current) menu.current.open = false
-    setView(next)
-    requestAnimationFrame(() => title.current?.focus())
+    requestAnimationFrame(() => document.getElementById(id)?.focus())
+  }
+
+  function selectPerson(id: string) {
+    setEmployee(current => current === id ? '' : id)
+    setShiftChoice(''); setFailure(null)
   }
 
   function reportFailure(error: unknown) {
@@ -99,7 +121,7 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
         employee: name(employee), shift: target, declined: [], response: 'idle',
       }
       setSnapshot({ day: today, data: { ...data, coverage: marked.coverage } }); setAbsences(marked.absences); setActiveCase(item)
-      go('replacement')
+      setEmployee(''); setShiftChoice('')
       await findReplacement(item, id)
     } catch (error) {
       if (id !== requestId.current) return
@@ -122,49 +144,21 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
       <div className="app-dates"><strong>I dag · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
         <span className="meta">Fjordgløtt · simulert morgen kl. 06.30</span></div>
       <details className="mobile-menu" ref={menu}><summary>Meny</summary><nav aria-label="Morgenmeny">
-        <button className="secondary" onClick={() => go('today')}>Dagens bemanning</button>
-        {activeCase && <button className="secondary" onClick={() => go('replacement')}>Fravær og svar</button>}
+        <button className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>Dagens bemanning</button>
+        {data && activeCase && <button className="secondary" onClick={() => focusSection('morning-case-title')}>Fravær og svar</button>}
         {onExit && <button className="secondary" onClick={() => { if (menu.current) menu.current.open = false; onExit() }}>Tilbake til fullversjon</button>}
       </nav></details>
     </header>
     <p className="demo-banner">Demo · syntetiske data</p>
     <main id="morning-main">
-      <h1 id="morning-title" ref={title} tabIndex={-1}>{!data || view === 'today' ? 'På jobb i dag' : view === 'absence' ? 'Registrer fravær' : 'Direkte erstatter'}</h1>
-      <p className="announcements" role="status">{busy}</p>
-      {failure && <div className="error" role="alert"><p>{failure.message}</p>
-        {failure.expired && <button className="secondary" disabled={!!busy} onClick={() => setReload(value => value + 1)}>Last inn dagens plan</button>}
-      </div>}
-      {data && view === 'today' && <section className="panel" aria-label="Dagens bemanning">
-        {needsResponse
-          ? <button className="morning-primary" onClick={() => go('replacement')}>Fortsett fraværet</button>
-          : eligiblePeople.length > 0 && <button className="morning-primary" disabled={!canAct} onClick={() => {
-            setEmployee(''); setShiftChoice(''); setFailure(null); go('absence')
-          }}>Registrer fravær</button>}
-        {shifts.length === 0 ? <p>Ingen planlagte vakter i dag.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb i dag.</p> :
-          <ul className="morning-people">{people.map(person => <li key={person.id}><strong>{person.name}</strong>
-            {shiftsFor(person.id).map(shift => <span key={shift.id}>{shiftTime(shift)} · {shift.required_skill}</span>)}</li>)}</ul>}
-        {absences.length > 0 && <p className="meta">Simulert fravær · {absences.map(absence => name(absence.employee_id)).join(', ')}</p>}
-      </section>}
-      {data && view === 'absence' && <form className="panel" onSubmit={event => { event.preventDefault(); void registerAbsence() }}>
-        <label htmlFor="morning-employee">Hvem er borte?</label>
-        <select id="morning-employee" value={employee} disabled={!canAct} onChange={event => { setEmployee(event.target.value); setShiftChoice('') }}>
-          <option value="" disabled>Velg en som er satt opp i dag</option>
-          {eligiblePeople.map(person => <option value={person.id} key={person.id}>{person.name}</option>)}
-        </select>
-        {options.length > 1 && <>
-          <label htmlFor="morning-shift">Hvilken vakt?</label>
-          <select id="morning-shift" value={shiftChoice} disabled={!canAct} onChange={event => setShiftChoice(event.target.value)}>
-            <option value="" disabled>Velg vakt</option>
-            {options.map(shift => <option key={shift.id} value={shift.id}>{shiftTime(shift)} · {shift.required_skill}</option>)}
-          </select>
-        </>}
-        {target && <p>{shiftTime(target)} · {target.required_skill}</p>}
-        <button className="morning-primary" type="submit" disabled={!target || !canAct}>Finn erstatter</button>
-      </form>}
-      {data && view === 'replacement' && activeCase && <section className="panel">
-        <p>{activeCase.employee} har simulert fravær · {shiftTime(activeCase.shift)} · {activeCase.shift.required_skill}</p>
+      <h1 id="morning-title" ref={title} tabIndex={-1}>På jobb i dag</h1>
+      <p className={busy ? 'announcements' : 'visually-hidden'} role="status">{busy || resultAnnouncement}</p>
+      {(!data || !employee) && errorNotice}
+      {data && activeCase && <section className="panel morning-case" aria-labelledby="morning-case-title">
+        <h2 id="morning-case-title" ref={caseTitle} tabIndex={-1}>Fravær for {activeCase.employee}</h2>
+        <p className="meta">{shiftTime(activeCase.shift)} · {activeCase.shift.required_skill}</p>
         {candidate ? <>
-          <h2 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h2><p>{candidate.explanation.short_answer}</p>
+          <h3 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h3><p>{candidate.explanation.short_answer}</p>
           {activeCase.response === 'idle' && <button className="morning-primary" disabled={!canAct}
             onClick={() => {
               setActiveCase({ ...activeCase, response: 'waiting' })
@@ -174,15 +168,47 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
             <button id="morning-answer-yes" disabled={!canAct} onClick={() => reply(true)}>Takker ja</button>
             <button className="secondary" disabled={!canAct} onClick={() => reply(false)}>Takker nei</button>
           </div></>}
-          {activeCase.response === 'accepted' && <><p id="morning-response" tabIndex={-1}>{name(candidate.candidate_id)} har takket ja i demoen.</p>
-            <button className="secondary" onClick={() => go('today')}>Til dagens bemanning</button></>}
+          {activeCase.response === 'accepted' && <p id="morning-response" tabIndex={-1}>{name(candidate.candidate_id)} har takket ja i demoen.</p>}
         </> : activeCase.result ? <>
           <p id="morning-result" tabIndex={-1}>{activeCase.result.search_status !== 'fullfort' ? activeCase.result.message : activeCase.declined.length
             ? 'Ingen flere direkte forslag i denne vurderingen.' : 'Ingen direkte erstatter oppfyller reglene.'}</p>
           <p>For å vurdere omfordeling, velg «Fjordgløtt · dagens plan» under Datagrunnlag på PC.</p>
-          <button className="secondary" onClick={() => go('today')}>Til dagens bemanning</button>
         </> : failure && !failure.expired && <button className="secondary" disabled={!canAct}
           onClick={() => void findReplacement(activeCase, ++requestId.current)}>Prøv søket på nytt</button>}
+      </section>}
+      {data && <section id="morning-roster" className="panel" tabIndex={-1} aria-label="Dagens bemanning">
+        {shifts.length === 0 ? <p>Ingen planlagte vakter i dag.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb i dag.</p> : <>
+          {!activeCase && <p className="morning-roster-hint">Trykk på navnet til den som er borte.</p>}
+          <ul className="morning-people">{people.map(person => {
+            const slotsId = `morning-slots-${person.id}`
+            const expanded = person.id === employee
+            const personShifts = shiftsFor(person.id)
+            const slots = <span id={slotsId} className="morning-slots">{personShifts.map(shift =>
+              <span key={shift.id}>{shiftTime(shift)} · {shift.required_skill}</span>)}</span>
+            return <li key={person.id}>
+              {eligibleShifts(person.id).length > 0 ? <button type="button" className="morning-person" aria-label={person.name}
+                aria-describedby={slotsId} aria-expanded={expanded} aria-controls={expanded ? 'morning-absence' : undefined}
+                disabled={!canAct || !!needsResponse} onClick={() => selectPerson(person.id)}>
+                <strong>{person.name}</strong>{slots}
+              </button> : <div className="morning-person-static"><strong>{person.name}</strong>{slots}</div>}
+              {expanded && <form id="morning-absence" className="morning-absence" aria-label={`Meld fravær for ${person.name}`}
+                onSubmit={event => { event.preventDefault(); void registerAbsence() }}>
+                {errorNotice}
+                {options.length > 1 && <fieldset><legend>Hvilken vakt gjelder fraværet?</legend>
+                  {options.map(shift => <label className="radio-row" key={shift.id}>
+                    <input type="radio" name="morning-shift" value={shift.id} checked={shiftChoice === shift.id}
+                      disabled={!canAct} onChange={() => setShiftChoice(shift.id)} />
+                    <span>{shiftTime(shift)} · {shift.required_skill}</span>
+                  </label>)}
+                </fieldset>}
+                {target && options.length === 1 && personShifts.length > 1 &&
+                  <p className="meta">Fravær fra {shiftTime(target)} · {target.required_skill}</p>}
+                <button className="morning-primary" type="submit" disabled={!target || !canAct}>Meld fravær og finn erstatter</button>
+              </form>}
+            </li>
+          })}</ul>
+        </>}
+        {absences.length > 0 && <p className="meta">Simulert fravær · {absences.map(absence => name(absence.employee_id)).join(', ')}</p>}
       </section>}
     </main>
   </div>

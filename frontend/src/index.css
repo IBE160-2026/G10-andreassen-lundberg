@@ -55,11 +55,24 @@ legend { padding: 0 .3rem; }
 [data-compact='true'] .demo-banner { font-size: .8rem; padding-block: .35rem; }
 [data-compact='true'] .announcements:empty { min-height: 0; margin: 0; }
 .morning-primary { width: 100%; }
+.morning-case { margin-bottom: 1rem; }
+.morning-roster-hint { margin: 0 0 .5rem; color: #52645e; font-size: .9rem; }
 .morning-people { margin: 0; padding: 0; list-style: none; }
-.morning-people li { display: grid; gap: .1rem; border-top: 1px solid #d7dfd8; padding-block: .65rem; }
+.morning-people li { border-top: 1px solid #d7dfd8; }
 .morning-people li:first-child { border-top: 0; }
-.morning-people span { color: #52645e; font-size: .875rem; }
-.morning-app form .morning-primary { margin-top: 1rem; }
+.morning-person, .morning-person-static { display: grid; gap: .15rem; width: 100%; padding: .65rem .5rem; text-align: left; }
+.morning-person { position: relative; padding-right: 1.8rem; border: 0; background: transparent; color: #123d3a; }
+.morning-person::after {
+  content: ''; position: absolute; top: 1rem; right: .65rem; width: .5rem; height: .5rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.morning-person[aria-expanded='true']::after { top: 1.2rem; transform: rotate(225deg); }
+.morning-person[aria-expanded='true'], .morning-person:not(:disabled):hover { background: #e5f0e9; }
+.morning-person:disabled { background: transparent; color: #52645e; }
+.morning-person:disabled::after { display: none; }
+.morning-slots { display: grid; color: #52645e; font-size: .875rem; font-weight: 400; }
+.morning-absence { padding: 0 .5rem .75rem; }
+.morning-absence .morning-primary { margin-top: .5rem; }
 .app-header nav, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .wordmark { font-size: 1.5rem; letter-spacing: -.03em; }
 .demo-banner { margin: 0; padding: .75rem 2rem; color: #123d3a; background: #e5f0e9; font-weight: 650; }
