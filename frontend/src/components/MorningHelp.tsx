@@ -15,10 +15,10 @@ type MorningHelpProps = {
 }
 
 function nextStep(candidateName: string | undefined, response: MorningResponse) {
-  if (!candidateName) return 'Avklar hvordan vakta skal dekkes. I fullversjonen på PC kan du undersøke omfordeling.'
-  if (response === 'accepted') return 'Svaret er registrert i demoen. Oppdater den faktiske vaktplanen når avtalen er bekreftet.'
-  if (response === 'waiting') return 'Registrer svaret. Ved nei viser VaktMatch neste mulige forslag hvis det finnes.'
-  return `Spør om ${candidateName} kan ta hele vakta. Regn den som dekket først når du har en bekreftet avtale.`
+  if (!candidateName) return 'Vurder omfordeling i fullversjonen på PC.'
+  if (response === 'accepted') return 'Oppdater vaktplanen når avtalen er bekreftet.'
+  if (response === 'waiting') return 'Registrer svaret fra kandidaten.'
+  return 'Bekreft hele vakta med kandidaten.'
 }
 
 const ruleTopics: Record<string, string> = {
@@ -56,15 +56,15 @@ export function MorningHelp({ input, result, candidate, response, hasDeclines, n
     return () => controller.abort()
   }, [requested, alternativeId, input, explanation, onExpired])
 
-  const fallback = candidateName ? `${candidateName} oppfyller kontrollene i demoen for denne vakta.`
-    : result.search_status !== 'fullfort' ? 'Søket ga ingen ferdig vurdering av denne vakta.'
-    : hasDeclines ? 'Alle de direkte forslagene i denne vurderingen er avslått.'
-    : 'Søket fant ingen bekreftet direkte erstatter for denne vakta.'
+  const outcome = candidateName ? 'Består'
+    : result.search_status !== 'fullfort' ? 'Søket ga ingen ferdig vurdering.'
+    : hasDeclines ? 'Alle direkte forslag er avslått.'
+    : 'Ingen bekreftet direkte erstatter.'
   const readable = (text: string) => text.replaceAll(input.target_shift_id, 'denne vakta').replace(/\b[A-Z]\d{2}\b/g, name)
   const model = explanation?.mode === 'ki' ? explanation.explanation : null
   const reasons = !candidate && !hasDeclines && result.search_status === 'fullfort' ? blockedTopics(result.alternatives) : ''
-  const source = requested && alternativeId && explanation === undefined ? 'Henter KI-forklaring …'
-    : model ? 'KI-forklaring med regelresultatet som grunnlag' : 'Regelbasert forklaring'
+  const source = requested && alternativeId && explanation === undefined ? 'Henter KI …'
+    : model ? 'KI-forklaring' : 'Regelbasert'
   const fallbackReason = explanation === null ? 'KI-forklaringen kunne ikke lastes.'
     : explanation?.mode === 'standard' ? explanation.message : ''
 
@@ -81,16 +81,34 @@ export function MorningHelp({ input, result, candidate, response, hasDeclines, n
       onClick={toggleHelp}>KI-hjelp</button>
     <section id="morning-help-panel" className="morning-help-panel" aria-label="Hjelp til vurderingen" hidden={!open}>
       {open && <>
-        <h3>Hva appen sjekker</h3>
-        <p>VaktMatch ser etter en som kan ta hele vakta. Den sjekker kompetanse, tilgjengelighet, overlapp med andre vakter, hviletid og samlet arbeidstid.</p>
-        <p>{model ? readable(model.short_answer) : fallback}</p>
-        {reasons && <p>Kontrollen fant blant annet avvik eller manglende opplysninger om {reasons}.</p>}
-        {hours?.hours_complete && <p>Med denne vakta går {candidateName} fra {number(hours.hours_before)} til {number(hours.hours_after)} registrerte timer denne uka.</p>}
-        <h3>Hva du bør gjøre</h3>
-        <p>{nextStep(candidateName, response)}</p>
-        <p>Vurderingen bygger på opplysningene i demoplanen.</p>
-        {model?.uncertainty && <p>{readable(model.uncertainty)}</p>}
-        <p className="meta" role="status">{source}{fallbackReason && ` · ${fallbackReason}`}</p>
+        <dl className="morning-help-summary">
+          <div>
+            <dt>{result.search_status === 'fullfort' ? 'Sjekket' : 'Søket'}</dt>
+            <dd>{result.search_status === 'fullfort'
+              ? 'Kompetanse, tilgjengelighet og timer.'
+              : 'Søket gjelder direkte erstatning.'}</dd>
+          </div>
+          <div>
+            <dt>Resultat</dt>
+            <dd>{outcome}
+              {hours?.hours_complete && <span className="meta"> · {number(hours.hours_before)} → {number(hours.hours_after)} t denne uka</span>}
+              {reasons && <span className="meta morning-help-finding">Avvik eller mangler i {reasons}.</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>Neste steg</dt>
+            <dd>{nextStep(candidateName, response)}</dd>
+          </div>
+        </dl>
+        <details className="morning-help-details">
+          <summary>Mer om vurderingen <span className="meta" aria-hidden="true">{source}</span></summary>
+          <p>Ved direkte søk sjekker VaktMatch kompetanse, tilgjengelighet for hele vakta, overlapp,
+            hviletid og uketimer i demoplanen.</p>
+          {model && <p>{readable(model.short_answer)}</p>}
+          {model?.uncertainty && <p>{readable(model.uncertainty)}</p>}
+          {fallbackReason && <p className="meta">{fallbackReason}</p>}
+        </details>
+        <span className="visually-hidden" role="status">{source}</span>
       </>}
     </section>
   </div>

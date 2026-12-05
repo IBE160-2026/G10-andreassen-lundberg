@@ -69,9 +69,16 @@ legend { padding: 0 .3rem; }
 .morning-case { margin-bottom: 1rem; }
 .morning-help { margin-top: .75rem; }
 .morning-help-panel { margin-top: .65rem; padding: .75rem; border: 1px solid #d7dfd8; border-radius: 8px; background: #f3f5f2; }
-.morning-help-panel h3 { margin: 0 0 .25rem; font-size: 1rem; }
-.morning-help-panel p { margin: 0 0 .65rem; }
-.morning-help-panel p:last-child { margin-bottom: 0; }
+.morning-help-summary { margin: 0; font-size: .875rem; }
+.morning-help-summary > div { display: grid; grid-template-columns: min(5rem, 33%) minmax(0, 1fr); gap: .6rem; padding-block: .35rem; }
+.morning-help-summary > div + div { border-top: 1px solid #d7dfd8; }
+.morning-help-summary dt { font-weight: 650; }
+.morning-help-summary dd { margin: 0; }
+.morning-help-finding { display: block; }
+.morning-help-details { margin: .25rem 0 0; padding-top: .15rem; border-top: 1px solid #d7dfd8; font-size: .875rem; }
+.morning-help-details summary { min-height: 44px; padding: .45rem 0; align-content: center; cursor: pointer; color: #123d3a; font-weight: 650; }
+.morning-help-details summary .meta { margin-inline-start: .25rem; font-weight: 400; }
+.morning-help-details p { margin: .4rem 0 0; }
 .morning-roster-hint { margin: 0 0 .5rem; color: #52645e; font-size: .9rem; }
 .morning-people { margin: 0; padding: 0; list-style: none; }
 .morning-people li { border-top: 1px solid #d7dfd8; }
