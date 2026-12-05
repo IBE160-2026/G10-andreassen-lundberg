@@ -40,6 +40,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - uses: astral-sh/setup-uv@v6
+      - name: Installer backend for nettlesertestene
+        working-directory: backend
+        run: uv sync --locked
+      - name: Installer Chromium og systemavhengigheter
+        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Kjør demoflyten i Chromium
+        run: npm run e2e -- --fail-on-flaky-tests
+      - name: Last opp spor ved testfeil
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+          if-no-files-found: ignore
 
   one-command-demo:
     # Kjører README-kommandoen `npm run demo` slik sensor gjør, og sjekker at
