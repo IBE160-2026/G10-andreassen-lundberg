@@ -5,11 +5,13 @@
 ### Oppgave
 
 Gjennomføre første frontendpass fra den visuelle researchen på Odins oppdrag.
+Deretter gjennomgå knappene i ukeoversikten og fraværsflyten.
 
 ### Plan
 
 - Gjenbruke VaktMatch-merket og prioritere kalenderen og fraværsresultatet.
 - Kontrollere bredder, tastaturfokus og den eksisterende demoflyten.
+- Fjerne ekstra trykk for å lage et turnusforslag og presisere når et fravær starter søk.
 
 ### Resultat
 
@@ -20,6 +22,13 @@ backendtester. Mobilstart og fravær ble kontrollert på mobilbredde og PC i
 Chromium og Firefox, i tillegg til tvungne farger i Chromium.
 [Spesifikasjonen](../../_bmad-output/implementation-artifacts/spec-scrum-42-visuelt-loeft.md)
 beskriver gjennomgangsfunn og resultat.
+
+Commit `65343fb4a934b27404e0ad3012f614bb7295fe46` gjør «Lag turnusforslag»
+synlig i ukesoversikten og navngir fraværsknappene etter hva de gjør. Lint,
+bygg, 26 frontendtester og 15 Chromium-tester besto. Tastaturfokus og
+knappeplassering ble også kontrollert på mobilbredde og PC.
+[Spesifikasjonen for knappene](../../_bmad-output/implementation-artifacts/spec-knappeflyt-turnus-og-fravaer.md)
+viser endringene og kontrollgrunnlaget.
 
 ### Åpne punkter
 
