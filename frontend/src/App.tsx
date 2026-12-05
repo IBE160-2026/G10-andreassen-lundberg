@@ -1,5 +1,6 @@
 import { Activity, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as api from './api'
+import AppBrand from './AppBrand'
 import { calendarPeriod, fullDay, localDay, localTime, midnight } from './calendarDates'
 import { errorMessage, nextShift, period } from './format'
 import { MorningApp } from './MorningApp'
@@ -32,6 +33,7 @@ export default function App() {
   const [today, setToday] = useState(() => localDay(new Date().toISOString()))
   const narrowViewport = useSyncExternalStore(watchMobileViewport, isMobileViewport)
   const useMorning = mobilePreview || narrowViewport
+  const [introInMorning] = useState(useMorning)
 
   useEffect(() => {
     const update = () => setToday(localDay(new Date().toISOString()))
@@ -48,16 +50,16 @@ export default function App() {
 
   return <>
     <Activity mode={useMorning ? 'hidden' : 'visible'}>
-      <DesktopApp today={today} onMorningPreview={() => switchPreview(true)} />
+      <DesktopApp today={today} intro={!introInMorning} onMorningPreview={() => switchPreview(true)} />
     </Activity>
     <Activity mode={useMorning ? 'visible' : 'hidden'}>
-      <MorningApp today={today} preview={mobilePreview}
+      <MorningApp today={today} preview={mobilePreview} intro={introInMorning}
         onExit={mobilePreview && !narrowViewport ? () => switchPreview(false) : undefined} />
     </Activity>
   </>
 }
 
-function DesktopApp({ today, onMorningPreview }: { today: string; onMorningPreview: () => void }) {
+function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: boolean; onMorningPreview: () => void }) {
   const [data, setData] = useState<api.Dataset | null>(null)
   const [calendarUpdate, setCalendarUpdate] = useState<{ snapshot: api.Dataset; status: 'loading' | 'error' } | null>(null)
   const [weekDraft, setWeekDraft] = useState<api.Dataset | null>(null)
@@ -440,7 +442,8 @@ function DesktopApp({ today, onMorningPreview }: { today: string; onMorningPrevi
   const oldDemoWeek = data?.dataset.family_id === 'fjordglott' && today >= localDay(data.week_end)
   return <div className="app-shell">
     <a className="skip" href="#main">Hopp til innhold</a>
-    <header className="app-header"><div><strong className="wordmark">VaktMatch</strong><span>Beslutningsstøtte ved frafall</span></div>
+    <header className="app-header">
+      <AppBrand intro={intro} />
       <div className="app-dates">
         <strong>I dag · <time dateTime={today}>{fullDay.format(midnight(today))}</time></strong>
         {data && <><span>{data.dataset.title}</span>

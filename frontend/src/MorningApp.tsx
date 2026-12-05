@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import AppBrand from './AppBrand'
 import { fullDay, lastCoveredDay, localDay, midnight, shiftTime } from './calendarDates'
 import { errorMessage } from './format'
 
@@ -19,7 +20,7 @@ function replacementFor(item: MorningCase | null) {
     !item.declined.includes(alternative.candidate_id))
 }
 
-export function MorningApp({ today, preview, onExit }: { today: string; preview: boolean; onExit?: () => void }) {
+export function MorningApp({ today, preview, intro, onExit }: { today: string; preview: boolean; intro: boolean; onExit?: () => void }) {
   const [reload, setReload] = useState(0)
   const [snapshot, setSnapshot] = useState<{ day: string; data: api.Dataset } | null>(null)
   const [employee, setEmployee] = useState('')
@@ -144,7 +145,7 @@ export function MorningApp({ today, preview, onExit }: { today: string; preview:
   return <div className={preview ? 'app-shell app-shell--mobile morning-app' : 'app-shell morning-app'} data-compact="true">
     <a className="skip" href="#morning-main">Hopp til innhold</a>
     <header className="app-header">
-      <strong className="wordmark">VaktMatch</strong>
+      <AppBrand intro={intro} compact />
       <div className="app-dates"><strong>I dag · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
         <span className="meta">Fjordgløtt · simulert morgen kl. 06.30</span></div>
       <details className="mobile-menu" ref={menu}><summary>Meny</summary><nav aria-label="Morgenmeny">

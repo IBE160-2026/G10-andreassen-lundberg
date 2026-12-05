@@ -42,6 +42,17 @@ legend { padding: 0 .3rem; }
 .radio-row .meta { display: block; }
 .app-header { display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; background: white; border-bottom: 1px solid #d7dfd8; }
 .app-header > div { display: grid; }
+.app-header > .app-brand { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.app-shell:not(.morning-app) > .app-header > .app-brand { align-self: flex-start; }
+.app-brand.is-introducing { position: relative; z-index: 2; pointer-events: none; }
+.app-brand-mark { flex: none; width: 40px; height: 40px; }
+.app-brand-mark svg { display: block; width: 100%; height: 100%; }
+.app-brand-mark [data-brand-tile] { transform-box: fill-box; transform-origin: center; }
+.app-brand-copy { display: grid; color: #52645e; font-size: .875rem; overflow-wrap: anywhere; }
+.wordmark { color: #123d3a; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.03em; }
+.brand-intro-scrim { position: fixed; inset: 0; z-index: 1; background: #f3f5f2; opacity: 0; pointer-events: none; }
+[data-compact='true'] .app-brand { grid-row: 1; grid-column: 1; justify-self: start; max-width: 100%; gap: .5rem; }
+[data-compact='true'] .app-brand-mark { width: 36px; height: 36px; }
 .app-dates { gap: .15rem; }
 .mobile-menu { position: relative; margin: 0; border: 0; }
 .mobile-menu > summary { padding: .55rem .75rem; border: 1px solid #aebfb4; border-radius: 8px; }
@@ -80,7 +91,6 @@ legend { padding: 0 .3rem; }
 .morning-absence { padding: 0 .5rem .75rem; }
 .morning-absence .morning-primary { margin-top: .5rem; }
 .app-header nav, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.wordmark { font-size: 1.5rem; letter-spacing: -.03em; }
 .demo-banner { margin: 0; padding: .75rem 2rem; color: #123d3a; background: #e5f0e9; font-weight: 650; }
 .steps { display: flex; gap: .75rem; max-width: 1280px; margin: 0 auto; padding: 1rem 2rem 0; flex-wrap: wrap; }
 .step { background: transparent; color: #52645e; border: 0; border-radius: 0; padding: .5rem; }
@@ -197,4 +207,15 @@ strong, dd { font-variant-numeric: tabular-nums; }
   .actions { flex-direction: column; }
   .section-heading > button { width: 100%; }
   .context { padding: 1rem; }
+}
+
+@container app (max-width: 320px) {
+  .app-header .app-brand-mark { width: 32px; height: 32px; }
+  .app-header .wordmark { font-size: 1.25rem; }
+}
+
+@container app (max-width: 16rem) {
+  .app-header .app-brand { grid-column: 1 / -1; }
+  .app-header .mobile-menu { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+  .app-header .mobile-menu > nav { inset-inline: 0 auto; }
 }
