@@ -30,6 +30,10 @@ knappeplassering ble også kontrollert på mobilbredde og PC.
 [Spesifikasjonen for knappene](../../_bmad-output/implementation-artifacts/spec-knappeflyt-turnus-og-fravaer.md)
 viser endringene og kontrollgrunnlaget.
 
+Demoen ble startet på nytt for mobilprøving. En emulert Pixel 7 åpnet
+lokalnettadressen, laget og forkastet et turnusforslag og åpnet fraværsskjemaet
+uten vannrett rulling. Tilgang fra en egen enhet gjenstår å prøve.
+
 ### Åpne punkter
 
 Videre utprøving på fysisk telefon følger det eksisterende punktet i issues.md.
