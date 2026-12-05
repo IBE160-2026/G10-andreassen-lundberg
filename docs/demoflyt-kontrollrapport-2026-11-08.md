@@ -59,8 +59,9 @@ Nettlesergrunnlaget angir hvilke bredder, tekststørrelser, tastatur-/feilveier
 og øktoverganger som faktisk ble kjørt. Automatisk axe-kontroll erstatter ikke
 manuell skjermlesertest eller brukertest.
 
-For å gjenta en historisk kontroll bruker du Git-versjonen i den aktuelle rårapporten,
-starter appen etter README og kjører
+Den opprinnelige rårapporten og kontrollskriptet ligger i
+`14b187d3c0ca375e72825d5c1b252e5380b53d22`. For å gjenta kontrollen starter
+du appen fra den versjonen etter README og kjører
 `uv run _bmad-output/implementation-artifacts/demoflyt-verifikasjon-2026-11-08/verify-browser.py`.
 For den gjeldende appen, se [kontrollkommandoene i README](../README.md#kjør-alle-kontroller).
 *Tillegg 09.11.2026:* nye kjøringer skriver `browser-results-<tidspunkt>.json` og

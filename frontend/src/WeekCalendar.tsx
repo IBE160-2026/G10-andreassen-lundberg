@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { Absence, Dataset, Shift } from './api'
-import { addDays, dateRange, daysBetween, fullDay, lastCoveredDay, localDay, midnight, shiftDescription, shiftTime, shortDate, visibleShiftIds, weekday, weekOf } from './calendarDates'
+import { addDays, dateRange, daysBetween, fullDay, lastCoveredDay, localDay, midnight, shiftDescription, shiftTime, visibleShiftIds, weekday, weekOf } from './calendarDates'
 
 export interface CalendarEntry {
   shift: Shift
@@ -8,10 +8,11 @@ export interface CalendarEntry {
   openPlaces?: number
 }
 
-export default function WeekCalendar({ label, anchor, focusDay, entries, bounds, endDay, renderShift }: {
+export default function WeekCalendar({ label, anchor, focusDay, today, entries, bounds, endDay, renderShift }: {
   label: string
   anchor: string
   focusDay: string
+  today: string
   entries: CalendarEntry[]
   bounds?: { first: string; last: string }
   endDay?: string
@@ -33,7 +34,8 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
   }
   const calendarDays = days.map(key => {
     const shifts = shiftsByDay.get(key) ?? []
-    return { key, date: midnight(key), shifts, open: shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0) }
+    const open = shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0)
+    return { key, date: midnight(key), shifts, open }
   })
 
   function changeWeek(offset: number) {
@@ -52,17 +54,19 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
     </div>
     <div className="calendar-day-picker" role="group" aria-label="Velg dag i uka">
       {calendarDays.map(({ key, date, shifts, open }) =>
-        <button key={key} type="button" aria-pressed={day === key} aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
+        <button key={key} type="button" aria-pressed={day === key} aria-current={key === today ? 'date' : undefined}
+          aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
           data-day={key} data-open-places={open > 0} onClick={() => setSelection({ focus: focusDay, week, day: key })}>
           <span>{weekday.format(date).replace('.', '')}</span><strong>{date.getUTCDate()}</strong>
           <small aria-hidden="true">{shifts.length || '–'}{open > 0 && <b className="calendar-warning">!</b>}</small>
           <span hidden id={`${id}-${key}-count`}>{fullDay.format(date)}, {shifts.length} {shifts.length === 1 ? 'vakt' : 'vakter'}{open > 0 && `, ${open} udekket`}</span>
+          {key === today && <span className="calendar-today-label">I dag</span>}
         </button>)}
     </div>
     <div className="calendar-grid">
       {calendarDays.map(({ key, date, shifts, open }) =>
         <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
-          <h3><span>{weekday.format(date).replace('.', '')}</span><time dateTime={key}>{shortDate.format(date)}</time></h3>
+          <h3>{key === today && 'I dag · '}<time dateTime={key}>{fullDay.format(date)}</time></h3>
           {open > 0 && <p className="calendar-day-gap">{open} {open === 1 ? 'udekket plass' : 'udekkede plasser'}</p>}
           {shifts.length ? shifts.map(({ shift }) => renderShift(shift, key)) : <p className="calendar-empty">Ingen vakter</p>}
         </section>)}
@@ -70,8 +74,9 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
   </section>
 }
 
-export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAbsence, onCompare }: {
+export function RosterCalendar({ data, today, absences, name, busy, activeShiftId, onAbsence, onCompare }: {
   data: Dataset
+  today: string
   absences: Absence[]
   name: (id: string) => string
   busy: boolean
@@ -93,8 +98,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
     })
 
   const focused = entries.find(entry => entry.shift.id === activeShiftId) ?? entries.find(entry => entry.openPlaces)
-  const focusDay = focused?.day ?? localDay(focused?.shift.start ?? data.assessment_time)
-  return <WeekCalendar label="Vaktkalender" anchor={anchor} endDay={endDay} focusDay={focusDay} entries={entries} renderShift={(shift, day) => {
+  const focusDay = focused?.day ?? (today >= anchor && today <= endDay ? today : localDay(data.assessment_time))
+  return <WeekCalendar label="Vaktkalender" anchor={anchor} endDay={endDay} focusDay={focusDay} today={today} entries={entries} renderShift={(shift, day) => {
     const row = coverage.get(shift.id)!
     const assignments = data.assignments.filter(item => item.shift_id === shift.id)
     const isAbsent = (item: typeof assignments[number]) => item.absent || absences.some(

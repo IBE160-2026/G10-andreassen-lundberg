@@ -552,7 +552,7 @@ def evaluate(
         response.update(
             search_status="utenfor_omfang",
             message=(
-                "Ikke kjørt – utenfor omfang. Velg en framtidig uke-5-vakt med én udekket plass."
+                "Ikke kjørt – utenfor omfang. Velg en framtidig demovakt med én udekket plass."
             ),
         )
         return response

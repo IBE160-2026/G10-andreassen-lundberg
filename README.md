@@ -120,8 +120,10 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
 ### Prøv demoflyten
 
-1. VaktMatch åpner vaktkalenderen for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
-   På onsdagens driftsvakt kl. 07–15 velger du «Åpne fravær» for Maja Solvik.
+1. VaktMatch åpner inneværende ukes vaktkalender for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
+   Velg onsdag i kalenderen hvis bare én dag vises. På driftsvakten kl. 07–15
+   velger du «Åpne fravær» for Maja Solvik. Med «Vis mobilvisning» kan du prøve
+   morgenflyten fra PC og bytte tilbake til fullversjonen.
 2. Velg «Simuler fravær og søk». Bemanningen går fra 2 av 2 til 1 av 2, og
    appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
    Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
@@ -131,6 +133,15 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 4. Vil du prøve et generert ukeutkast, velger du «Lag turnusforslag» i
    ukesoversikten før du simulerer fravær. Se gjennom tildelingene og velg
    «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra utkastets kalender.
+
+På mobil åpner **På jobb i dag** med dagens Fjordgløtt-bemanning. Trykk på
+navnet til den som er borte. Velg vakt hvis personen har flere i dag. **Meld
+fravær og finn erstatter** oppdaterer bemanningen i demoen og viser et direkte
+forslag over samme liste. Oppstarten bruker dagens dato i Oslo kl. 06.30 som
+simulert vurderingstid. **Tilbake til fullversjon** ligger under **Meny** når
+du prøver mobilvisningen på PC. Velg **Fjordgløtt · dagens plan** under
+**Datagrunnlag** på PC hvis et fravær krever vurdering av omfordeling.
+Hver visning har sin egen lokale demoøkt.
 
 For den håndregnede fasiten velger du «To direkte alternativer»
 (`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg
@@ -142,7 +153,7 @@ datasettbytte.
 
 | Datasett | Hva det demonstrerer |
 |---|---|
-| Fjordgløtt v1.0, v1.1 og v1.2 | Startplan, bekreftet vikartilgjengelighet og oppdatert bemanning med kildeført fravær. |
+| Fjordgløtt | Startplan med to ringevikarer, bekreftelse for Lea og oppdatert bemanning med kildeført fravær. |
 | To direkte alternativer | Hovedfasit, konkrete uke-1–4-vakter og nabovakter i uke 6. |
 | Én flytting: B til X, C til Y | Velg A/X. Grense 0 har ingen beståtte; grense 1 dekker begge vakter. B og C må begge akseptere i simuleringen. |
 | Én flytting uten erstatter på Y | Delvis dekning og konkrete kontroller av mulige erstattere på Y. |
@@ -151,9 +162,11 @@ datasettbytte.
 | Ny versjon, uendret innhold | Ingen innholdsendringer, men nytt vurderingsgrunnlag og ingen arvet aksept. |
 | S2, S4 og S5 | Ingen direkte beståtte, lik rang og manglende P2-grunnlag. |
 
-Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
-Codex på Odins mandat 08.11.2026. Vurderingstidspunktet kommer fra datasettet,
-ikke dagens dato. Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
+Personer, historikkopplysninger og satser er syntetiske. Codex konstruerte de
+opprinnelige kontrollscenarioene på Odins mandat 08.11.2026. Fullversjonen av
+Fjordgløtt bruker onsdag kl. 06.30 i den viste uka som simulert vurderingstid.
+Kontrollscenarioene har faste datoer.
+Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
 «Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på
 (se under) skrives forklaringen av en språkmodell, kontrolleres mot

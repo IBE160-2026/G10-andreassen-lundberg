@@ -56,6 +56,30 @@ intervallsplitting og halv-opp-avrunding per tildeling til øre før summering.
 Bruk en felles norsk feilrespons med `message` og eventuelle feltfeil.
 Interne filstier eller stacktraces skal ikke vises i grensesnittet.
 
+Fjordgløtt-planene får datoer fra inneværende uke i Oslo. Ukestart inngår i
+versjonen for de tre forhåndslagde variantene, og datoavledede vakt-ID-er
+oppdateres ved ukeskift. Etter 409 ved ukeskift henter klienten versjon og
+vakt-ID-er på nytt via `GET /api/datasets/{id}/state` før en ny vurdering.
+
+`fjordglott-morgen` er et avledet datasett for mobil utenfor katalogen. Det
+bruker samme plan som Fjordgløtt og vurderer den kl. 06.30 på dagens Oslo-dato.
+En ny dag gir ny versjon. Fravær og søk gjelder vakter som starter den dagen,
+og søkegrensen er 0. Hele planen inngår i regelkontrollen.
+
+Tilstands- og fraværsrespons for `fjordglott-morgen` har feltet
+`direct_replacement_gaps` med par av `employee_id` og `shift_id`. Hvert
+par gjelder en kommende vakt som etter fullført kontroll vil mangle en
+valgbar direkte erstatter ved ett ekstra fravær. Feltet beregnes med
+gjeldende fravær før mobilen oppdaterer markeringen i dagens liste. En vakt
+kan stå uten markering fordi søket ligger utenfor omfang, for eksempel hvis
+ett ekstra fravær ville gitt to udekkede plasser.
+
+Når mobilen henter en KI-forklaring, kontrolleres det aktuelle forslaget
+på nytt. Forklaringen tar utgangspunkt i det valgte forslaget alene, også
+når lederen allerede har fått nei fra en annen kandidat.
+Med `fjordglott-dagens-plan` får fullversjonen samme vurderingstid
+og kan også undersøke én omfordeling.
+
 Uke/historikk/påbegynt målskift er ikke gyldig som nytt fravær i denne flyten.
 Evaluering av et påbegynt, allerede dekket eller på annen måte utenfor
 omfang målskift returnerer forståelig `utenfor_omfang` med bemanningsbehovet

@@ -6,6 +6,7 @@ export type AbsencePreview = Awaited<ReturnType<typeof api.previewAbsence>>
 
 interface Props {
   data: api.Dataset
+  today: string
   busy: boolean
   formErrors: Record<string, string>
   employee: string
@@ -23,7 +24,7 @@ interface Props {
 }
 
 export function AbsenceView(props: Props) {
-  const { data, busy, formErrors, employee, startShift, days, chosenTarget, preview, previewError } = props
+  const { data, today, busy, formErrors, employee, startShift, days, chosenTarget, preview, previewError } = props
   const chosenStart = data.shifts.find(s => s.id === startShift)
   const shownIds = visibleShiftIds(data.shifts, data.dataset.family_id)
   const describe = (shift: api.Shift) => [shiftDescription(shift), shownIds.has(shift.id) ? shift.id : ''].filter(Boolean).join(' · ')
@@ -45,7 +46,7 @@ export function AbsenceView(props: Props) {
       <fieldset id="startShift" className="start-calendar" tabIndex={-1} aria-invalid={!!formErrors.startShift}
         aria-describedby="startShift-error"><legend>Startvakt</legend>
         {chosenStart && <p className="calendar-selection"><strong>Valgt startvakt</strong><br />{describe(chosenStart)}</p>}
-        {startShifts.length ? <WeekCalendar key={employee} label="Kalender for startvakt" anchor={localDay(data.week_start)}
+        {startShifts.length ? <WeekCalendar key={employee} label="Kalender for startvakt" anchor={localDay(data.week_start)} today={today}
           focusDay={localDay(chosenStart?.start ?? startShifts[0].start)} entries={startShifts.map(shift => ({ shift }))}
           bounds={{ first: localDay(startShifts[0].start), last: localDay(startShifts[startShifts.length - 1].start) }}
           renderShift={shift => <button type="button" className="start-card" key={shift.id} data-shift-id={shift.id}

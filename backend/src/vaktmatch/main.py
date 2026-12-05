@@ -7,14 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .api.routes import router
 from .config import Settings, get_settings
-from .data import DatasetLoadError, DatasetNotFoundError, DatasetRepository
+from .data import DatasetLoadError, DatasetNotFoundError
 from .explain import get_explainer
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="VaktMatch", version=__version__)
-    app.state.repository = DatasetRepository(settings.data_dir)
+    app.state.data_dir = settings.data_dir
     app.state.explainer = get_explainer(settings)
 
     @app.exception_handler(DatasetNotFoundError)

@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Activity, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as api from './api'
-import { date, errorMessage, nextShift, period } from './format'
+import AppBrand from './AppBrand'
+import { calendarPeriod, fullDay, localDay, localTime, midnight } from './calendarDates'
+import { errorMessage, nextShift, period } from './format'
+import { MorningApp } from './MorningApp'
 import { basisKey, preserveAbsences, selectionKey, type Selection } from './session'
 import { AbsenceView, type AbsencePreview } from './views/AbsenceView'
 import { AlternativesView } from './views/AlternativesView'
@@ -10,13 +13,53 @@ import { DetailView } from './views/DetailView'
 import { WeekView } from './views/WeekView'
 
 type View = 'week' | 'absence' | 'alternatives' | 'detail' | 'choice' | 'data'
-type FailedAction = 'startup' | 'simulate' | 'search' | 'previewDataset' | 'loadDataset' | 'generateWeek' | 'reloadRosterSource' | 'adoptDraft' | 'explainDifference' | null
+type FailedAction = 'startup' | 'simulate' | 'search' | 'previewDataset' | 'loadDataset' | 'reloadDemoWeek' | 'generateWeek' | 'reloadRosterSource' | 'adoptDraft' | 'explainDifference' | null
 const pageTitles: Record<View, string> = {
   week: 'Ukesoversikt', absence: 'Registrer fravær', alternatives: 'Sammenlign alternativer',
   detail: 'Undersøk alternativ', choice: 'Valg og tilbud', data: 'Datagrunnlag',
 }
 
+const mobileViewport = '(max-width: 767px)'
+const isMobileViewport = () => window.matchMedia?.(mobileViewport).matches ?? false
+
+function watchMobileViewport(onChange: () => void) {
+  const query = window.matchMedia?.(mobileViewport)
+  query?.addEventListener('change', onChange)
+  return () => query?.removeEventListener('change', onChange)
+}
+
 export default function App() {
+  const [mobilePreview, setMobilePreview] = useState(false)
+  const [today, setToday] = useState(() => localDay(new Date().toISOString()))
+  const narrowViewport = useSyncExternalStore(watchMobileViewport, isMobileViewport)
+  const useMorning = mobilePreview || narrowViewport
+  const [introInMorning] = useState(useMorning)
+
+  useEffect(() => {
+    const update = () => setToday(localDay(new Date().toISOString()))
+    const timer = window.setInterval(update, 60_000)
+    window.addEventListener('focus', update)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', update) }
+  }, [])
+
+  function switchPreview(open: boolean) {
+    setToday(localDay(new Date().toISOString()))
+    setMobilePreview(open)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(open ? '#morning-title' : '#main h1')?.focus())
+  }
+
+  return <>
+    <Activity mode={useMorning ? 'hidden' : 'visible'}>
+      <DesktopApp today={today} intro={!introInMorning} onMorningPreview={() => switchPreview(true)} />
+    </Activity>
+    <Activity mode={useMorning ? 'visible' : 'hidden'}>
+      <MorningApp today={today} preview={mobilePreview} intro={introInMorning}
+        onExit={mobilePreview && !narrowViewport ? () => switchPreview(false) : undefined} />
+    </Activity>
+  </>
+}
+
+function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: boolean; onMorningPreview: () => void }) {
   const [data, setData] = useState<api.Dataset | null>(null)
   const [calendarUpdate, setCalendarUpdate] = useState<{ snapshot: api.Dataset; status: 'loading' | 'error' } | null>(null)
   const [weekDraft, setWeekDraft] = useState<api.Dataset | null>(null)
@@ -56,8 +99,10 @@ export default function App() {
   const listPosition = useRef(0)
   const focusResult = useRef(false)
   const draftFocus = useRef<'week-draft-title' | 'generate-week' | 'action-error' | null>(null)
+  const loadedRetry = useRef<number>(null)
 
   useEffect(() => {
+    if (loadedRetry.current === retry) return
     let active = true
     const controller = new AbortController()
     const id = ++requestId.current
@@ -66,7 +111,9 @@ export default function App() {
       if (!initial) throw new Error('Ingen demodatasett er tilgjengelige.')
       const loaded = await api.fetchDataset(initial.id, controller.signal)
       if (!active || id !== requestId.current) return
+      loadedRetry.current = retry
       setDatasets(list); setData(loaded)
+      setError(''); setFailedAction(null)
       const person = loaded.employees[0]?.id || ''
       setEmployee(person); setStartShift(nextShift(loaded, person))
       setNextDataset(list.find(d => d.id !== initial.id)?.id || '')
@@ -116,11 +163,11 @@ export default function App() {
   useEffect(() => {
     if (view !== 'alternatives' || busy || !fresh || !focusResult.current) return
     focusResult.current = false
-    const quickTarget = quickResult
-      ? document.getElementById('direct-contact-action') ?? document.getElementById('direct-result-empty')
-      : null
-    const destination = quickTarget ?? document.getElementById('result-title')
+    const callAction = quickResult ? document.getElementById('direct-contact-action') : null
+    const emptyResult = quickResult ? document.getElementById('direct-result-empty') : null
+    const destination = callAction ?? emptyResult ?? document.getElementById('result-title')
     destination?.focus()
+    callAction?.scrollIntoView({ block: 'center', inline: 'nearest' })
   }, [view, busy, fresh, quickResult, result])
 
   function go(next: View, completed = false) { if (busy && !completed) return; setView(next); setExtraExplanation(null) }
@@ -132,6 +179,7 @@ export default function App() {
     else if (failedAction === 'search') void search()
     else if (failedAction === 'previewDataset') void previewDataset()
     else if (failedAction === 'loadDataset') void loadDataset()
+    else if (failedAction === 'reloadDemoWeek') void reloadDemoWeek()
     else if (failedAction === 'generateWeek') void generateWeek()
     else if (failedAction === 'reloadRosterSource') void generateWeek(true)
     else if (failedAction === 'adoptDraft') void adoptDraft()
@@ -176,7 +224,7 @@ export default function App() {
     if (!employee) errors.employee = 'Velg en ansatt.'
     if (!startShift) errors.startShift = 'Velg en startvakt.'
     if (!Number.isInteger(Number(days)) || Number(days) < 1) errors.days = 'Kalenderdager må være et heltall på minst 1.'
-    if (!target || !preview?.affected.some(s => s.shift.id === target && s.eligible)) errors.target = 'Velg ett framtidig målskift i uke 5.'
+    if (!target || !preview?.affected.some(s => s.shift.id === target && s.eligible)) errors.target = 'Velg ett framtidig målskift i demouka.'
     setFormErrors(errors)
     if (Object.keys(errors).length) {
       setFailedAction('simulate'); setError('Kontroller feltene i fraværsskjemaet.')
@@ -272,7 +320,16 @@ export default function App() {
   async function previewDataset() {
     if (!data || !nextDataset || nextDataset === data.dataset.id || busy) return
     const id = ++requestId.current; setBusy('Sammenligner datagrunnlag …'); setError('')
-    try { const value = await api.compareDatasets(data.dataset.id, nextDataset); if (id === requestId.current) { setComparison(value); setFailedAction(null) } }
+    try {
+      const value = await api.compareDatasets(data.dataset.id, nextDataset)
+      if (id !== requestId.current) return
+      if (value.previous.version !== data.dataset.version) {
+        setComparison(null); setFailedAction('reloadDemoWeek')
+        setError('Datagrunnlaget er oppdatert. Last inn gjeldende uke før du sammenligner.')
+        return
+      }
+      setComparison(value); setFailedAction(null)
+    }
     catch (e) { if (id === requestId.current) { setFailedAction('previewDataset'); setError(errorMessage(e)) } }
     finally { if (id === requestId.current) setBusy('') }
   }
@@ -330,11 +387,35 @@ export default function App() {
     setEmployee(person); setStartShift(nextShift(loaded, person)); setDays('1')
     setFailedAction(null); go('week', true)
   }
+  async function reloadDemoWeek() {
+    if (!data || busy) return
+    const id = ++requestId.current
+    setBusy('Laster gjeldende uke …'); setError('')
+    try {
+      const [loaded, list] = await Promise.all([api.fetchDataset(data.dataset.id), api.fetchDatasets()])
+      const kept = preserveAbsences(absences, loaded)
+      const refreshed = kept.length ? await api.refreshState({ dataset_id: loaded.dataset.id, version: loaded.dataset.version, absences: kept }) : loaded
+      if (id !== requestId.current) return
+      setDatasets(list)
+      loadPlan(refreshed, kept, '')
+      setMessage('Gjeldende uke er lastet inn. Tidligere valg og svar ligger i økthistorikken.')
+    } catch (e) {
+      if (id !== requestId.current) return
+      setFailedAction('reloadDemoWeek'); setError(errorMessage(e))
+    } finally { if (id === requestId.current) setBusy('') }
+  }
   async function loadDataset() {
-    if (!basis || !data || !comparison || comparison.next.id !== nextDataset || busy) return
+    if (!basis || !data || !comparison || comparison.next.id !== nextDataset ||
+      comparison.previous.version !== data.dataset.version || busy) return
     const id = ++requestId.current; setBusy('Laster og kontrollerer nye data …'); setError('')
     try {
       const loaded = await api.fetchDataset(nextDataset)
+      if (id !== requestId.current) return
+      if (loaded.dataset.version !== comparison.next.version) {
+        setComparison(null); setFailedAction('previewDataset')
+        setError('Datasettet er oppdatert siden forhåndsvisningen. Forhåndsvis endringene på nytt.')
+        return
+      }
       const kept = comparison.same_family ? preserveAbsences(absences, loaded) : []
       const refreshed = await api.refreshState({ dataset_id: loaded.dataset.id, version: loaded.dataset.version, absences: kept })
       if (id !== requestId.current) return
@@ -368,20 +449,24 @@ export default function App() {
   const currentName = (id: string) => data?.employees.find(person => person.id === id)?.name || id
   const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar'
     : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
-  return <>
+  const oldDemoWeek = data?.dataset.family_id === 'fjordglott' && today >= localDay(data.week_end)
+  return <div className="app-shell desktop-app">
     <a className="skip" href="#main">Hopp til innhold</a>
     <header className="app-header">
-      <div className="header-inner">
-        <div className="brand">
-          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} width="40" height="40" alt="" />
-          <div><strong className="wordmark">VaktMatch</strong>{data && <span className="brand-context">{data.dataset.title}</span>}</div>
-        </div>
-        {data && <p className="header-meta"><span>{data.dataset.id} / v{data.dataset.version}</span><span>Vurdert {date(data.assessment_time)}</span></p>}
-        <nav className="header-nav" aria-label="Sideinnganger">
-          <button aria-current={view === 'week' ? 'page' : undefined} disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button>
-          <button aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy} onClick={() => go('data')}>Datagrunnlag</button>
-        </nav>
+      <AppBrand intro={intro} />
+      <div className="app-dates">
+        <strong>I dag · <time dateTime={today}>{fullDay.format(midnight(today))}</time></strong>
+        {data && <><span>{data.dataset.title}</span>
+          <span className="meta">Simulert vurdering · {fullDay.format(midnight(localDay(data.assessment_time)))} kl. {localTime(data.assessment_time)}</span></>}
       </div>
+      <nav aria-label="Sideinnganger">
+        {oldDemoWeek && <button className="secondary" disabled={isBusy} onClick={() => void reloadDemoWeek()}>Last inn denne uka</button>}
+        <button className="secondary" aria-current={view === 'week' ? 'page' : undefined} disabled={isBusy}
+          onClick={() => go('week')}>Ukesoversikt</button>
+        <button className="secondary" aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy}
+          onClick={() => go('data')}>Datagrunnlag</button>
+        <button className="secondary" onClick={onMorningPreview}>Vis mobilvisning</button>
+      </nav>
     </header>
     <div className="workflow-bar">
       <div className="workflow-inner">
@@ -390,7 +475,7 @@ export default function App() {
         <p className="demo-banner">Syntetiske data · ingen vaktendringer</p>
       </div>
     </div>
-    <main id="main"><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
+    <main id="main" className={view === 'week' || view === 'absence' ? 'calendar-view' : undefined}><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
       <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
       {error && <div className="error" id="action-error" role="alert" tabIndex={-1}><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
         <button className="secondary" disabled={isBusy} onClick={retryFailed}>
@@ -398,19 +483,19 @@ export default function App() {
         </button></div>}
       {!data && !error && <p>Laster demodata …</p>}
       {data && <div className={workspaceClass}><aside className="context panel"><h2>Gjeldende grunnlag</h2>
-        <p>{data.dataset.title} · v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
+        <p>{data.dataset.title} · {data.dataset.id} / v{data.dataset.version}</p><p>{calendarPeriod(data.week_start, data.week_end)}</p>
         <p>Registrerte fravær: {absences.length ? absences.map(a => `${a.employee_id} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
         {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
         {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × {target.required_skill}</p>
           <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
         <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
       </aside><div className="work">
-        {view === 'week' && <WeekView data={data} absences={absences} activeTarget={activeTarget} busy={isBusy}
+        {view === 'week' && <WeekView data={data} today={today} absences={absences} activeTarget={activeTarget} busy={isBusy}
           draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
           onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onCompareShift={compareShift} onReassess={() => { if (target) compareShift(target) }}
           onGenerate={() => void generateWeek(failedAction === 'reloadRosterSource')} onUseDraft={() => void adoptDraft()} onDiscardDraft={discardDraft}
           onRefreshCalendar={() => { if (basis) void updateCalendar(basis, data) }} />}
-        {view === 'absence' && <AbsenceView data={data} busy={isBusy} formErrors={formErrors} employee={employee}
+        {view === 'absence' && <AbsenceView data={data} today={today} busy={isBusy} formErrors={formErrors} employee={employee}
           startShift={startShift} days={days} chosenTarget={chosenTarget} preview={preview} previewError={previewError}
           onEmployee={chooseEmployee}
           onStartShift={value => { setStartShift(value); setTargetDraft(''); setFormErrors({}) }}
@@ -434,5 +519,5 @@ export default function App() {
           onPreview={() => void previewDataset()} onLoad={() => void loadDataset()} />}
       </div></div>}
     </main>
-  </>
+  </div>
 }

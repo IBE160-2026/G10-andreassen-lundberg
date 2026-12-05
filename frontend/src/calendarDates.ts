@@ -11,6 +11,7 @@ const dayMs = 86_400_000
 export const midnight = (day: string) => new Date(`${day}T00:00:00Z`)
 export const addDays = (day: string, days: number) => new Date(+midnight(day) + days * dayMs).toISOString().slice(0, 10)
 export const localDay = (instant: string) => dateKey.format(new Date(instant)).padStart(10, '0')
+export const localTime = (instant: string) => clock.format(new Date(instant))
 export const lastCoveredDay = (end: string) => localDay(new Date(+new Date(end) - 1).toISOString())
 export const daysBetween = (first: string, last: string) => Array.from(
   { length: (+midnight(last) - +midnight(first)) / dayMs + 1 }, (_, index) => addDays(first, index),
