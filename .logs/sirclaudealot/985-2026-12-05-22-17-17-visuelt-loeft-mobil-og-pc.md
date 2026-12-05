@@ -6,12 +6,14 @@
 
 Gjennomføre første frontendpass fra den visuelle researchen på Odins oppdrag.
 Deretter gjennomgå knappene i ukeoversikten og fraværsflyten.
+Gjenopprette morgenvisningen etter at fysisk mobilprøving avdekket avvik.
 
 ### Plan
 
 - Gjenbruke VaktMatch-merket og prioritere kalenderen og fraværsresultatet.
 - Kontrollere bredder, tastaturfokus og den eksisterende demoflyten.
 - Fjerne ekstra trykk for å lage et turnusforslag og presisere når et fravær starter søk.
+- Samle de to frontendgrenene og sammenligne mobilvisningen med det tidligere bygget.
 
 ### Resultat
 
@@ -33,6 +35,14 @@ viser endringene og kontrollgrunnlaget.
 Demoen ble startet på nytt for mobilprøving. En emulert Pixel 7 åpnet
 lokalnettadressen, laget og forkastet et turnusforslag og åpnet fraværsskjemaet
 uten vannrett rulling. Tilgang fra en egen enhet gjenstår å prøve.
+
+Fysisk mobilprøving avdekket at testlenken viste en gren uten den egne
+morgenvisningen. Commit `a73c67e3a13ef6fb3be806f8e27451732956ca0f` samler
+morgendemoen og fullversjonens knappeendringer. 106 backendtester, 27
+frontendtester og 32 nettlesertester besto. Den oppdaterte testlenken ble
+kontrollert i Chromium og WebKit.
+[Spesifikasjonen for gjenopprettingen](../../_bmad-output/implementation-artifacts/spec-scrum-42-gjenopprett-morgenvisningen.md)
+har sammenlignings- og testgrunnlaget.
 
 ### Åpne punkter
 
