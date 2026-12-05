@@ -55,6 +55,7 @@ export default function App() {
   const heading = useRef<HTMLHeadingElement>(null)
   const listPosition = useRef(0)
   const focusResult = useRef(false)
+  const draftFocus = useRef<'week-draft-title' | 'generate-week' | 'action-error' | null>(null)
 
   useEffect(() => {
     let active = true
@@ -105,6 +106,12 @@ export default function App() {
   // innlasting: da skal Tab først nå hopplenken og sideinngangene.
   const shownView = useRef<View>(view)
   useEffect(() => { if (shownView.current !== view) { shownView.current = view; heading.current?.focus() } }, [view])
+
+  useEffect(() => {
+    if (busy || !draftFocus.current) return
+    document.getElementById(draftFocus.current)?.focus()
+    draftFocus.current = null
+  }, [busy, error, weekDraft])
 
   useEffect(() => {
     if (view !== 'alternatives' || busy || !fresh || !focusResult.current) return
@@ -279,19 +286,20 @@ export default function App() {
       if (reloadSource) loadPlan(source, [], '')
       const draft = await api.generateWeek(source.dataset.id, source.dataset.version)
       if (id !== requestId.current) return
+      draftFocus.current = 'week-draft-title'
       setWeekDraft(draft); setFailedAction(null)
-      setTimeout(() => document.getElementById('week-draft-title')?.focus(), 0)
     } catch (e) {
       if (id !== requestId.current) return
       const outdated = e instanceof api.ApiError && e.status === 409
       if (outdated) setWeekDraft(null)
+      draftFocus.current = 'action-error'
       setFailedAction(outdated || reloadSource ? 'reloadRosterSource' : 'generateWeek')
       setError(errorMessage(e))
     } finally { if (id === requestId.current) setBusy('') }
   }
   function discardDraft() {
+    draftFocus.current = 'generate-week'
     setWeekDraft(null); setFailedAction(null); setError('')
-    setTimeout(() => document.getElementById('generate-week')?.focus(), 0)
   }
   async function adoptDraft() {
     if (!weekDraft || data?.dataset.id !== 'fjordglott' || absences.length || busy) return
@@ -305,6 +313,7 @@ export default function App() {
       heading.current?.focus()
     } catch (e) {
       if (id !== requestId.current) return
+      draftFocus.current = 'action-error'
       if (e instanceof api.ApiError && e.status === 409) {
         setWeekDraft(null); setFailedAction('reloadRosterSource')
         setError('Ukeutkastet er utdatert. Last inn Fjordgløtt på nytt for å se et oppdatert forslag.')
@@ -383,7 +392,7 @@ export default function App() {
     </div>
     <main id="main"><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
       <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
-      {error && <div className="error" role="alert"><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
+      {error && <div className="error" id="action-error" role="alert" tabIndex={-1}><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
         <button className="secondary" disabled={isBusy} onClick={retryFailed}>
           {failedAction === 'reloadRosterSource' ? 'Last inn Fjordgløtt på nytt' : 'Prøv igjen'}
         </button></div>}

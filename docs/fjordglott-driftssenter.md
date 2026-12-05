@@ -29,7 +29,7 @@ Tilgjengeligheten er bekreftet for de planlagte vaktene og for noen avtalte ekst
 
 ## Prøv samme arbeidsuke med tre grunnlag
 
-1. **Fjordgløtt driftssenter, v1.0.** Finn onsdagens driftsvakt kl. 07–15 i vaktkalenderen og velg **Åpne fravær**. Velg **Marker fravær på vakta** for Maja. Bemanningen går fra 2 av 2 til 1 av 2, og søket starter med grense 0. Henrik blir igjen. Med søkegrense 0 kommer Amira først med P1 (24 → 32 t) og Nora først med bare P2 (32 → 40 t). Selma har bare 9 timer fra tirsdagens kveldsvakt. Leas tilgjengelighet er uavklart. Bruk **Ring nå** for å simulere anrop og **Registrer svar** for å simulere svar. **Forklar forskjellen** er tilgjengelig inne på alternativet.
+1. **Fjordgløtt driftssenter, v1.0.** Finn onsdagens driftsvakt kl. 07–15 i vaktkalenderen og velg **Åpne fravær**. Velg **Simuler fravær og søk** for Maja. Bemanningen går fra 2 av 2 til 1 av 2, og søket starter med grense 0. Henrik blir igjen. Med søkegrense 0 kommer Amira først med P1 (24 → 32 t) og Nora først med bare P2 (32 → 40 t). Selma har bare 9 timer fra tirsdagens kveldsvakt. Leas tilgjengelighet er uavklart. Bruk **Ring nå** for å simulere anrop og **Registrer svar** for å simulere svar. **Forklar forskjellen** er tilgjengelig inne på alternativet.
 2. **Prøv søkegrense 1 i samme plan.** Jonas kan flyttes fra vakttelefonen til driftsvakten hvis Amira eller Nora dekker vakttelefonen. Velg et slikt forslag for å simulere svar fra begge.
 3. **Fjordgløtt – vikaren har meldt seg ledig, v1.1.** Last inn via **Datagrunnlag**. Majas simulerte fravær beholdes. Velg **Vurder gjeldende målskift på nytt** fra ukesoversikten, sett søkegrensen til **0** og velg **P1** som eneste kriterium. Trykk **Finn alternativer**. Lea er nå bekreftet ledig onsdag kl. 07–15 og kommer først med 8 planlagte timer etter forslaget.
 4. **Fjordgløtt – oppdatert vaktplan, v1.2.** I denne demoversjonen er Majas fravær kildeført og Amira er tildelt onsdagsvakten. Denne vakten har null udekkede plasser. Tidligere tilbud og svar vises i økthistorikken hvis de ble simulert.
@@ -38,8 +38,8 @@ Prøv deretter et nytt fravær i den oppdaterte planen. Velg fredag 20. november
 
 ## Prøv et ukeutkast
 
-Åpne **Turnusforslag** i ukesoversikten for Fjordgløtt v1.0 før du markerer
-fravær. Velg **Lag ukeplan**. Forhåndsvisningen viser personer per vakt,
+Velg **Lag turnusforslag** i ukesoversikten for Fjordgløtt v1.0 før du simulerer
+fravær. Forhåndsvisningen viser personer per vakt,
 utkastets versjon og antall udekkede plasser. Velg **Bruk ukeplan i demoen**
 for å åpne utkastet i samme kalender. Når Maja registreres fraværende på
 onsdagens driftsvakt i utkastet, vurderes erstatterne på nytt med utkastets

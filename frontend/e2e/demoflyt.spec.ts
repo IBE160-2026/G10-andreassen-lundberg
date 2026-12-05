@@ -13,7 +13,7 @@ async function start(page: Page) {
 async function simulateAbsence(page: Page) {
   await button(page, 'Registrer fravær').click()
   await expect(page.getByRole('radio').first()).toBeVisible()
-  await button(page, 'Simuler fravær').click()
+  await button(page, 'Simuler uten søk').click()
   await expect(page.getByRole('heading', { name: 'Sammenlign alternativer', exact: true })).toBeVisible()
 }
 
@@ -136,14 +136,14 @@ test('ugyldig fraværsskjema gir koblede feltfeil og ingen simulering', async ({
   await start(page)
   await button(page, 'Registrer fravær').click()
   await page.getByLabel('Ansatt', { exact: true }).selectOption('')
-  await button(page, 'Simuler fravær').click()
+  await button(page, 'Simuler uten søk').click()
   await expect(page.getByLabel('Ansatt', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByRole('link', { name: 'Velg en ansatt.' })).toBeVisible()
   await expect(page.locator('#form-errors')).toBeFocused()
 
   await page.getByLabel('Ansatt', { exact: true }).selectOption('A01')
   await page.getByLabel('Kalenderdager', { exact: true }).fill('0')
-  await button(page, 'Simuler fravær').click()
+  await button(page, 'Simuler uten søk').click()
   await expect(page.getByLabel('Kalenderdager', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByRole('heading', { name: 'Registrer fravær', exact: true })).toBeVisible()
   await expect(page.locator('.context')).toContainText('Ingen simulerte fravær')
@@ -220,7 +220,7 @@ test('Fjordgløtt-start og hurtigfravær får plass ved 320 px', async ({ page }
   await start(page)
   await expect(page.locator(`.calendar-shift[data-shift-id="${dayShift}"]:visible > time`)).toBeInViewport()
   await openCalendarShift(page, dayShift)
-  await button(page, 'Marker fravær på vakta').click()
+  await button(page, 'Simuler fravær og søk').click()
   const call = button(page, 'Ring nå')
   await expect(call).toBeFocused()
   await expect(call).toBeInViewport({ ratio: 1 })
@@ -272,7 +272,7 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
     await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
     await expect(page.getByText('2 av 2 → 1 av 2')).toBeVisible()
     const searched = page.waitForRequest(request => request.url().endsWith('/api/evaluate'))
-    await button(page, 'Marker fravær på vakta').click()
+    await button(page, 'Simuler fravær og søk').click()
     expect((await searched).postDataJSON()).toMatchObject({
       dataset_id: 'fjordglott',
       search_limit: 0,
@@ -329,10 +329,29 @@ test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på f
   }
 })
 
+test('turnusforslag kan åpnes direkte og forkastes fra ukesoversikten', async ({ page }) => {
+  await start(page)
+  const generate = button(page, 'Lag turnusforslag')
+  await expect(generate).toBeInViewport()
+
+  const generation = page.waitForRequest(request => request.method() === 'POST' &&
+    request.url().endsWith('/api/datasets/fjordglott/generate'))
+  await generate.press('Enter')
+  await generation
+  const title = page.getByRole('heading', { name: 'Forslag til ukeplan' })
+  await expect(title).toBeFocused()
+  await expect(title).toBeInViewport()
+  await expect(page.locator('.app-header')).toContainText('fjordglott / v1.0')
+
+  await button(page, 'Forkast forslag').click()
+  await expect(title).toHaveCount(0)
+  await expect(generate).toBeFocused()
+  await expect(page.locator('.app-header')).toContainText('fjordglott / v1.0')
+})
+
 test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og grense 1', async ({ page }) => {
   await start(page)
   await expect(page.locator('.calendar-day:visible')).toHaveCount(7)
-  await page.getByText('Turnusforslag', { exact: true }).click()
   const generationPath = '/api/datasets/fjordglott/generate'
   const generatedVersions: string[] = []
   await page.route(`**${generationPath}`, async route => {
@@ -347,8 +366,9 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
     draft.employees.find((person: { id: string }) => person.id === 'A01').name = 'Maja i forhåndsvisningen'
     await route.fulfill({ response, json: draft })
   })
-  await button(page, 'Lag ukeplan').click()
+  await button(page, 'Lag turnusforslag').click()
   await expect(page.getByRole('alert')).toContainText('Last inn grunnlaget på nytt')
+  await expect(page.getByRole('alert')).toBeFocused()
   await button(page, 'Last inn Fjordgløtt på nytt').click()
   await expect(page.getByRole('heading', { name: 'Forslag til ukeplan' })).toBeVisible()
   await expect(page.locator('.app-header')).toContainText('fjordglott / v1.0')
@@ -356,6 +376,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
   await expect(page.locator('section[aria-labelledby="week-draft-title"] li').filter({ hasText: 'Maja i forhåndsvisningen' }).first()).toBeVisible()
   await button(page, 'Bruk ukeplan i demoen').click()
   await expect(page.getByRole('alert')).toContainText('Ukeutkastet er utdatert')
+  await expect(page.getByRole('alert')).toBeFocused()
   await expect(button(page, 'Bruk ukeplan i demoen')).toHaveCount(0)
   const generation = page.waitForResponse(response => response.url().endsWith(generationPath))
   await button(page, 'Last inn Fjordgløtt på nytt').click()
@@ -379,7 +400,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
   })
 
   await openCalendarShift(page, dayShift)
-  await button(page, 'Marker fravær på vakta').click()
+  await button(page, 'Simuler fravær og søk').click()
   await expect(page.getByRole('alert')).toContainText('Søket feilet.')
   await expect(page.locator('.context')).toContainText('Faktisk udekket: 1 plass(er)')
   await button(page, 'Prøv igjen').click()
@@ -398,7 +419,7 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
 
   await button(page, 'Ukesoversikt').click()
   await openCalendarShift(page, techShift)
-  await button(page, 'Marker fravær på vakta').click()
+  await button(page, 'Simuler fravær og søk').click()
   const tryMove = button(page, 'Undersøk andre alternativer med grense 1')
   await expect(tryMove).toBeEnabled()
   await expect(page.locator('#direct-result-empty')).toBeFocused()
@@ -436,7 +457,7 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   const startCalendar = page.getByRole('region', { name: 'Kalender for startvakt' })
   await startCalendar.locator(`button[data-shift-id="${dayShift}"]`).filter({ visible: true }).click()
   await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
-  await button(page, 'Marker fravær på vakta').click()
+  await button(page, 'Simuler fravær og søk').click()
   await expect(page.getByText('Søkestatus: Ikke kjørt – utenfor omfang')).toBeVisible()
   await expect(button(page, 'Ring nå')).toHaveCount(0)
   await expect(page.getByText('Ingen direkte erstatter å ringe fra denne vurderingen.')).toHaveCount(0)

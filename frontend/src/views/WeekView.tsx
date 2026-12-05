@@ -24,34 +24,36 @@ export function WeekView({ data, absences, activeTarget, busy, calendarStatus, d
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
+  const canDraft = data.dataset.id === 'fjordglott' && absences.length === 0
   return <section className="panel week-panel">
-    <div className="section-heading"><h2>Planlagt uke 5</h2>
-      <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
+    <div className="section-heading">
+      <h2>Planlagt uke 5</h2>
+      <div className="week-actions">
+        <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button>
+        {canDraft && !draft && <button className="secondary" id="generate-week" disabled={busy}
+          onClick={onGenerate}>Lag turnusforslag</button>}
+      </div>
+    </div>
+    {canDraft && draft && <section className="inset week-draft" aria-labelledby="week-draft-title">
+      <h3 id="week-draft-title" tabIndex={-1}>Forslag til ukeplan</h3>
+      <p>Versjon {draft.dataset.version} · {draft.coverage.reduce((sum, row) => sum + row.uncovered, 0)} udekkede plasser.</p>
+      <p>Forslaget fordeler bemanning på framtidige vakter etter tur og beholder låste tildelinger.
+        En annen fordeling kan dekke flere plasser.</p>
+      <ul>{draft.coverage.map(row => {
+        const shift = draft.shifts.find(item => item.id === row.shift_id)
+        return <li key={row.shift_id}>{shift && shiftDescription(shift)} · {row.assigned.map(draftName).join(', ') || 'Ingen tildelt'}
+          {row.uncovered > 0 && ` · ${row.uncovered} udekket`}</li>
+      })}</ul>
+      <div className="actions">
+        <button disabled={busy} onClick={onUseDraft}>Bruk ukeplan i demoen</button>
+        <button className="secondary" disabled={busy} onClick={onDiscardDraft}>Forkast forslag</button>
+      </div>
+    </section>}
     {data.coverage.length
       ? <RosterCalendar key={data.dataset.id} data={data} absences={absences} name={name} busy={busy}
         activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />
       : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
     {activeTarget && <button className="secondary" disabled={busy} onClick={onReassess}>Vurder gjeldende målskift på nytt</button>}
-    {data.dataset.id === 'fjordglott' && absences.length === 0 && <details>
-      <summary>Turnusforslag</summary>
-      {draft ? <section aria-labelledby="week-draft-title">
-        <h3 id="week-draft-title" tabIndex={-1}>Forslag til ukeplan</h3>
-        <p>Versjon {draft.dataset.version} · {draft.coverage.reduce((sum, row) => sum + row.uncovered, 0)} udekkede plasser.</p>
-        <p>Forslaget fyller vaktene etter tur. En annen fordeling kan dekke flere plasser.</p>
-        <ul>{draft.coverage.map(row => {
-          const shift = draft.shifts.find(item => item.id === row.shift_id)
-          return <li key={row.shift_id}>{shift && shiftDescription(shift)} · {row.assigned.map(draftName).join(', ') || 'Ingen tildelt'}
-            {row.uncovered > 0 && ` · ${row.uncovered} udekket`}</li>
-        })}</ul>
-        <div className="actions">
-          <button disabled={busy} onClick={onUseDraft}>Bruk ukeplan i demoen</button>
-          <button className="secondary" disabled={busy} onClick={onDiscardDraft}>Forkast forslag</button>
-        </div>
-      </section> : <>
-        <p>Valgfritt forsøk for framtidige, ulåste vakter i denne demouken.</p>
-        <button className="secondary" id="generate-week" disabled={busy} onClick={onGenerate}>Lag ukeplan</button>
-      </>}
-    </details>}
     <details><summary>Kontroll av nåværende bemanning</summary>
       {calendarStatus === 'loading' && <p>Oppdaterer regelkontroll for kalenderen …</p>}
       {calendarStatus === 'error' && <p>Regelkontrollen for kalenderen kunne ikke oppdateres. <button className="secondary" disabled={busy} onClick={onRefreshCalendar}>Oppdater regelkontroll</button></p>}

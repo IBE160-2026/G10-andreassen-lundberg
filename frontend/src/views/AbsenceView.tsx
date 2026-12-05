@@ -77,8 +77,8 @@ export function AbsenceView(props: Props) {
       </fieldset>
       <p id="target-error" className="field-error">{formErrors.target}</p>
       <div className="actions">
-        <button disabled={busy} type="submit">Marker fravær på vakta</button>
-        <button disabled={busy} className="secondary" type="button" onClick={() => props.onSubmit(false)}>Simuler fravær</button>
+        <button disabled={busy} type="submit">Simuler fravær og søk</button>
+        <button disabled={busy} className="secondary" type="button" onClick={() => props.onSubmit(false)}>Simuler uten søk</button>
       </div>
     </form>
   </section>

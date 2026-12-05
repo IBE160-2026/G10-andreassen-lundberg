@@ -98,6 +98,7 @@ main { max-width: var(--page-width); margin: 0 auto; padding: clamp(1.2rem, 3vw,
 .week-panel .section-heading { align-items: center; }
 .week-panel .section-heading h2 { margin: 0; }
 .week-panel .section-heading button { font-size: .88rem; }
+.week-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .card { border: 1px solid #708079; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
 .card.selected { border: 3px solid #123d3a; }
 .card-head h3 { margin-top: 0; }
@@ -114,6 +115,7 @@ main { max-width: var(--page-width); margin: 0 auto; padding: clamp(1.2rem, 3vw,
 .announcements { margin: 0 0 1rem; }
 .announcements:empty { margin: 0; }
 .inset { background: #f3f5f2; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+.week-draft h3 { margin-top: 0; }
 .proposal { background: #e5f0e9; padding: 1rem; border-radius: 8px; margin: 1.5rem 0; }
 .facts { margin: 1rem 0; }
 .facts > div { padding: .65rem 0; border-bottom: 1px solid #d7dfd8; }

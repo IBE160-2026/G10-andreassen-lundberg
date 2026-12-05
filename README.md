@@ -122,20 +122,19 @@ valgfrie; uten språkmodellnøkkel brukes regelbaserte forklaringer.
 
 1. VaktMatch åpner vaktkalenderen for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
    På onsdagens driftsvakt kl. 07–15 velger du «Åpne fravær» for Maja Solvik.
-2. Velg «Marker fravær på vakta». Bemanningen går fra 2 av 2 til 1 av 2, og
+2. Velg «Simuler fravær og søk». Bemanningen går fra 2 av 2 til 1 av 2, og
    appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
    Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
 3. Åpne et alternativ for å se kontroll, timer, hvile og kostnad. Velg
    «Forklar forskjellen» hvis du vil be om en sammenligning. Med grense **1**
    kan søket også undersøke én omfordeling.
-4. Vil du prøve et generert ukeutkast, åpner du «Turnusforslag» i
-   ukesoversikten før du simulerer fravær. Velg «Lag ukeplan», se gjennom
-   tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
-   utkastets kalender.
+4. Vil du prøve et generert ukeutkast, velger du «Lag turnusforslag» i
+   ukesoversikten før du simulerer fravær. Se gjennom tildelingene og velg
+   «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra utkastets kalender.
 
 For den håndregnede fasiten velger du «To direkte alternativer»
 (`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg
-«Registrer fravær» for A01 og X, deretter «Simuler fravær» og «Finn alternativer»
+«Registrer fravær» for A01 og X, deretter «Simuler uten søk» og «Finn alternativer»
 med grense **0**. P1 gir A02 (24 → 32 t) først og bare P2 gir A03 (32 → 40 t)
 først. Øvrige funn viser blant annet A05s hvileavvik og V01s ukjente
 tilgjengelighet. Tidligere valg og svar beholdes som økthistorikk ved
