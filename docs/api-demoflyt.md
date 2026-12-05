@@ -74,6 +74,9 @@ gjeldende fravær før mobilen oppdaterer markeringen i dagens liste. En vakt
 kan stå uten markering fordi søket ligger utenfor omfang, for eksempel hvis
 ett ekstra fravær ville gitt to udekkede plasser.
 
+Når mobilen henter en KI-forklaring, kontrolleres det aktuelle forslaget
+på nytt. Forklaringen tar utgangspunkt i det valgte forslaget alene, også
+når lederen allerede har fått nei fra en annen kandidat.
 Med `fjordglott-dagens-plan` får fullversjonen samme vurderingstid
 og kan også undersøke én omfordeling.
 

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import AppBrand from './AppBrand'
 import { fullDay, lastCoveredDay, localDay, midnight, shiftTime } from './calendarDates'
 import { errorMessage } from './format'
+import { MorningHelp } from './components/MorningHelp'
 
 const morningDataset = 'fjordglott-morgen'
 const noDirectReplacement = 'Ingen bekreftet direkte erstatter'
@@ -98,9 +99,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
     setShiftChoice(''); setFailure(null)
   }
 
-  function reportFailure(error: unknown) {
+  const reportFailure = useCallback((error: unknown) => {
     setFailure({ message: errorMessage(error), expired: error instanceof api.ApiError && error.status === 409 })
-  }
+  }, [])
 
   async function findReplacement(item: MorningCase, id: number) {
     setBusy('Ser etter direkte erstatter …'); setFailure(null)
@@ -182,6 +183,10 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
           <p>For å vurdere omfordeling, velg «Fjordgløtt · dagens plan» under Datagrunnlag på PC.</p>
         </> : failure && !failure.expired && <button className="secondary" disabled={!canAct}
           onClick={() => void findReplacement(activeCase, ++requestId.current)}>Prøv søket på nytt</button>}
+        {activeCase.result && !failure?.expired && <MorningHelp
+          key={[activeCase.input.version, activeCase.input.absences.length, candidate?.id ?? activeCase.shift.id].join(':')}
+          input={activeCase.input} result={activeCase.result} candidate={candidate} name={name} onExpired={reportFailure}
+          response={activeCase.response} hasDeclines={activeCase.declined.length > 0} />}
       </section>}
       {data && <section id="morning-roster" className="panel" tabIndex={-1} aria-label="Dagens bemanning">
         {shifts.length === 0 ? <p>Ingen planlagte vakter i dag.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb i dag.</p> : <>

@@ -310,7 +310,11 @@ def explain_request(
     alternative = next((a for a in result["alternatives"] if a["id"] == body.alternative_id), None)
     if alternative is None:
         raise HTTPException(422, "Alternativet finnes ikke på dette grunnlaget. Kjør ny vurdering.")
-    reference = next((a for a in result["alternatives"] if a["rank"] == 1), None)
+    reference = (
+        None
+        if dataset.dataset.id == MORNING_DATASET_ID
+        else next((a for a in result["alternatives"] if a["rank"] == 1), None)
+    )
     # Forklaringen får ferdige kontrollresultater og kan ikke endre dem (FR-19).
     known_ids = {e.id for e in dataset.employees} | {s.id for s in dataset.shifts}
     mode, message, explanation = explainer.explain_difference(

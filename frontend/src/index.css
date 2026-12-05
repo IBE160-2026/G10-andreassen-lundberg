@@ -67,6 +67,11 @@ legend { padding: 0 .3rem; }
 [data-compact='true'] .announcements:empty { min-height: 0; margin: 0; }
 .morning-primary { width: 100%; }
 .morning-case { margin-bottom: 1rem; }
+.morning-help { margin-top: .75rem; }
+.morning-help-panel { margin-top: .65rem; padding: .75rem; border: 1px solid #d7dfd8; border-radius: 8px; background: #f3f5f2; }
+.morning-help-panel h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.morning-help-panel p { margin: 0 0 .65rem; }
+.morning-help-panel p:last-child { margin-bottom: 0; }
 .morning-roster-hint { margin: 0 0 .5rem; color: #52645e; font-size: .9rem; }
 .morning-people { margin: 0; padding: 0; list-style: none; }
 .morning-people li { border-top: 1px solid #d7dfd8; }

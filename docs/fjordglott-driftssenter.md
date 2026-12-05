@@ -38,7 +38,10 @@ Demodataene gir minst én av dem rett kompetanse og tilgjengelighet for
 
 Trinnene under gjelder fullversjonen på PC. Morgenvisningen bruker dagens
 Oslo-dato kl. 06.30, viser tildelte ansatte for dagen og søker én direkte
-erstatter ved fravær. De to visningene beholder hver sin lokale demoøkt.
+erstatter ved fravær. **KI-hjelp** i fraværskortet oppsummerer kontrollene
+og hva lederen kan følge opp. Den viser en regelbasert forklaring hvis
+språkmodellen er utilgjengelig eller søket mangler et direkte forslag.
+De to visningene beholder hver sin lokale demoøkt.
 
 1. **Fjordgløtt driftssenter, v1.0.1.** Finn onsdagens driftsvakt kl. 07–15 i vaktkalenderen og velg **Åpne fravær**. Velg **Marker fravær på vakta** for Maja. Bemanningen går fra 2 av 2 til 1 av 2, og søket starter med grense 0. Henrik blir igjen. Med søkegrense 0 kommer Amira først med P1 (24 → 32 t) og Nora først med bare P2 (32 → 40 t). Selma har bare 9 timer fra tirsdagens kveldsvakt. Leas tilgjengelighet er uavklart. Bruk **Ring nå** for å simulere anrop og **Registrer svar** for å simulere svar. **Forklar forskjellen** er tilgjengelig inne på alternativet.
 2. **Prøv søkegrense 1 i samme plan.** Jonas kan flyttes fra vakttelefonen til driftsvakten hvis Amira eller Nora dekker vakttelefonen. Velg et slikt forslag for å simulere svar fra begge.

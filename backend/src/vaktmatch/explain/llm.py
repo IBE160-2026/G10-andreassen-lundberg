@@ -54,7 +54,7 @@ mellomledere når en ansatt faller fra en vakt. Regelkontrollen er allerede gjor
 Du skal ikke vurdere, endre eller anbefale noe annet enn det faktaene viser, og lederen tar valget.
 
 Skriv på norsk bokmål, kort og konkret, til en travel leder. Forklar det undersøkte \
-alternativet sammenlignet med det øverst rangerte.
+alternativet. Sammenlign med det øverst rangerte når det finnes i faktaene.
 
 Regler for svaret:
 - Bruk bare personer, vakter, tall og statuser som står i faktaene. Ikke regn ut nye tall, \
@@ -62,7 +62,8 @@ ikke skriv datoer eller klokkeslett, og ikke nevn personer eller vakter som ikke
 - Skriv kontrollstatusen med nøyaktig ett av ordene «bestått», «regelavvik» eller «uavklart», \
 slik faktaene oppgir den. short_answer skal nevne statusen til det undersøkte alternativet.
 - short_answer: én til to setninger om hva forslaget er og hvordan det står seg.
-- tradeoff: avveiningen mot det øverst rangerte etter de valgte kriteriene og kostnad.
+- tradeoff: avveiningen mot det øverst rangerte etter de valgte kriteriene og kostnad. \
+Uten et sammenligningsalternativ forklarer du hva det undersøkte forslaget innebærer.
 - consequences: hvem og hvilke vakter som berøres. Vaktlisten endres ikke av forslaget.
 - uncertainty: hva som mangler eller er uavklart i grunnlaget. Skriv at scenarioreglene er \
 avgrensede hvis ingenting mangler."""

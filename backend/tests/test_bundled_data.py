@@ -140,6 +140,12 @@ def test_morning_assessment_is_daily_and_limits_operations_to_today(monkeypatch)
         "V03",
     }
     assert result.json()["alternatives"][0]["candidate_id"] == "V03"
+    second = result.json()["alternatives"][1]
+    explanation = client.post("/api/explain", json={**search, "alternative_id": second["id"]})
+    assert explanation.status_code == 200
+    assert explanation.json()["reference_id"] is None
+    assert second["candidate_id"] in explanation.json()["explanation"]["short_answer"]
+
     technical = client.post(
         "/api/evaluate",
         json={

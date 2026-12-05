@@ -124,4 +124,5 @@ export const compareDatasets = (previous_id: string, next_id: string) => request
 // Én id per fane. Backend bruker den bare til å telle KI-kall (høyst 20 per økt).
 const sessionId = globalThis.crypto?.randomUUID?.() ?? `okt-${Date.now()}-${Math.random().toString(36).slice(2)}`
 export interface ExplanationResponse { mode: 'standard' | 'ki'; source: string; message: string; explanation: Explanation; reference_id: string | null }
-export const explain = (body: EvaluationInput, alternative_id: string) => request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId })
+export const explain = (body: EvaluationInput, alternative_id: string, signal?: AbortSignal) =>
+  request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId }, signal)

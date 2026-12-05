@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, fullDay, localDay, midnight } from '../src/calendarDates'
-import type { Dataset } from '../src/api'
+import type { Dataset, Evaluation } from '../src/api'
 
 // Kjerneflytene fra README «Prøv demoflyten», kjørt mot faktisk backend
 // med syntetiske data. Hver test starter en ny økt i en ny fane.
@@ -460,10 +460,19 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
   const day = localDay(source.assessment_time)
   const morning = { ...source.dataset, id: 'fjordglott-morgen', version: `test-morgen-${day}` }
   await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: { ...source, dataset: morning } }))
-  await page.route(/\/api\/(absences\/simulate|evaluate)$/, async route => {
+  let explanationRequests = 0
+  await page.route(/\/api\/(absences\/simulate|evaluate|explain)$/, async route => {
     const body = route.request().postDataJSON()
     expect(body).toMatchObject({ dataset_id: morning.id, version: morning.version })
     if (route.request().url().endsWith('/evaluate')) expect(body.search_limit).toBe(0)
+    if (route.request().url().endsWith('/explain')) {
+      explanationRequests++
+      expect(body).toMatchObject({
+        search_limit: 0, target_shift_id: day + '-drift-dag',
+        absences: [{ employee_id: 'A01', shift_id: day + '-drift-dag' }],
+        alternative_id: expect.any(String), session_id: expect.any(String),
+      })
+    }
     const response = await route.fetch({ postData: { ...body, dataset_id: source.dataset.id, version: source.dataset.version } })
     await route.fulfill({ response })
   })
@@ -490,12 +499,95 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
   await expect(roster).toBeVisible()
   await expect(people).toHaveCount(4)
   expect(registrations).toBe(1)
+  expect(explanationRequests).toBe(0)
+  const helpButton = button(page, 'KI-hjelp')
+  const help = page.getByRole('region', { name: 'Hjelp til vurderingen' })
+  await expect(helpButton).toHaveAttribute('aria-expanded', 'false')
+  await expect(help).toBeHidden()
+  await helpButton.click()
+  await expect(help.getByRole('status')).toContainText('Regelbasert forklaring')
+  await expect(help.getByRole('status')).toContainText('ingen språkmodell er satt opp')
+  await expect(help).toContainText('kompetanse, tilgjengelighet')
+  await expect(help).toContainText('Spør om Amira Bakke kan ta hele vakta.')
+  expect(explanationRequests).toBe(1)
+  await helpButton.click()
+  await expect(help).toBeHidden()
+  await helpButton.click()
+  await expect(help).toBeVisible()
+  expect(explanationRequests).toBe(1)
   await button(page, 'Ring nå').click()
+  await expect(help).toContainText('Registrer svaret.')
   await button(page, 'Takker ja').click()
+  await expect(help).toContainText('Oppdater den faktiske vaktplanen')
   await expect(page.getByText('Amira Bakke har takket ja i demoen.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await expect(people).toHaveCount(4)
   await expect(roster.getByText('Simulert fravær · Maja Solvik')).toBeVisible()
+})
+
+test('KI-hjelp bruker gjeldende kandidat og lar lederen registrere svar mens den laster', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const morning = { ...source.dataset, id: 'fjordglott-morgen', version: 'test-morgen-ki-bytte' }
+  const candidateByAlternative = new Map<string, string>()
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: { ...source, dataset: morning } }))
+  await page.route(/\/api\/(absences\/simulate|evaluate)$/, async route => {
+    const body = route.request().postDataJSON()
+    const response = await route.fetch({ postData: { ...body, dataset_id: source.dataset.id, version: source.dataset.version } })
+    if (route.request().url().endsWith('/evaluate')) {
+      const evaluation: Evaluation = await response.json()
+      for (const alternative of evaluation.alternatives) candidateByAlternative.set(alternative.id, alternative.candidate_id)
+    }
+    await route.fulfill({ response })
+  })
+  let finishFirst: () => void = () => {}
+  const firstReply = new Promise<void>(resolve => { finishFirst = resolve })
+  const requested: string[] = []
+  let outOfDate = false
+  await page.route('**/api/explain', async route => {
+    if (outOfDate) return route.fulfill({ status: 409, json: { message: 'Dataversjonen er utdatert.' } })
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({ dataset_id: morning.id, version: morning.version, search_limit: 0 })
+    const candidateId = candidateByAlternative.get(body.alternative_id)!
+    requested.push(candidateId)
+    if (requested.length === 1) await firstReply
+    await route.fulfill({ json: {
+      mode: 'ki', source: 'testmodell', message: '', reference_id: null,
+      explanation: { short_answer: candidateId + ' har bestått kontrollen.', tradeoff: '', consequences: '', uncertainty: '' },
+    } })
+  })
+
+  await page.goto('/')
+  await button(page, 'Maja Solvik').click()
+  await button(page, 'Meld fravær og finn erstatter').click()
+  await expect(page.getByRole('heading', { name: 'Amira Bakke' })).toBeVisible()
+  const firstRequest = page.waitForRequest(request => request.url().endsWith('/api/explain'))
+  await button(page, 'KI-hjelp').click()
+  const help = page.getByRole('region', { name: 'Hjelp til vurderingen' })
+  await expect(help).toContainText('Henter KI-forklaring')
+  await expect.poll(() => requested).toEqual(['A07'])
+  const first = await firstRequest
+  const abandoned = page.waitForEvent('requestfailed', { predicate: request => request === first })
+  await button(page, 'Ring nå').click()
+  await button(page, 'Takker nei').click()
+  finishFirst()
+  await abandoned
+  await expect(page.getByRole('heading', { name: 'Nora Vågset' })).toBeVisible()
+  await expect(help).toBeHidden()
+  await button(page, 'KI-hjelp').click()
+  await expect(help).toContainText('Nora Vågset har bestått kontrollen.')
+  await expect(help).toContainText('KI-forklaring med regelresultatet som grunnlag')
+  await expect(help).not.toContainText('Amira Bakke')
+  expect(requested).toEqual(['A07', 'A03'])
+
+  outOfDate = true
+  await page.reload()
+  await button(page, 'Maja Solvik').click()
+  await button(page, 'Meld fravær og finn erstatter').click()
+  await button(page, 'KI-hjelp').click()
+  await expect(page.getByRole('alert')).toContainText('Dataversjonen er utdatert.')
+  await expect(button(page, 'Ring nå')).toBeDisabled()
+  await expect(button(page, 'Last inn dagens plan')).toBeEnabled()
 })
 
 test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag', async ({ page }) => {
@@ -544,6 +636,8 @@ test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær',
     await route.fulfill({ response })
   })
 
+  let explanationRequests = 0
+  page.on('request', request => { if (request.url().endsWith('/api/explain')) explanationRequests++ })
   await page.goto('/')
   const roster = page.getByRole('region', { name: 'Dagens bemanning' })
   const sander = roster.getByRole('button', { name: 'Sander Årnes' })
@@ -558,6 +652,12 @@ test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær',
   await expect(result.getByRole('heading', { name: 'Fravær for Sander Årnes' })).toBeVisible()
   await expect(result.getByText('Ingen direkte erstatter oppfyller reglene.')).toBeVisible()
   await expect(result.getByRole('button', { name: 'Ring nå' })).toHaveCount(0)
+  await button(page, 'KI-hjelp').click()
+  const help = result.getByRole('region', { name: 'Hjelp til vurderingen' })
+  await expect(help).toContainText('ingen bekreftet direkte erstatter')
+  await expect(help).toContainText('avvik eller manglende opplysninger om')
+  await expect(help).toContainText('I fullversjonen på PC kan du undersøke omfordeling.')
+  expect(explanationRequests).toBe(0)
   await expect(roster.getByText('Simulert fravær · Sander Årnes')).toBeVisible()
 })
 
