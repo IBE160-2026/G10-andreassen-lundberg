@@ -80,6 +80,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const target = options.find(shift => shift.id === shiftChoice) ?? (options.length === 1 ? options[0] : undefined)
   const name = (id: string) => data?.employees.find(person => person.id === id)?.name ?? id
   const candidate = replacementFor(activeCase)
+  const uncovered = activeCase?.result?.coverage.find(row => row.shift_id === activeCase.shift.id)?.uncovered
   const onCallCandidate = candidate && data?.employees.some(person => person.id === candidate.candidate_id && person.kind === 'external')
   const needsResponse = activeCase && activeCase.response !== 'accepted' && (!activeCase.result || !!candidate)
   const canAct = !busy && !failure?.expired
@@ -180,7 +181,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
         </> : activeCase.result ? <>
           <p id="morning-result" tabIndex={-1}>{activeCase.result.search_status !== 'fullfort' ? activeCase.result.message : activeCase.declined.length
             ? 'Ingen flere direkte forslag i denne vurderingen.' : 'Ingen direkte erstatter oppfyller reglene.'}</p>
-          <p>For å vurdere omfordeling, velg «Fjordgløtt · dagens plan» under Datagrunnlag på PC.</p>
+          {uncovered !== 0 && <p>{uncovered !== undefined && uncovered > 1
+            ? 'Avklar bemanningen manuelt.'
+            : 'For å vurdere omfordeling, velg «Fjordgløtt · dagens plan» under Datagrunnlag på PC.'}</p>}
         </> : failure && !failure.expired && <button className="secondary" disabled={!canAct}
           onClick={() => void findReplacement(activeCase, ++requestId.current)}>Prøv søket på nytt</button>}
         {activeCase.result && !failure?.expired && <MorningHelp

@@ -14,11 +14,15 @@ type MorningHelpProps = {
   onExpired: (error: api.ApiError) => void
 }
 
-function nextStep(candidateName: string | undefined, response: MorningResponse) {
-  if (!candidateName) return 'Vurder omfordeling i fullversjonen på PC.'
+function nextStep(candidateName: string | undefined, response: MorningResponse, uncovered?: number) {
+  if (!candidateName) {
+    if (uncovered === 0) return ''
+    if (uncovered !== undefined && uncovered > 1) return 'Avklar bemanningen manuelt.'
+    return 'Vurder omfordeling i fullversjonen på PC.'
+  }
   if (response === 'accepted') return 'Oppdater vaktplanen når avtalen er bekreftet.'
   if (response === 'waiting') return 'Registrer svaret fra kandidaten.'
-  return 'Bekreft hele vakta med kandidaten.'
+  return 'Bekreft med kandidaten.'
 }
 
 const ruleTopics: Record<string, string> = {
@@ -35,20 +39,54 @@ function blockedTopics(alternatives: api.Alternative[]) {
   return topics.join(' og ')
 }
 
-type ChartRow = { label: string; value: number; display: string }
+type HistoryWeek = api.Alternative['history'][number]['weeks'][number]
 
-function MorningChart({ title, maximum, rows, scale }: {
-  title: string; maximum: number; rows: ChartRow[]; scale?: string
-}) {
-  return <figure className="morning-chart" aria-label={title}>
-    <figcaption>{title}{scale && <span className="meta">{scale}</span>}</figcaption>
-    <dl>{rows.map(row => <div className="morning-chart-row" key={row.label}>
+function MorningHours({ work, previousWeek }: { work?: api.Consequence; previousWeek?: HistoryWeek }) {
+  const rows = work?.hours_complete ? [
+    { label: 'Planlagt', hours: work.hours_before },
+    { label: 'Med vakta', hours: work.hours_after },
+  ] : []
+  const maximum = Math.max(40, ...rows.map(row => Number(row.hours)))
+
+  return <figure className="morning-metric" aria-label="Ukestimer">
+    <figcaption>Ukestimer{rows.length > 0 && <span className="meta">0–{number(maximum)} t</span>}</figcaption>
+    {rows.length > 0 ? <dl>{rows.map(row => <div className="morning-metric-row morning-chart-row" key={row.label}>
       <dt>{row.label}</dt>
-      <dd>{row.display}<span className="morning-chart-track" aria-hidden="true">
-        <span className="morning-chart-fill" style={{ inlineSize: `${Math.min(row.value / maximum, 1) * 100}%` }} />
+      <dd>{number(row.hours)} t<span className="morning-chart-track" aria-hidden="true">
+        <span className="morning-chart-fill" style={{ inlineSize: `${Number(row.hours) / maximum * 100}%` }} />
       </span></dd>
-    </div>)}</dl>
+    </div>)}</dl> : <p className="morning-metric-note">Uavklarte uketimer.</p>}
+    {previousWeek && <p className="morning-metric-note">Forrige uke
+      <strong>{number(previousWeek.known_hours)} t registrert</strong>
+      {!previousWeek.complete && <span>Ufullstendig grunnlag</span>}
+    </p>}
   </figure>
+}
+
+function restText(hours: api.DecimalValue | null, known: boolean) {
+  if (!known) return 'Uavklart'
+  return hours === null ? 'Ingen nabovakt' : `${number(hours)} t`
+}
+
+function MorningRest({ rest }: { rest?: api.Rest }) {
+  const hasNoNeighbours = rest && rest.before_known && rest.after_known &&
+    rest.before_hours === null && rest.after_hours === null
+  return <figure className="morning-metric" aria-label="Hvile rundt vakta">
+    <figcaption>Hvile rundt vakta</figcaption>
+    {!rest || rest.collision ? <p className="morning-metric-note">Hviletid uavklart.</p> : hasNoNeighbours
+      ? <p className="morning-metric-note">Ingen nabovakter registrert.</p>
+      : <dl>
+        <div className="morning-metric-row"><dt>Før vakta</dt><dd>{restText(rest.before_hours, rest.before_known)}</dd></div>
+        <div className="morning-metric-row"><dt>Etter vakta</dt><dd>{restText(rest.after_hours, rest.after_known)}</dd></div>
+      </dl>}
+  </figure>
+}
+
+function staffingText(uncovered: number | undefined, response: MorningResponse) {
+  if (uncovered === undefined) return ''
+  if (uncovered === 0) return 'Vakta er dekket i planen.'
+  const count = uncovered === 1 ? 'én person' : `${uncovered} personer`
+  return response === 'accepted' ? `Planen mangler fortsatt ${count} til vakta.` : `Vakta mangler ${count}.`
 }
 
 export function MorningHelp({ input, result, candidate, response, hasDeclines, name, onExpired }: MorningHelpProps) {
@@ -57,22 +95,10 @@ export function MorningHelp({ input, result, candidate, response, hasDeclines, n
   const [explanation, setExplanation] = useState<api.ExplanationResponse | null>()
   const alternativeId = candidate?.id
   const candidateName = candidate && name(candidate.candidate_id)
-  const hours = candidate?.consequences.find(person => person.employee_id === candidate.candidate_id)
+  const work = candidate?.consequences.find(person => person.employee_id === candidate.candidate_id)
+  const rest = work?.rest_after.find(item => item.shift_id === input.target_shift_id)
+  const previousWeek = candidate?.history.find(person => person.employee_id === candidate.candidate_id)?.weeks.at(-1)
   const coverage = result.coverage.find(item => item.shift_id === input.target_shift_id)
-  const proposed = candidate?.plan.find(item => item.shift_id === input.target_shift_id)?.after.length
-  const beforeHours = hours?.hours_before
-  const afterHours = hours?.hours_after
-  const hourRows = hours?.hours_complete && beforeHours != null && afterHours != null ? [
-    { label: 'Nå', value: Number(beforeHours), display: `${number(beforeHours)} t` },
-    { label: 'Forslag', value: Number(afterHours), display: `${number(afterHours)} t` },
-  ] : []
-  const hoursMaximum = Math.max(40, ...hourRows.map(row => row.value))
-  const staffingRows = coverage ? [
-    { label: 'Nå', value: coverage.assigned.length, display: `${coverage.assigned.length} av ${coverage.required}` },
-  ] : []
-  if (coverage && proposed !== undefined) {
-    staffingRows.push({ label: 'Forslag', value: proposed, display: `${proposed} av ${coverage.required}` })
-  }
 
   useEffect(() => {
     if (!requested || !alternativeId || explanation !== undefined) return
@@ -87,7 +113,10 @@ export function MorningHelp({ input, result, candidate, response, hasDeclines, n
     return () => controller.abort()
   }, [requested, alternativeId, input, explanation, onExpired])
 
-  const outcome = candidateName ? 'Forslaget dekker vakta.'
+  const uncovered = coverage?.uncovered
+  const staffing = staffingText(uncovered, response)
+  const outcome = response === 'accepted' || uncovered === 0 ? '' : candidateName ? 'Forslaget dekker vakta.'
+    : uncovered !== undefined && uncovered > 1 ? 'Søket kan vurdere én ledig plass om gangen.'
     : result.search_status !== 'fullfort' ? 'Søket ga ingen ferdig vurdering.'
     : hasDeclines ? 'Alle direkte forslag er avslått.'
     : 'Ingen bekreftet direkte erstatter.'
@@ -112,17 +141,22 @@ export function MorningHelp({ input, result, candidate, response, hasDeclines, n
       onClick={toggleHelp}>KI-hjelp</button>
     <section id="morning-help-panel" className="morning-help-panel" aria-label="Hjelp til vurderingen" hidden={!open}>
       {open && <>
-        {(staffingRows.length > 0 || hourRows.length > 0) && <div className="morning-charts">
-          {coverage && <MorningChart title="Bemanning" maximum={coverage.required} rows={staffingRows} />}
-          {hourRows.length > 0 && <MorningChart title="Ukestimer" maximum={hoursMaximum} rows={hourRows}
-            scale={`0–${number(hoursMaximum)} t`} />}
+        <p className="morning-help-summary">
+          {staffing && <><strong>{staffing}</strong>{' '}</>}
+          {outcome && <>{outcome}{' '}</>}
+          {nextStep(candidateName, response, uncovered)}
+        </p>
+        {candidate && <div className="morning-metrics">
+          <MorningRest rest={rest} />
+          <MorningHours work={work} previousWeek={previousWeek} />
         </div>}
-        <p className="morning-help-summary"><strong>{outcome}</strong> {nextStep(candidateName, response)}</p>
         {reasons && <p className="meta morning-help-finding">Avvik eller mangler i {reasons}.</p>}
         <details className="morning-help-details">
           <summary>Mer om vurderingen <span className="meta" aria-hidden="true">{source}</span></summary>
           <p>Ved direkte søk sjekker VaktMatch kompetanse, tilgjengelighet for hele vakta, overlapp,
             hviletid og uketimer i demoplanen.</p>
+          {previousWeek && <p>Historikken for forrige uke kommer fra {previousWeek.source}.
+            Timene viser registrerte vakter. Faktisk utført arbeid kan bekreftes separat.</p>}
           {model && <p>{readable(model.short_answer)}</p>}
           {model?.uncertainty && <p>{readable(model.uncertainty)}</p>}
           {fallbackReason && <p className="meta">{fallbackReason}</p>}

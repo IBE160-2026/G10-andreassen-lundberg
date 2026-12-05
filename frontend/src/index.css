@@ -69,15 +69,18 @@ legend { padding: 0 .3rem; }
 .morning-case { margin-bottom: 1rem; }
 .morning-help { margin-top: .75rem; }
 .morning-help-panel { margin-top: .65rem; padding: clamp(.35rem, 3cqi, .75rem); border: 1px solid #d7dfd8; border-radius: 8px; background: #f3f5f2; }
-.morning-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5rem, 11ch)), 1fr)); gap: .55rem; }
-.morning-chart { margin: 0; padding: .55rem; min-width: 0; background: #fff; border: 1px solid #d7dfd8; border-radius: 8px; }
-.morning-chart:only-child { grid-column: 1 / -1; }
-.morning-chart figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .25rem; font-size: .875rem; font-weight: 700; }
-.morning-chart figcaption .meta { font-size: .7rem; font-weight: 400; }
-.morning-chart dl { display: grid; gap: .4rem; margin: .45rem 0 0; }
-.morning-chart-row { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; padding-bottom: .55rem; font-size: .75rem; line-height: 1.25; }
-.morning-chart-row dt { font-weight: 400; }
-.morning-chart-row dd { margin: 0; font-weight: 650; }
+.morning-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5rem, 11ch)), 1fr)); gap: .55rem; }
+.morning-metric { margin: 0; padding: .55rem; min-width: 0; background: #fff; border: 1px solid #d7dfd8; border-radius: 8px; }
+.morning-metric figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .25rem; font-size: .875rem; font-weight: 700; }
+.morning-metric figcaption .meta { font-size: .7rem; font-weight: 400; }
+.morning-metric dl { display: grid; gap: .4rem; margin: .45rem 0 0; }
+.morning-metric-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; font-size: .75rem; line-height: 1.25; }
+.morning-metric-row dt { font-weight: 400; }
+.morning-metric-row dd { margin: 0; font-weight: 650; }
+.morning-chart-row { position: relative; padding-bottom: .55rem; }
+.morning-metric-note { margin: .5rem 0 0; color: #52645e; font-size: .75rem; line-height: 1.35; }
+.morning-metric-note strong, .morning-metric-note span { display: block; }
+.morning-metric-note strong { color: #172c2a; }
 .morning-chart-track, .morning-chart-fill { position: absolute; inset-block-end: 0; inset-inline-start: 0; block-size: .34rem; border-radius: 1rem; }
 .morning-chart-track { inline-size: 100%; overflow: hidden; background: #e1e9e3; }
 .morning-chart-fill { background: #657d74; transform-origin: left center; }
@@ -93,10 +96,10 @@ legend { padding: 0 .3rem; }
   .morning-chart-row + .morning-chart-row .morning-chart-fill { background: Highlight; }
 }
 @container app (max-width: 350px) {
-  .morning-chart { padding: clamp(.25rem, 2.3cqi, .45rem); }
-  .morning-chart figcaption { font-size: .8125rem; }
+  .morning-metric { padding: clamp(.25rem, 2.3cqi, .45rem); }
+  .morning-metric figcaption { font-size: .8125rem; }
 }
-.morning-help-summary { margin: .65rem 0 .5rem; font-size: .875rem; }
+.morning-help-summary { margin: 0 0 .55rem; font-size: .875rem; }
 .morning-help-finding { margin: .4rem 0 .5rem; }
 .morning-help-details { margin: .25rem 0 0; padding-top: .15rem; border-top: 1px solid #d7dfd8; font-size: .875rem; }
 .morning-help-details summary { min-height: 44px; padding: .45rem 0; align-content: center; cursor: pointer; color: #123d3a; font-weight: 650; }
