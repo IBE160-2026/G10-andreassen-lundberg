@@ -24,10 +24,9 @@ export function WeekView({ data, absences, activeTarget, busy, calendarStatus, d
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
-  return <section className="panel">
+  return <section className="panel week-panel">
     <div className="section-heading"><h2>Planlagt uke 5</h2>
       <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
-    <p>Bemanning og regelkontroll vises separat.</p>
     {data.coverage.length
       ? <RosterCalendar key={data.dataset.id} data={data} absences={absences} name={name} busy={busy}
         activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />

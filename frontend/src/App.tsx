@@ -109,8 +109,10 @@ export default function App() {
   useEffect(() => {
     if (view !== 'alternatives' || busy || !fresh || !focusResult.current) return
     focusResult.current = false
-    const callAction = quickResult ? document.getElementById('direct-contact-action') : null
-    const destination = callAction ?? document.getElementById('result-title')
+    const quickTarget = quickResult
+      ? document.getElementById('direct-contact-action') ?? document.getElementById('direct-result-empty')
+      : null
+    const destination = quickTarget ?? document.getElementById('result-title')
     destination?.focus()
   }, [view, busy, fresh, quickResult, result])
 
@@ -359,14 +361,27 @@ export default function App() {
     : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
   return <>
     <a className="skip" href="#main">Hopp til innhold</a>
-    <header className="app-header"><div><strong className="wordmark">VaktMatch</strong><span>Beslutningsstøtte ved frafall</span></div>
-      {data && <p className="meta">Uke 5 · {data.dataset.title}<br />{data.dataset.id} / v{data.dataset.version} · vurdering {date(data.assessment_time)}</p>}
-      <nav aria-label="Sideinnganger"><button className="secondary" disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button><button className="secondary" disabled={isBusy} onClick={() => go('data')}>Datagrunnlag</button></nav>
+    <header className="app-header">
+      <div className="header-inner">
+        <div className="brand">
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} width="40" height="40" alt="" />
+          <div><strong className="wordmark">VaktMatch</strong>{data && <span className="brand-context">{data.dataset.title}</span>}</div>
+        </div>
+        {data && <p className="header-meta"><span>{data.dataset.id} / v{data.dataset.version}</span><span>Vurdert {date(data.assessment_time)}</span></p>}
+        <nav className="header-nav" aria-label="Sideinnganger">
+          <button aria-current={view === 'week' ? 'page' : undefined} disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button>
+          <button aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy} onClick={() => go('data')}>Datagrunnlag</button>
+        </nav>
+      </div>
     </header>
-    <p className="demo-banner">Syntetiske data. Ingen endringer i vaktlisten.</p>
-    <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
-      <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>
-    <main id="main" className={view === 'week' || view === 'absence' ? 'calendar-view' : undefined}><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
+    <div className="workflow-bar">
+      <div className="workflow-inner">
+        <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
+          <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>
+        <p className="demo-banner">Syntetiske data · ingen vaktendringer</p>
+      </div>
+    </div>
+    <main id="main"><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
       <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
       {error && <div className="error" role="alert"><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
         <button className="secondary" disabled={isBusy} onClick={retryFailed}>

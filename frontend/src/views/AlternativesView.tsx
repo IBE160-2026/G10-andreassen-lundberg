@@ -37,19 +37,24 @@ function CallCard({ target, directCall, name, busy, onCall, onCallResponse }: Pi
   const { alternative, record } = directCall
   const candidate = name(alternative.candidate_id)
   return <article className="card call-card" aria-labelledby="direct-candidate">
-    <h2 id="direct-candidate">{candidate}</h2>
-    <p>{shiftDescription(target)}</p>
-    <Badge status={alternative.control_status} />
-    <button id="direct-contact-action" className="call-now" disabled={busy}
+    <div className="call-heading">
+      <div><p className="call-shift" id="direct-shift">{shiftDescription(target)}</p><h2 id="direct-candidate">{candidate}</h2></div>
+      <Badge status={alternative.control_status} />
+    </div>
+    <button id="direct-contact-action" className="call-now" aria-describedby="direct-candidate direct-shift direct-contact-status" disabled={busy}
       onClick={() => record?.sent ? onCallResponse(record.key) : onCall(alternative)}>
       {record?.sent ? 'Registrer svar' : 'Ring nå'}
     </button>
-    {record?.sent
-      ? <p aria-live="polite">{record.contact === 'call' ? 'Anrop' : 'Tilbud'} til {candidate} simulert. {record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}</p>
-      : <p className="meta">Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.</p>}
-    <h3>Hvorfor {candidate}?</h3>
-    <p>{alternative.explanation.short_answer}</p>
-    {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    <p id="direct-contact-status" aria-live="polite" className={record?.sent ? undefined : 'meta'}>
+      {record?.sent
+        ? `${record.contact === 'call' ? 'Anrop' : 'Tilbud'} til ${candidate} simulert. ${record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}`
+        : 'Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.'}
+    </p>
+    <div className="call-reason">
+      <h3>Hvorfor {candidate}?</h3>
+      <p>{alternative.explanation.short_answer}</p>
+      {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    </div>
   </article>
 }
 
@@ -64,8 +69,8 @@ export function AlternativesView(props: Props) {
   return <section className="panel">
     {quickComplete && props.directCall && props.target && <CallCard target={props.target} directCall={props.directCall}
       name={props.name} busy={busy} onCall={props.onCall} onCallResponse={props.onCallResponse} />}
-    {quickComplete && !props.directCall && <div className="inset">
-      <p>Ingen direkte erstatter å ringe fra denne vurderingen.</p>
+    {quickComplete && !props.directCall && <div className="inset call-empty">
+      <p id="direct-result-empty" tabIndex={-1}>Ingen direkte erstatter å ringe fra denne vurderingen.</p>
       {limit === 0 && <button className="secondary" disabled={busy} onClick={props.onSearchWithMove}>Undersøk andre alternativer med grense 1</button>}
     </div>}
     <h2>Søkeomfang og prioritering</h2>

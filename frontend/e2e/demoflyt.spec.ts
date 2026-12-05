@@ -215,11 +215,25 @@ async function openCalendarShift(page: Page, shiftId: string) {
   await expect(page.locator('input[name="target"]:checked')).toHaveValue(shiftId)
 }
 
+test('Fjordgløtt-start og hurtigfravær får plass ved 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await start(page)
+  await expect(page.locator(`.calendar-shift[data-shift-id="${dayShift}"]:visible > time`)).toBeInViewport()
+  await openCalendarShift(page, dayShift)
+  await button(page, 'Marker fravær på vakta').click()
+  const call = button(page, 'Ring nå')
+  await expect(call).toBeFocused()
+  await expect(call).toBeInViewport({ ratio: 1 })
+  await expect(call).toHaveAccessibleDescription(/Amira Bakke.*Driftsvakt.*Anropet simuleres/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
 test('mobilkalenderen gir direkte anrop før kalenderkontroll, med KI bare på forespørsel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 })
   await start(page)
   await expect(page.locator('.app-header')).toContainText('Fjordgløtt driftssenter')
   await expect(page.locator('.calendar-day:visible')).toHaveCount(1)
+  await expect(page.locator(`.calendar-shift[data-shift-id="${dayShift}"]:visible > time`)).toBeInViewport()
 
   let releaseCalendar!: () => void
   const calendarGate = new Promise<void>(resolve => { releaseCalendar = resolve })
@@ -387,8 +401,11 @@ test('forhåndsvist ukeutkast brukes med sin versjon i fravær, gjenforsøk og g
   await button(page, 'Marker fravær på vakta').click()
   const tryMove = button(page, 'Undersøk andre alternativer med grense 1')
   await expect(tryMove).toBeEnabled()
+  await expect(page.locator('#direct-result-empty')).toBeFocused()
   await expect(button(page, 'Ring nå')).toHaveCount(0)
-  await tryMove.click()
+  await page.keyboard.press('Tab')
+  await expect(tryMove).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByLabel('Søkegrense')).toHaveValue('1')
   await expect(page.locator('#result-title')).toBeVisible()
   await expect(button(page, 'Finn alternativer')).toBeEnabled()

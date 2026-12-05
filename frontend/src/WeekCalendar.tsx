@@ -31,6 +31,10 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
     shifts.push(entry)
     shiftsByDay.set(key, shifts)
   }
+  const calendarDays = days.map(key => {
+    const shifts = shiftsByDay.get(key) ?? []
+    return { key, date: midnight(key), shifts, open: shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0) }
+  })
 
   function changeWeek(offset: number) {
     const nextWeek = addDays(week, offset * 7)
@@ -47,27 +51,21 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
       </div>}
     </div>
     <div className="calendar-day-picker" role="group" aria-label="Velg dag i uka">
-      {days.map(key => {
-        const date = midnight(key)
-        const shifts = shiftsByDay.get(key) ?? []
-        const open = shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0)
-        return <button key={key} type="button" aria-pressed={day === key} aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
+      {calendarDays.map(({ key, date, shifts, open }) =>
+        <button key={key} type="button" aria-pressed={day === key} aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
           data-day={key} data-open-places={open > 0} onClick={() => setSelection({ focus: focusDay, week, day: key })}>
           <span>{weekday.format(date).replace('.', '')}</span><strong>{date.getUTCDate()}</strong>
           <small aria-hidden="true">{shifts.length || '–'}{open > 0 && <b className="calendar-warning">!</b>}</small>
           <span hidden id={`${id}-${key}-count`}>{fullDay.format(date)}, {shifts.length} {shifts.length === 1 ? 'vakt' : 'vakter'}{open > 0 && `, ${open} udekket`}</span>
-        </button>
-      })}
+        </button>)}
     </div>
     <div className="calendar-grid">
-      {days.map(key => {
-        const date = midnight(key)
-        const shifts = shiftsByDay.get(key) ?? []
-        return <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
+      {calendarDays.map(({ key, date, shifts, open }) =>
+        <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
           <h3><span>{weekday.format(date).replace('.', '')}</span><time dateTime={key}>{shortDate.format(date)}</time></h3>
+          {open > 0 && <p className="calendar-day-gap">{open} {open === 1 ? 'udekket plass' : 'udekkede plasser'}</p>}
           {shifts.length ? shifts.map(({ shift }) => renderShift(shift, key)) : <p className="calendar-empty">Ingen vakter</p>}
-        </section>
-      })}
+        </section>)}
     </div>
   </section>
 }
