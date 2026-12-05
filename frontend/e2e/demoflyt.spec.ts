@@ -456,6 +456,7 @@ test('PC kan prøve morgenvisningen uten å miste vaktvalget i fullversjonen', a
 
 test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatter', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   const source = await (await page.request.get('/api/datasets/fjordglott/state')).json()
   const day = localDay(source.assessment_time)
   const morning = { ...source.dataset, id: 'fjordglott-morgen', version: `test-morgen-${day}` }
@@ -506,9 +507,24 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
   await expect(help).toBeHidden()
   await helpButton.click()
   await expect(help.getByRole('status')).toHaveText('Regelbasert')
-  await expect(help.getByText('Kompetanse, tilgjengelighet og timer.')).toBeVisible()
-  await expect(help.getByText('Består')).toBeVisible()
-  await expect(help.getByText('24 → 32 t denne uka')).toBeVisible()
+  const staffing = help.getByRole('figure', { name: 'Bemanning' })
+  const hours = help.getByRole('figure', { name: 'Ukestimer' })
+  await expect(staffing.locator('dd')).toHaveText(['1 av 2', '2 av 2'])
+  await expect(hours.locator('dd')).toHaveText(['24 t', '32 t'])
+  await expect(hours.getByText('0–40 t')).toBeVisible()
+  const fill = staffing.locator('.morning-chart-fill').last()
+  const motion = await fill.evaluate(element => {
+    const effect = element.getAnimations()[0]?.effect
+    return effect instanceof KeyframeEffect ? effect.getKeyframes().map(frame => frame.transform) : []
+  })
+  expect(motion).toEqual(['scaleX(0)', 'scaleX(1)'])
+  for (const [chart, expected] of [[staffing, [0.5, 1]], [hours, [0.6, 0.8]]] as const) {
+    const proportions = await chart.locator('.morning-chart-fill').evaluateAll(elements => elements.map(element =>
+      Number.parseFloat(getComputedStyle(element).width) / Number.parseFloat(getComputedStyle(element.parentElement!).width)))
+    expect(proportions).toHaveLength(expected.length)
+    expected.forEach((fraction, index) => expect(proportions[index]).toBeCloseTo(fraction, 2))
+  }
+  await expect(help.getByText('Forslaget dekker vakta.')).toBeVisible()
   await expect(help.getByText('Bekreft hele vakta med kandidaten.')).toBeVisible()
   const details = help.locator('details')
   const fallback = help.getByText(/ingen språkmodell er satt opp/)
@@ -518,17 +534,26 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
   expect(explanationRequests).toBe(1)
   await helpButton.click()
   await expect(help).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
   await helpButton.click()
   await expect(help).toBeVisible()
+  await expect(fill).toHaveCSS('animation-name', 'none')
+  expect(await fill.evaluate(element =>
+    getComputedStyle(element).backgroundColor !== getComputedStyle(element.parentElement!).backgroundColor)).toBe(true)
   expect(explanationRequests).toBe(1)
   await button(page, 'Ring nå').click()
   await expect(help).toContainText('Registrer svaret fra kandidaten.')
   await button(page, 'Takker ja').click()
   await expect(help).toContainText('Oppdater vaktplanen når avtalen er bekreftet.')
+  await expect(staffing.locator('dd')).toHaveText(['1 av 2', '2 av 2'])
   await expect(page.getByText('Amira Bakke har takket ja i demoen.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await expect(people).toHaveCount(4)
   await expect(roster.getByText('Simulert fravær · Maja Solvik')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => { document.documentElement.style.fontSize = '32px' })
+  const firstChart = (await staffing.boundingBox())!
+  expect((await hours.boundingBox())!.y).toBeGreaterThan(firstChart.y + firstChart.height)
 })
 
 test('KI-hjelp bruker gjeldende kandidat og lar lederen registrere svar mens den laster', async ({ page }) => {
@@ -582,6 +607,7 @@ test('KI-hjelp bruker gjeldende kandidat og lar lederen registrere svar mens den
   await expect(help).toBeHidden()
   await button(page, 'KI-hjelp').click()
   await expect(help.getByRole('status')).toHaveText('KI-forklaring')
+  await expect(help.getByRole('figure', { name: 'Ukestimer' }).locator('dd')).toHaveText(['32 t', '40 t'])
   const modelText = help.getByText('Nora Vågset har bestått kontrollen.')
   await expect(modelText).toBeHidden()
   await help.locator('details summary').click()
@@ -632,6 +658,7 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
 
 test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
   const wednesday = localDay(source.assessment_time)
   const technical = { employee_id: 'A04', shift_id: wednesday + '-teknisk' }
@@ -663,6 +690,10 @@ test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær',
   await expect(result.getByRole('button', { name: 'Ring nå' })).toHaveCount(0)
   await button(page, 'KI-hjelp').click()
   const help = result.getByRole('region', { name: 'Hjelp til vurderingen' })
+  const staffing = help.getByRole('figure', { name: 'Bemanning' })
+  await expect(staffing.locator('dd')).toHaveText(['0 av 1'])
+  await expect(staffing.locator('.morning-chart-fill')).toHaveCSS('animation-name', 'none')
+  await expect(help.getByRole('figure', { name: 'Ukestimer' })).toHaveCount(0)
   await expect(help).toContainText('Ingen bekreftet direkte erstatter.')
   await expect(help).toContainText('Avvik eller mangler i')
   await expect(help).toContainText('Vurder omfordeling i fullversjonen på PC.')
@@ -749,7 +780,10 @@ test('valg av et annet navn lukker raden og nullstiller et tidligere vaktvalg', 
   await page.route('**/api/evaluate', route => {
     const body = route.request().postDataJSON()
     expect(body.target_shift_id).toBe(extraShift.id)
-    return route.fulfill({ json: { ...body, search_status: 'fullfort', alternatives: [] } })
+    return route.fulfill({ json: {
+      ...body, search_status: 'fullfort', alternatives: [],
+      coverage: [...source.coverage, { shift_id: extraShift.id, required: 1, assigned: [], uncovered: 1 }],
+    } })
   })
   await button(page, 'Maja Solvik').click()
   await page.getByRole('radio', { name: /Ekstravakt/ }).check()

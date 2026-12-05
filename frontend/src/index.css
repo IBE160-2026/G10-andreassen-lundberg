@@ -68,16 +68,39 @@ legend { padding: 0 .3rem; }
 .morning-primary { width: 100%; }
 .morning-case { margin-bottom: 1rem; }
 .morning-help { margin-top: .75rem; }
-.morning-help-panel { margin-top: .65rem; padding: .75rem; border: 1px solid #d7dfd8; border-radius: 8px; background: #f3f5f2; }
-.morning-help-summary { margin: 0; font-size: .875rem; }
-.morning-help-summary > div { display: grid; grid-template-columns: min(5rem, 33%) minmax(0, 1fr); gap: .6rem; padding-block: .35rem; }
-.morning-help-summary > div + div { border-top: 1px solid #d7dfd8; }
-.morning-help-summary dt { font-weight: 650; }
-.morning-help-summary dd { margin: 0; }
-.morning-help-finding { display: block; }
+.morning-help-panel { margin-top: .65rem; padding: clamp(.35rem, 3cqi, .75rem); border: 1px solid #d7dfd8; border-radius: 8px; background: #f3f5f2; }
+.morning-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5rem, 11ch)), 1fr)); gap: .55rem; }
+.morning-chart { margin: 0; padding: .55rem; min-width: 0; background: #fff; border: 1px solid #d7dfd8; border-radius: 8px; }
+.morning-chart:only-child { grid-column: 1 / -1; }
+.morning-chart figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .25rem; font-size: .875rem; font-weight: 700; }
+.morning-chart figcaption .meta { font-size: .7rem; font-weight: 400; }
+.morning-chart dl { display: grid; gap: .4rem; margin: .45rem 0 0; }
+.morning-chart-row { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; padding-bottom: .55rem; font-size: .75rem; line-height: 1.25; }
+.morning-chart-row dt { font-weight: 400; }
+.morning-chart-row dd { margin: 0; font-weight: 650; }
+.morning-chart-track, .morning-chart-fill { position: absolute; inset-block-end: 0; inset-inline-start: 0; block-size: .34rem; border-radius: 1rem; }
+.morning-chart-track { inline-size: 100%; overflow: hidden; background: #e1e9e3; }
+.morning-chart-fill { background: #657d74; transform-origin: left center; }
+.morning-chart-row + .morning-chart-row .morning-chart-fill { background: #267368; }
+@media (prefers-reduced-motion: no-preference) {
+  .morning-chart-fill { animation: morning-chart-fill .58s cubic-bezier(.2, .65, .3, 1) both; }
+  .morning-chart-row + .morning-chart-row .morning-chart-fill { animation-delay: .08s; }
+}
+@keyframes morning-chart-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (forced-colors: active) {
+  .morning-chart-track { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .morning-chart-fill { background: CanvasText; }
+  .morning-chart-row + .morning-chart-row .morning-chart-fill { background: Highlight; }
+}
+@container app (max-width: 350px) {
+  .morning-chart { padding: clamp(.25rem, 2.3cqi, .45rem); }
+  .morning-chart figcaption { font-size: .8125rem; }
+}
+.morning-help-summary { margin: .65rem 0 .5rem; font-size: .875rem; }
+.morning-help-finding { margin: .4rem 0 .5rem; }
 .morning-help-details { margin: .25rem 0 0; padding-top: .15rem; border-top: 1px solid #d7dfd8; font-size: .875rem; }
 .morning-help-details summary { min-height: 44px; padding: .45rem 0; align-content: center; cursor: pointer; color: #123d3a; font-weight: 650; }
-.morning-help-details summary .meta { margin-inline-start: .25rem; font-weight: 400; }
+.morning-help-details summary .meta { margin-inline-start: .25rem; font-size: .75rem; font-weight: 400; }
 .morning-help-details p { margin: .4rem 0 0; }
 .morning-roster-hint { margin: 0 0 .5rem; color: #52645e; font-size: .9rem; }
 .morning-people { margin: 0; padding: 0; list-style: none; }

@@ -38,8 +38,9 @@ Demodataene gir minst én av dem rett kompetanse og tilgjengelighet for
 
 Trinnene under gjelder fullversjonen på PC. Morgenvisningen bruker dagens
 Oslo-dato kl. 06.30, viser tildelte ansatte for dagen og søker én direkte
-erstatter ved fravær. **KI-hjelp** i fraværskortet viser hva som ble sjekket,
-resultatet og neste steg. **Mer om vurderingen** åpner forklaring og kilde.
+erstatter ved fravær. **KI-hjelp** i fraværskortet viser bemanningen og
+kandidatens uketimer før og med et forslag. Den oppsummerer resultatet og
+neste steg. **Mer om vurderingen** åpner forklaring og kilde.
 Hjelpen bruker regelfunnene hvis språkmodellen er utilgjengelig eller
 søket mangler et direkte forslag.
 De to visningene beholder hver sin lokale demoøkt.
