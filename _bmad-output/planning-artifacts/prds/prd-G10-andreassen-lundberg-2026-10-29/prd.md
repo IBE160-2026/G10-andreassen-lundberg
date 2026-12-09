@@ -2,7 +2,7 @@
 title: VaktMatch – PRD
 status: draft
 created: 2026-10-29
-updated: 2026-11-30
+updated: 2026-12-09
 ---
 
 # PRD: VaktMatch
@@ -283,6 +283,11 @@ Systemet viser dekning, kontrollstatus og søkestatus separat.
   funnet innenfor valgt søkeomfang», uten påstand om at ingen løsning finnes.
 - Delvis dekning viser hvilken vakt som blir udekket (F3).
 - Avbrutt søk merkes som ufullstendig.
+- **Leveransestatus 09.12.2026:** Det siste punktet er ikke implementert. API-et og
+  grensesnittet kjenner statusen `avbrutt`, men søkemotoren har ingen
+  avbruddsgren og returnerer bare `fullfort` eller `utenfor_omfang`. Et avbrutt
+  søk kan derfor ikke oppstå eller vises i leveransen. Prioriteten er uendret;
+  avviket er registrert, ikke vedtatt som omfangsendring.
 
 ### 4.4 Sammenligning og prioritering
 
