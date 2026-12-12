@@ -79,7 +79,8 @@ refleksjon for hvert medlem. Den leveres samtidig med applikasjonen, omtrent
 - **Gjennomgang som ikke er uavhengig:** KI-gjennomgangene er gjort av samme
   modellfamilie som skrev koden, og rapportene sier dette selv.
 - **Feil planleggingsdokument:** `technology.md` i arkitekturmappen beskriver
-  et annet prosjekt og er ikke avklart.
+  et annet prosjekt. Filen er merket som ekstern referanse 12.12; det er
+  fortsatt ikke avklart om den var ment som et eksempel for gruppen.
 
 ## KIs fordeler og begrensninger (fakta å vurdere)
 
