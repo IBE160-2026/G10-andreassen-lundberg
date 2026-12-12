@@ -29,4 +29,4 @@ de prioriterte punktene før leveringen (omtrent 15.12).
 - SCRUM-24 og SCRUM-55: små kodeendringer gjenstår (navn og kategori på regelsettet, og teksten om at historikk ikke beviser gjennomførbarhet).
 - SCRUM-61: velg mellom avbruddsgren og omfangsendring for FR-11.
 - PR #14 og #15 venter på gjennomgang.
-- Turnusgeneratoren på `main` strider mot PRD §6. Gruppen må velge mellom å ta den ut og å endre PRD-en.
+- Turnusforslaget på `main` er ikke beskrevet i PRD-en. Gruppen må velge mellom å dokumentere det og å ta det ut. Rettet samme dag: ett ukeutkast bryter ikke ordlyden i PRD §6, se [beslutningsnotatet](../../docs/beslutningsnotat-omfang-2026-12-12.md).

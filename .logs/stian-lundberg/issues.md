@@ -19,6 +19,9 @@
 - [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Refleksjonsrapporten er ikke påbegynt; faktagrunnlag i `docs/refleksjonsgrunnlag.md`
 - [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Odin bekrefter modell og grenser for KI-forklaringen (PRD §9 spørsmål 3)
 - [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — SCRUM-1–4 slettes etter avklaring med Odin
-- [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-24/55: regelsettnavn og kategori, og teksten om at historikk ikke beviser gjennomførbarhet
+- [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-24/55: regelsettnavn og kategori, og teksten om at historikk ikke beviser gjennomførbarhet (delvis løst 2026-12-12: `4ab25e1` på egen gren, ikke pushet)
 - [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-61: avbruddsgren eller omfangsendring for FR-11
 - [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — PR #14 og #15 venter på gjennomgang
+- [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Push og PR for `scrum-24-55-regelsett-og-historikk` og `docs-egenkontroll-og-omfangsnotat` etter gjennomgang
+- [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Navnet på regelsettet er satt av Claude Code og er ikke bekreftet av gruppen
+- [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Turnusforslaget: dokumentere i PRD §7.2 eller ta ut (se beslutningsnotatet)
