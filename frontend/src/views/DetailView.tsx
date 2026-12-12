@@ -42,6 +42,7 @@ export function DetailView({ data, detail, result, resultData, fresh, busy, extr
           {person.findings.map((finding, i) => <p key={i}>{finding}</p>)}</details>)}</section>}
 
       <h3>Historikk · uke 1–4</h3>
+      <p className="meta">Historikken er bare kontekst. Tidligere vaktmønstre beviser ikke at en ny tildeling er gjennomførbar; det avgjør regelkontrollen over.</p>
       {detail.history.map(person => <details key={person.employee_id}>
         <summary>{person.employee_id} · {person.weeks.every(w => w.complete) ? 'Komplett registrert historikk' : 'Historikk ufullstendig'}</summary>
         {person.weeks.map(w => <div className="inset" key={w.week}><strong>Uke {w.week}: {period(w)}</strong>

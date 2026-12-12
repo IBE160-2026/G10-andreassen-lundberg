@@ -23,9 +23,9 @@ export function Consequences({ items }: { items: api.Consequence[] }) {
         {rest.collision && ' Kjent kollisjon; hvile er ikke bekreftet.'}
         {(!rest.before_known || !rest.after_known) && ' Nødvendig øvrig arbeidsgrunnlag er ufullstendig.'}</p>)}
     </div>)}
-    <h4>R1–R5</h4>
+    <h4>{person.rules[0]?.rule_set ?? 'R1–R5'}</h4>
     <div className="rule-list">{person.rules.map(rule => <div key={rule.rule}>
-      <strong>{rule.rule} · {labels[rule.status]}</strong><p>{rule.value}</p><p>{rule.explanation}</p>
+      <strong>{rule.rule} · {labels[rule.status]}</strong><p className="meta">Kategori: {rule.category}</p><p>{rule.value}</p><p>{rule.explanation}</p>
       <details><summary>Kilde og begrensning for {rule.rule}</summary><p>{rule.source}</p><p>{rule.limitation}</p></details>
     </div>)}</div>
   </section>)}</>
