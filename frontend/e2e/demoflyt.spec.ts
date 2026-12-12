@@ -76,6 +76,18 @@ test('øvrige funn viser A05s hvileavvik og V01s uavklarte tilgjengelighet', asy
   await expect(others.locator('article.card').filter({ hasText: 'V01' }).first()).toContainText('Uavklart')
 })
 
+test('detaljene viser navngitt regelsett med kategori og forbehold for historikk', async ({ page }) => {
+  await start(page)
+  await swapDataset(page, 'hovedscenario')
+  await simulateAbsence(page)
+  await search(page, '0')
+  await inspect(page, 'A02')
+  await expect(page.getByRole('heading', { name: 'Scenarioregelsett R1–R5 · demoscenario fravær' }).first()).toBeVisible()
+  await expect(page.getByText('Kategori: Intern scenarioregel').first()).toBeVisible()
+  await expect(page.getByText(/Kategori: Forenklet scenarioregel med lovutgangspunkt i arbeidsmiljøloven § 10-8/).first()).toBeVisible()
+  await expect(page.getByText(/Tidligere vaktmønstre beviser ikke at en ny tildeling er gjennomførbar/)).toBeVisible()
+})
+
 test('valg og tilbud endrer ikke vaktlisten, og tilbud kan ikke sendes to ganger', async ({ page }) => {
   await start(page)
   await swapDataset(page, 'hovedscenario')

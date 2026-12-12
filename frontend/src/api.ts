@@ -17,7 +17,7 @@ export interface Assignment { id: string; employee_id: string; shift_id: string;
 export interface Absence { employee_id: string; shift_id: string }
 export interface Coverage { shift_id: string; required: number; assigned: string[]; uncovered: number }
 export interface Rule {
-  rule: string; status: ControlStatus | 'ikke_vurdert'; value: string; explanation: string
+  rule: string; rule_set: string; category: string; status: ControlStatus | 'ikke_vurdert'; value: string; explanation: string
   source: string; limitation: string
 }
 export interface Rest {

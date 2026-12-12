@@ -60,6 +60,8 @@ class CoverageResult(BaseModel):
 
 class RuleResult(BaseModel):
     rule: Literal["R1", "R2", "R3", "R4", "R5"]
+    rule_set: str
+    category: str
     status: Literal["bestatt", "regelavvik", "uavklart", "ikke_vurdert"]
     value: str
     explanation: str

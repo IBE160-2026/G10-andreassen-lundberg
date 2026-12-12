@@ -85,6 +85,21 @@ def test_main_oracle_and_sorting_without_mutation(repository):
     assert dataset.model_dump_json() == original
 
 
+def test_rules_carry_named_rule_set_and_category(repository):
+    """SCRUM-24: regelsettet har navn, og hver regel R1–R5 har kategori og kilde."""
+    result = run(repository.get_dataset("hovedscenario"))
+    rule_lists = [p["rules"] for a in result["alternatives"] for p in a["consequences"]]
+    assert rule_lists
+    for rules in rule_lists:
+        assert [r["rule"] for r in rules] == ["R1", "R2", "R3", "R4", "R5"]
+        assert {r["rule_set"] for r in rules} == {"Scenarioregelsett R1–R5 · demoscenario fravær"}
+        assert all(r["category"] and r["source"] for r in rules)
+        assert {r["category"] for r in rules[:3]} == {"Intern scenarioregel"}
+        assert "§ 10-8" in rules[3]["category"] and "§ 10-4" in rules[4]["category"]
+    collision = direct(result, "A07")["consequences"][0]["rules"][3]
+    assert collision["status"] == "ikke_vurdert" and "§ 10-8" in collision["category"]
+
+
 @pytest.mark.parametrize(
     "identifier,passed", [("ingen-direkte", []), ("mangler", []), ("mangler-komplettert", ["V01"])]
 )
