@@ -12,8 +12,9 @@ kjørbar lokal demoflyt for appen (se [Kjør demoen](#kjør-demoen)).
 
 ## Kjør demoen
 
-Appen kjøres lokalt. Den trenger ingen konto, database eller KI-nøkkel; se
-[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler).
+Appen kjøres lokalt og trenger ingen konto, database eller KI-nøkkel; se
+[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler). Standarddemoen viser
+[regelbaserte forklaringer](#forklaringer-i-demoen).
 
 **Forutsetninger:** Node.js 24 med npm og [uv](https://docs.astral.sh/uv/) 0.5
 eller nyere. uv bruker Python 3.12 eller nyere og laster ned en egen Python-versjon
@@ -186,16 +187,29 @@ Alle personer, historikkopplysninger og satser er syntetiske, konstruert av
 Codex på Odins mandat 08.11.2026. Vurderingstidspunktet kommer fra datasettet,
 ikke dagens dato. Kildeplan og datasettfiler er uendret gjennom API-et. Lukking
 av fanen avslutter økten; det brukes ingen varig lagring eller ekte utsending.
-«Forklar forskjellen» gir en beregnet standardforklaring. Med KI slått på
-(se under) skrives forklaringen av en språkmodell, kontrolleres mot
-regelresultatet og merkes som KI-generert; ellers vises standardforklaringen
-med en melding om hvorfor.
 
-**Slå på KI-forklaring (valgfritt):** sett `VAKTMATCH_LLM_PROVIDER=anthropic`
-og `VAKTMATCH_LLM_API_KEY=<din Anthropic-nøkkel>` som beskrevet i
-[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler), og start backend på nytt. `/api/health` viser da `"explainer": "anthropic"`.
-Standardmodellen er `claude-haiku-5-5` (billigst og raskest; kan byttes med `VAKTMATCH_LLM_MODEL`). Tidsavbruddet er 10 s, og hver
-nettleserøkt kan bruke høyst 20 KI-kall. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19).
+### Forklaringer i demoen
+
+Åpne et alternativ for å se «Standardforklaring» fra regelresultatet. Med
+«Forklar forskjellen» får du en sammenligning med det øverst rangerte
+alternativet. I standarddemoen vises den som «Standard sammenligning · KI er
+ikke tilgjengelig». Med en konfigurert modell vises «KI-forklaring · generert av
+språkmodell» når svaret består appens kontroller. Ved feil, tidsavbrudd eller
+avvist modellsvar vises den regelbaserte sammenligningen. Regelmotoren beregner
+status, rangering og kostnadsanslag. Brukeren velger alternativet.
+
+**Teststatus.** [Nettlesertestene](frontend/e2e/demoflyt.spec.ts) sjekker at
+sammenligningen virker uten KI-nøkkel. [Backendtestene](backend/tests/test_llm_explain.py)
+bruker en simulert Anthropic-klient og dekker gyldige og forkastede svar,
+modellfeil og tidsavbrudd. En dokumentert prøve med det eksterne API-et gjenstår.
+
+**Valgfri modelltilkobling.** Sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
+`VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) som beskrevet i
+[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler), og start backend på nytt.
+`/api/health` viser `"explainer": "anthropic"` når Anthropic-adapteren er aktiv.
+Standardinnstillingene er modellen `claude-haiku-5-5`, 10 sekunders tidsavbrudd og
+20 kall per nettleserøkt. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19)
+for innstillingene og hva appen kontrollerer i modellsvarene.
 
 Se [HTTP-kontrakten](docs/api-demoflyt.md),
 [kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md) og
@@ -228,13 +242,13 @@ hosting og Supabase/RLS kan vurderes senere.
 
 Arbeidsretningen er oppdatert etter avklaringen i SCRUM-16: førsteversjonen
 bruker fire uker historikk og en ferdig planlagt uke 5. Ved frafall sammenligner
-lederen forslag med regelkontroll, synlig historisk kontekst og KI-forklaringer.
+lederen forslag med regelkontroll, synlig historisk kontekst og forklaringer.
 Separat generering av en ny ukeplan er tatt ut av MVP. Turnusforslaget i
 Fjordgløtt er et valgfritt forsøk i demodataene. PRD-ens MVP tar fortsatt
 utgangspunkt i en ferdig planlagt uke. VaktMatch innfører ikke
-forslagene i den faktiske vaktlisten. Reell
-leverandørtilkobling ligger utenfor MVP; oppdaterte demodata lastes inn gjennom
-en demohandling som viser endringer og beregner vurderingen på nytt. Chat er en mulig senere utvidelse.
+forslagene i den faktiske vaktlisten. Integrasjon med eksterne bemanningssystemer
+ligger utenfor MVP. I demoen kan brukeren laste inn oppdaterte data, se hva som
+er endret og beregne vurderingen på nytt. Chat er en mulig senere utvidelse.
 Endringene fra 6.–7. oktober er Odins innspill, bearbeidet med Codex, og er ennå
 ikke avklart med Stian. De publiseres som et arbeidsutkast for felles vurdering.
 Publiseringen innebærer ingen felles godkjenning av endringene.
