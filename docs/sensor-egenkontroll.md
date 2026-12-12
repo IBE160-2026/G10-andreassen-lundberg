@@ -10,6 +10,57 @@ som er gjengitt i [leveringskravene](ibe160-leveringskrav.md#vurdering-og-dokume
 PDF-en er ikke lagt i repoet. Kontrollert grunnlag er grenen `scrum-19-demoflyt`
 etter etterkontrollen samme dag. `main` mangler fortsatt denne grenen.
 
+## Oppdatering 12.12.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 12.12.2026, på Stians oppdrag. Kontrollert
+grunnlag er `main` på commit `9aa856a`, etter PR #10–#13.*
+
+**Løst siden 03.12:**
+- PR #12 og #13 er skrevet fra Odins konto og godkjent av Stian i GitHub 12.12
+  før de ble merget. De er de første PR-ene med en registrert gjennomgang.
+  PR #1–#11 har ingen registrert gjennomgang.
+- Nettlesertestene kjører i GitHub CI (PR #11, SCRUM-43).
+- README dokumenterer nøkler og miljøvariabler (PR #13) og status for
+  KI-forklaringen (PR #12).
+- Avviket i FR-11 om avbrutt søk er registrert i PRD-en (PR #13) og i
+  [SCRUM-61](https://stiodi.atlassian.net/browse/SCRUM-61).
+- Jira ble kontrollert mot akseptansekriteriene 12.12.
+  - SCRUM-20, -28, -37, -42 og -57 er satt til *Done*, med en kontrollkommentar
+    som viser til `3e3ac6a`.
+  - For SCRUM-42 besto e2e-testene også lokalt i Firefox (13 av 13).
+  - Seks saker står i *In Review* (SCRUM-24, -39, -41, -43, -55 og -59). Hver har
+    en kommentar om hva som gjenstår.
+  - Fordeling uten SCRUM-1–4: 38 *Done*, 6 *In Review*, 7 *In Progress*
+    (SCRUM-5–8 og -10–12) og 6 *To Do*. 03.12 sto 15 saker i *In Review*.
+- Testene på `main`: pytest 100, vitest 26 og Playwright 13.
+
+**Venter på gjennomgang (ikke på `main`):**
+- [PR #14](https://github.com/IBE160-2026/G10-andreassen-lundberg/pull/14):
+  `technology.md` merkes som ekstern referanse. Filen beholdes.
+- [PR #15](https://github.com/IBE160-2026/G10-andreassen-lundberg/pull/15):
+  disposisjon for refleksjonsrapporten, med lenker til fakta.
+- Grenen `scrum-24-55-regelsett-og-historikk` retter det som mangler i SCRUM-24
+  og SCRUM-55. Regelsettet får navn, og hver regel får kategori. Historikken
+  får et forbehold om at tidligere vaktmønstre ikke beviser at en ny tildeling
+  er gjennomførbar.
+
+Avgrensning: Det er ikke gjort en ny installasjon fra fersk klon siden 03.12.
+KI-forklaringen er fortsatt ikke prøvd med ekte nøkkel, og macOS og Linux er
+ikke prøvd.
+
+**Fortsatt åpent, i prioritert rekkefølge:**
+1. Åpne PR-er må gjennomgås og merges før fristen. Det som ikke er på `main`,
+   teller ikke (kriterium 1 og 3).
+2. To omfangsvalg: avbrutt søk (SCRUM-61) og turnusforslaget, som PRD-en ikke
+   beskriver. Alternativene står i
+   [beslutningsnotatet](beslutningsnotat-omfang-2026-12-12.md) (kriterium 1 og 2).
+3. Odin bekrefter modellen (PRD §9, spørsmål 3). En stikkprøve med ekte nøkkel
+   gjøres, eller README og PRD sier tydelig at den ikke er gjort (SCRUM-41).
+4. SCRUM-49: skriftlig frist og leveringskanal for refleksjonsrapporten.
+5. Refleksjonsrapporten (del 2) skrives av gruppemedlemmene.
+6. SCRUM-1–4 er tomme Jira-eksempler. De slettes etter avklaring mellom
+   prosjektadministratorene.
+
 ## Oppdatering 03.12.2026
 
 *Skrevet: Claude Code (Opus 5.5) · 03.12.2026, på Stians oppdrag. Kontrollert
