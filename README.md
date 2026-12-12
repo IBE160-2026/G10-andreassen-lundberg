@@ -12,8 +12,9 @@ kjørbar lokal demoflyt for appen (se [Kjør demoen](#kjør-demoen)).
 
 ## Kjør demoen
 
-Appen kjøres lokalt og trenger ingen konto, database eller KI-nøkkel.
-Standarddemoen viser [regelbaserte forklaringer](#forklaringer-i-demoen).
+Appen kjøres lokalt og trenger ingen konto, database eller KI-nøkkel; se
+[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler). Standarddemoen viser
+[regelbaserte forklaringer](#forklaringer-i-demoen).
 
 **Forutsetninger:** Node.js 24 med npm og [uv](https://docs.astral.sh/uv/) 0.5
 eller nyere. uv bruker Python 3.12 eller nyere og laster ned en egen Python-versjon
@@ -116,8 +117,37 @@ npm run e2e
 Testene ligger i [`frontend/e2e/`](frontend/e2e/demoflyt.spec.ts) og er holdt
 utenfor `npm test`, fordi de krever nettleser og kjørende backend.
 
-**Miljøvariabler:** se [`backend/.env.example`](backend/.env.example). Alle er
-valgfrie.
+**Miljøvariabler:** alle er valgfrie; se [Nøkler og miljøvariabler](#nøkler-og-miljøvariabler).
+
+### Nøkler og miljøvariabler
+
+**Det trengs ingen API-nøkler, tokens, kontoer eller database** for å kjøre
+demoen, utviklingsoppsettet, testene eller CI. Uten miljøvariabler bruker appen
+regelbaserte forklaringer og gjør ingen eksterne kall. Frontenden leser ingen
+miljøvariabler, og CI-arbeidsflyten bruker ingen GitHub-hemmeligheter. Testene
+av KI-forklaringen bruker en simulert klient.
+
+Den eneste nøkkelen appen kan bruke, er en **Anthropic API-nøkkel** for den
+valgfrie KI-forklaringen («Forklar forskjellen»). Den skaffes fra Anthropic sin
+konsoll for API-nøkler, gir betalte kall og følger ikke med repoet.
+
+| Variabel | Påkrevd | Standard | Hemmelig | Formål |
+|---|---|---|---|---|
+| `VAKTMATCH_LLM_PROVIDER` | Bare for KI-forklaring | tom | Nei | Sett til `anthropic` for å slå på KI-forklaring. Annen verdi gir regelbasert forklaring. |
+| `VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) | Bare for KI-forklaring | tom | **Ja** | Anthropic API-nøkkel. Leses bare av backend og sendes aldri til nettleseren. |
+| `VAKTMATCH_LLM_MODEL` | Nei | `claude-haiku-5-5` | Nei | Modellen som brukes. |
+| `VAKTMATCH_LLM_TIMEOUT_SECONDS` | Nei | `10` | Nei | Tidsavbrudd per modellkall (FR-19). |
+| `VAKTMATCH_LLM_MAX_CALLS_PER_SESSION` | Nei | `20` | Nei | Høyst antall KI-kall per nettleserøkt (FR-19). |
+| `VAKTMATCH_DATA_DIR` | Nei | `backend/data/datasets` | Nei | Annen mappe for demodatasett. |
+| `VAKTMATCH_STATIC_DIR` | Nei | `frontend/dist` | Nei | Ferdigbygd frontend som backend serverer på `/`. |
+| `VAKTMATCH_CORS_ORIGINS` | Nei | `["http://localhost:5173"]` | Nei | Tillatte nettleseropprinnelser som JSON-liste. |
+
+Begge variablene for KI må være satt; mangler én av dem, brukes regelbasert
+forklaring. Kopier [`backend/.env.example`](backend/.env.example) til
+`backend/.env` (både `npm run demo` og utviklingsoppsettet starter backend fra
+`backend/`), eller sett variablene i terminalen. `.env` er ignorert av Git og
+skal aldri committes. Nøkler skal heller ikke ligge i frontend, skjermbilder,
+logger eller kontrollrapporter.
 
 ### Prøv demoflyten
 
@@ -173,13 +203,13 @@ sammenligningen virker uten KI-nøkkel. [Backendtestene](backend/tests/test_llm_
 bruker en simulert Anthropic-klient og dekker gyldige og forkastede svar,
 modellfeil og tidsavbrudd. En dokumentert prøve med det eksterne API-et gjenstår.
 
-**Valgfri modelltilkobling.** Kopier `backend/.env.example` til `backend/.env`,
-sett `VAKTMATCH_LLM_PROVIDER=anthropic` og `VAKTMATCH_LLM_API_KEY` (eller
-`ANTHROPIC_API_KEY`), og start backend på nytt. `/api/health` viser
-`"explainer": "anthropic"` når Anthropic-adapteren er aktiv. Standardinnstillingene
-er modellen `claude-haiku-5-5`, 10 sekunders tidsavbrudd og 20 kall per nettleserøkt.
-Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19) for innstillingene
-og hva appen kontrollerer i modellsvarene.
+**Valgfri modelltilkobling.** Sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
+`VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) som beskrevet i
+[Nøkler og miljøvariabler](#nøkler-og-miljøvariabler), og start backend på nytt.
+`/api/health` viser `"explainer": "anthropic"` når Anthropic-adapteren er aktiv.
+Standardinnstillingene er modellen `claude-haiku-5-5`, 10 sekunders tidsavbrudd og
+20 kall per nettleserøkt. Se [arkitekturen](docs/arkitektur.md#ki-forklaring-fr-18-fr-19)
+for innstillingene og hva appen kontrollerer i modellsvarene.
 
 Se [HTTP-kontrakten](docs/api-demoflyt.md),
 [kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md) og
