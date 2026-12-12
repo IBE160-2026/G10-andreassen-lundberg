@@ -1,3 +1,12 @@
+> **Ekstern referanse – beskriver ikke VaktMatch.** Faglærer la inn denne filen
+> 12.11.2026 (commit `190fc44`). Den beskriver et annet prosjekt
+> (`pytagoras-website-v2`) og gjengis uendret under som eksempel på et
+> arkitekturdokument. Det er ikke avklart om filen var ment som et eksempel for
+> gruppen. VaktMatchs arkitektur og teknologivalg står i
+> [docs/arkitektur.md](../../../docs/arkitektur.md) og
+> [docs/teknologivalg.md](../../../docs/teknologivalg.md).
+> *Merknad lagt til av Claude Code på Stians oppdrag 12.12.2026.*
+
 # Website V2 – arkitektur, teknologi og nøkler
 
 Oversikt over `pytagoras-website-v2` (Pytagoras Forlag), skrevet for å kunne gjenskape oppsettet for en annen nettside.
