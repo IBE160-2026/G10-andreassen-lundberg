@@ -8,8 +8,8 @@
 > Vurderinger, læring og de personlige refleksjonene skriver gruppemedlemmene
 > selv. Ordtallene er et forslag innenfor rammen på 3 000–5 000 ord.
 
-Levering: omtrent 15.12.2026, sammen med applikasjonen. Fristen og
-leveringskanalen er ikke bekreftet skriftlig (SCRUM-49).
+Levering: 15.12.2026 kl. 15:00, sammen med applikasjonen. Fristen er
+bekreftet skriftlig (SCRUM-49).
 
 | # | Seksjon | Forslag til ord | Fakta i grunnlaget |
 |---|---|---|---|
