@@ -14,7 +14,7 @@ brukt som bekreftende kilde.
 |---|---|---|
 | Product brief / proposal | En separat `proposal.md` er utgått. Canvas beskriver godkjent `productbrief.md` som leveringsvilkår, og faglærer har sagt at gruppen kan gå videre med justeringer. | Kravet er bekreftet; gruppens eventuelle separate formelle godkjenningsstatus er ikke dokumentert. |
 | Frist for product brief | Søndag 27. september 2026 kl. 23:59. Den opprinnelige fristen 20. september ble forlenget. Gruppen leverte 20. september. | Bekreftet i Canvas-kunngjøring og faglærers tilbakemelding. |
-| Sluttfrist for prosjektkode og refleksjonsrapport | Ingen dato er publisert i de kontrollerte Canvas-flatene eller på emnesiden. Del 1 hentes fra gruppens repository slik det står ved fristen; leveringskanal for refleksjonsrapporten er ikke oppgitt. | **Bekreftet skriftlig:** Fristen for både prosjektet og refleksjonsrapporten er **15. desember 2026 kl. 15:00**. Stian opplyste 13.12.2026 at den er bekreftet skriftlig. Tidligere var bare «omtrent 15. desember» oppgitt muntlig i første case-sesjon (opptak, 0:39–1:51). Leveringskanalen for refleksjonsrapporten er ikke registrert her. |
+| Sluttfrist for prosjektkode og refleksjonsrapport | Ingen dato er publisert i de kontrollerte Canvas-flatene eller på emnesiden. Del 1 hentes fra gruppens repository slik det står ved fristen; leveringskanal for refleksjonsrapporten er ikke oppgitt. | **Bekreftet skriftlig:** Fristen for både prosjektet og refleksjonsrapporten er **15. desember 2026 kl. 15:00**. Stian opplyste 13.12.2026 at den er bekreftet skriftlig. Tidligere var bare «omtrent 15. desember» oppgitt muntlig i første case-sesjon (opptak, 0:39–1:51). **Leveringskanal:** Refleksjonsrapporten leveres i Wiseflow, ikke i repoet (opplyst av Odin 13.12.2026). |
 | Vurderingsdeler | Prosjektkode og funksjonalitet 70 %, refleksjonsrapport 30 %. Begge er gruppebesvarelser. | Bekreftet på emnesiden; del 1 er utdypet i sensorveiledningen. |
 | Individuelle bidrag | Refleksjonsmalen har en egen personlig refleksjon for hvert gruppemedlem. | Bekreftet i Canvas-malen. |
 | «Delvurdering 3» | Canvas-emneforsiden sier at vurderingen består av tre deler og nevner «delvurdering 3», men beskriver bare to deler som til sammen utgjør 100 %. Den formelle emnesiden sier uttrykkelig to deler og nevner ingen tredje del. | **Motstridende tekst. Krever skriftlig avklaring fra faglærer.** |
@@ -228,6 +228,8 @@ fortsatt uten skriftlig avklaring i prosjektgrunnlaget:
 1. Hva er innleveringsfristen for prosjektkode og refleksjonsrapport høsten
    2026, og hvor skal refleksjonsrapporten leveres? **Fristen er besvart
    13.12.2026:** 15. desember 2026 kl. 15:00, bekreftet skriftlig.
+   **Leveringskanalen er besvart 13.12.2026:** Refleksjonsrapporten leveres
+   i Wiseflow, ikke i repoet (opplyst av Odin).
 2. Er «delvurdering 3» på Canvas foreldet resttekst, eller finnes det en ekstra,
    ikke-vektet del med krav til individuelle bidrag utover den personlige
    refleksjonen i rapportmalen?
