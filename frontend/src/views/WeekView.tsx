@@ -1,6 +1,7 @@
 import type * as api from '../api'
 import { shiftDescription } from '../calendarDates'
 import { Consequences } from '../components/Consequences'
+import { personNamer } from '../format'
 import { RosterCalendar } from '../WeekCalendar'
 
 interface Props {
@@ -56,7 +57,7 @@ export function WeekView({ data, absences, activeTarget, busy, calendarStatus, d
     <details><summary>Kontroll av nåværende bemanning</summary>
       {calendarStatus === 'loading' && <p>Oppdaterer regelkontroll for kalenderen …</p>}
       {calendarStatus === 'error' && <p>Regelkontrollen for kalenderen kunne ikke oppdateres. <button className="secondary" disabled={busy} onClick={onRefreshCalendar}>Oppdater regelkontroll</button></p>}
-      {!calendarStatus && <Consequences items={data.current_controls} />}
+      {!calendarStatus && <Consequences items={data.current_controls} name={personNamer(data.employees)} />}
     </details>
   </section>
 }

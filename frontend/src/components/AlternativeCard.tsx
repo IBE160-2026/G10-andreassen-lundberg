@@ -1,5 +1,5 @@
 import type * as api from '../api'
-import { labels, money, number, signedMoney } from '../format'
+import { labels, money, number, signedMoney, type Namer } from '../format'
 import { Badge } from './Badge'
 
 interface Props {
@@ -8,17 +8,18 @@ interface Props {
   criteria: string[]
   busy: boolean
   onInspect: (alternative: api.Alternative) => void
+  name?: Namer
 }
 
-export function AlternativeCard({ alternative, selected, criteria, busy, onInspect }: Props) {
+export function AlternativeCard({ alternative, selected, criteria, busy, onInspect, name = id => id }: Props) {
   const main = alternative.consequences.find(c => c.employee_id === alternative.candidate_id)
   return <article className={`card ${selected ? 'selected' : ''}`}>
-    <div className="card-head"><h3>{alternative.candidate_id} · {labels[alternative.kind]}</h3>
+    <div className="card-head"><h3>{name(alternative.candidate_id)} · {labels[alternative.kind]}</h3>
       {alternative.rank !== null && <strong>Rang {alternative.rank}</strong>}</div>
     {selected && <p><strong>Valgt i økten</strong></p>}
     <div className="badges"><Badge status={alternative.control_status} />
       <Badge prefix="Forslagets dekning" status={alternative.coverage_status === 'full' ? 'Full' : 'delvis'} /></div>
-    <p>Berørte: {alternative.affected_employee_ids.join(', ')} · vakter {alternative.affected_shift_ids.join(', ')}</p>
+    <p>Berørte: {alternative.affected_employee_ids.map(name).join(', ')} · vakter {alternative.affected_shift_ids.join(', ')}</p>
     <p><strong>{number(main?.hours_before ?? null)} → {number(main?.hours_after ?? null)} t</strong> registrert i arbeidsuken.</p>
     {main?.rest_after.map(r => <p key={r.shift_id}>
       Hvile ved {r.shift_id}: {r.before_hours === null ? 'ingen kjent nabovakt' : `${number(r.before_hours)} t før`}

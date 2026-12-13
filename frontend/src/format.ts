@@ -17,6 +17,14 @@ export const signedMoney = (value: api.DecimalValue | null) =>
 export const period = (shift: api.Interval) => `${date(shift.start)} – ${date(shift.end)}`
 export const planSummary = (alternative: api.Alternative) => alternative.plan
   .map(item => `${item.shift_id}: ${item.before.join(', ') || 'Udekket'} → ${item.after.join(', ') || 'Udekket'}`).join('; ')
+/** Viser «Navn (ID)». Navn som allerede begynner med ID-en (syntetiske eksempelpersoner), vises som ID. */
+export type Namer = (id: string) => string
+export function personNamer(people: { id: string; name: string }[] | undefined): Namer {
+  return id => {
+    const name = people?.find(person => person.id === id)?.name
+    return !name || name.startsWith(id) ? id : `${name} (${id})`
+  }
+}
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Handlingen feilet. Prøv igjen.'
 
 /** Første framtidige, ikke-fraværende uke-5-vakt for den ansatte, eller tom streng. */
