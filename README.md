@@ -132,9 +132,10 @@ demoen, utviklingsoppsettet, testene eller CI. Uten modellinnstillinger bruker
 appen regelbaserte forklaringer. Nøkler leses av backend. Testene av eksterne
 modellkall bruker simulerte modeller.
 
-«Si mer» kan bruke en Chat Completions-tjeneste med modellnavn og baseadresse.
-Lokal Ollama trenger ingen nøkkel. «Forklar forskjellen» kan bruke en
-Anthropic API-nøkkel. Oppsett for begge står i [modellguiden](docs/modelltilkobling.md).
+Prosjektets KI-kjøring skjer lokalt med Ollama. Vi har prøvd «Si mer» med
+Gemma 3 12B. Sensor og andre kan kjøre demoen nøkkelfritt eller aktivere
+Claude Haiku 5.5 for «Forklar forskjellen» med egen Anthropic-tilkobling.
+Se [modellguiden](docs/modelltilkobling.md) for begge oppsettene.
 
 | Variabel | Påkrevd | Standard | Hemmelig | Formål |
 |---|---|---|---|---|

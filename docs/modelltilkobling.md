@@ -8,6 +8,10 @@ Panelet viser samme scenarioregelsett som detaljvisningen. Historikk gir
 kontekst ved vurdering av fravær. Hvis søket ble avbrutt, viser forklaringen
 at rangeringen gjelder forslagene som ble undersøkt.
 
+Odin valgte 13.12.2026 lokal modellkjøring for prosjektet. Prosjektet planlegger
+ingen skykall med betalt API-tilgang. Sensor og andre kan starte nøkkelfritt og
+velge en egen modelltilkobling hvis de vil prøve KI-forklaringene.
+
 ## Lokal Ollama for «Si mer»
 
 Med Ollama kjørende og `gemma3:12b` installert, legg dette i `backend/.env`.
@@ -32,9 +36,10 @@ faktareferansene på samme måte.
 Andre API-protokoller krever en tilpasset adapter. Se
 [Ollamas API-kompatibilitet](https://docs.ollama.com/api/openai-compatibility).
 
-## Anthropic for «Forklar forskjellen»
+## Valgfri Claude Haiku 5.5 for «Forklar forskjellen»
 
 Velg `VAKTMATCH_LLM_PROVIDER=anthropic` og sett `VAKTMATCH_LLM_API_KEY` eller
-`ANTHROPIC_API_KEY` i backend. `VAKTMATCH_LLM_MODEL` velger modellen for denne
-handlingen. Hold en eventuell nøkkel i lokal `.env` eller miljøet. Se
+`ANTHROPIC_API_KEY` i backend med din egen Anthropic-tilkobling. Standardmodellen
+for denne adapteren er `claude-haiku-5-5`. `VAKTMATCH_LLM_MODEL` kan bytte modell.
+Hold en eventuell nøkkel i lokal `.env` eller miljøet. Se
 [alle miljøinnstillinger](../README.md#nøkler-og-miljøvariabler).

@@ -136,13 +136,11 @@ etter 15 sekunder. Anrop, tilbud og svar simuleres i fanen.
 
 ## Avvik og åpne punkter
 
-- Modell og leverandør (SCRUM-59, PRD §9 spørsmål 3): Anthropic med
-  `claude-haiku-5-5` som standard. Stian valgte Haiku 30.11.2026 etter Claude
-  Codes anbefaling, fordi oppgaven er fire korte felt fra ferdige kontrollfakta,
-  svaret kontrolleres uansett, og Haiku er raskest og billigst (anslått under
-  $0,001 per forklaring, ikke målt). Første implementasjon samme dag brukte
-  `claude-opus-5-5`. Modellen kan byttes med `VAKTMATCH_LLM_MODEL`. En egen
-  kostnadsgrense utover høyst 20 kall per økt er ikke vedtatt.
+- Modellkjøring (SCRUM-59, PRD §9 spørsmål 3): Odin valgte lokal kjøring
+  13.12.2026. Prosjektet planlegger ingen betalte skykall. Stians valg av
+  `claude-haiku-5-5` fra 30.11.2026 er standardmodellen når en bruker selv
+  aktiverer Anthropic for «Forklar forskjellen». De implementerte tids- og
+  kallgrensene i FR-19 følges opp separat. Se [modelloppsettet](modelltilkobling.md).
 - Den responsive appen bruker DESIGN.md/EXPERIENCE.md fra SCRUM-47, med native
   kontroller, synlig fokus og eksplisitte demohandlinger.
 - Søket er avgrenset til ett målskift/en manglende plass og høyst én flytting.

@@ -350,7 +350,8 @@ med det øverst rangerte.
 - Testene kjører med en testmodus uten modellkall og uten nøkkel.
 - Handlingen er «Forklar forskjellen» fra demoscenarioet. Flere faste
   handlinger kan vurderes senere gjennom samme grensesnitt; de er ikke påkrevd
-  nå. Modell og leverandør avgjøres i SCRUM-59.
+  nå. Prosjektets valg om lokal modellkjøring og valgfri tilkobling er
+  dokumentert i §9, spørsmål 3 (SCRUM-59).
 - Hvis det undersøkte alternativet allerede er øverst, skal teksten si dette
   uten å konstruere en forskjell. Kostnadsopplysninger kommer bare fra FR-24,
   og uavklart kostnad omtales som uavklart.
@@ -545,7 +546,7 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 | Nr. | Spørsmål | Ansvarlig | Tas opp igjen |
 |---|---|---|---|
 | 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? Omtrent 15. desember er muntlig utgangspunkt, med samtidig levering av applikasjon og rapport; dette er ikke en bekreftet frist. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Når faglærer svarer eller fristen publiseres skriftlig. |
-| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Foreslått lukket, avventer bekreftelse:** FR-18/19 ble implementert 30.11.2026 av Claude Code på Stians oppdrag (SCRUM-39/41) med grensene i FR-19. Modellvalget står i SCRUM-59. | Odin (SCRUM-59) | Når Odin og Stian har bekreftet modell og grenser. |
+| 3 | **Modellkjøring avklart 13.12.2026 av Odin.** Prosjektet bruker lokal modellkjøring. Gemma 3 12B er prøvd med Ollama for «Si mer». Claude Haiku 5.5 er et valgfritt oppsett for «Forklar forskjellen» for den som har egen Anthropic-tilkobling. Sensor kan kjøre demoen uten modell eller nøkkel. Prosjektet planlegger ingen betalte modellkall og trenger derfor ingen egen ramme for skybruk. Se [modelloppsettet](../../../../docs/modelltilkobling.md). | Odin (SCRUM-59) | Den særskilte bekreftelsen av de implementerte tids- og kallgrensene i FR-19 gjenstår. |
 | 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? | Stian (SCRUM-19) | I datamodellen. |
 | 5 | Hvilken type skiftleder skal scenarioet være troverdig for? | Begge | Ved UX-spesifikasjonen (SCRUM-47). |
 
