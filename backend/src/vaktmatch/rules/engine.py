@@ -11,7 +11,16 @@ from ..data.schema import Absence, Assignment, Dataset, Employee, Interval, Shif
 from .status import ControlStatus
 
 D = Decimal
+RULE_SET = "Scenarioregelsett R1–R5 · demoscenario fravær"
 RULE_SOURCE = "docs/demoscenario-fravaer.md · Odin 21.10.2026 · syntetiske data"
+# Kategoriene følger tabellen «Fem vedtatte scenarioregler» i docs/demoscenario-fravaer.md.
+CATEGORIES = {
+    "R1": "Intern scenarioregel",
+    "R2": "Intern scenarioregel",
+    "R3": "Intern scenarioregel",
+    "R4": "Forenklet scenarioregel med lovutgangspunkt i arbeidsmiljøloven § 10-8",
+    "R5": "Forenklet scenarioregel med lovutgangspunkt i arbeidsmiljøloven § 10-4",
+}
 LIMITATIONS = {
     "R1": "Intern kompetansekode, ingen offentlig kvalifikasjonsstandard.",
     "R2": "Ledig kalender bekrefter ikke tilgjengelighet.",
@@ -143,6 +152,19 @@ def rest_context(dataset: Dataset, employee: Employee, shift: Shift, plan: list[
     }
 
 
+def rule_row(code: str, status: str, value: str, explanation: str) -> dict:
+    return {
+        "rule": code,
+        "rule_set": RULE_SET,
+        "category": CATEGORIES[code],
+        "status": status,
+        "value": value,
+        "explanation": explanation,
+        "source": RULE_SOURCE,
+        "limitation": LIMITATIONS[code],
+    }
+
+
 def control_person(dataset, employee, before, after, additions, absences):
     shifts = {s.id: s for s in dataset.shifts}
     new_shifts = [shifts[a.shift_id] for a in additions if a.employee_id == employee.id]
@@ -155,17 +177,7 @@ def control_person(dataset, employee, before, after, additions, absences):
     rules = []
 
     def row(code, checks, value, explanation):
-        status = aggregate(checks)
-        rules.append(
-            {
-                "rule": code,
-                "status": status,
-                "value": value,
-                "explanation": explanation,
-                "source": RULE_SOURCE,
-                "limitation": LIMITATIONS[code],
-            }
-        )
+        rules.append(rule_row(code, aggregate(checks), value, explanation))
 
     skills = [
         "uavklart"
@@ -281,14 +293,7 @@ def control_person(dataset, employee, before, after, additions, absences):
         )
     if collision_pairs and not violations:
         rules.append(
-            {
-                "rule": "R4",
-                "status": "ikke_vurdert",
-                "value": rest_value,
-                "explanation": "Hvile ikke vurdert ved kjent kollisjon.",
-                "source": RULE_SOURCE,
-                "limitation": LIMITATIONS["R4"],
-            }
+            rule_row("R4", "ikke_vurdert", rest_value, "Hvile ikke vurdert ved kjent kollisjon.")
         )
     else:
         row("R4", [rest_status], rest_value, "Minst 11 timer på begge sider; uke 4 og 6 inngår.")
