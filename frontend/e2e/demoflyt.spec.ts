@@ -84,7 +84,7 @@ test('Si mer forklarer hvorfor den udekkede vakta mangler en direkte erstatter',
   const explanation = page.getByRole('dialog', { name: 'Forklaring av fraværssøket' })
   await expect(explanation.getByText(/Vakta står fortsatt udekket/)).toBeVisible()
   await expect(explanation.getByText(/Et avvik|Avvik eller mangler/)).toBeVisible()
-  await expect(explanation.getByText(/Standardtekst/)).toBeVisible()
+  await expect(explanation.getByText(/Beregnet standardtekst/)).toBeVisible()
   await explanation.getByRole('button', { name: 'Lukk forklaringen' }).click()
   await expect(button(page, 'Undersøk andre alternativer med grense 1')).toBeEnabled()
 })
