@@ -377,14 +377,7 @@ export default function App() {
           {failedAction === 'reloadRosterSource' ? 'Last inn Fjordgløtt på nytt' : 'Prøv igjen'}
         </button></div>}
       {!data && !error && <p>Laster demodata …</p>}
-      {data && <div className={workspaceClass}><aside className="context panel"><h2>Gjeldende grunnlag</h2>
-        <p>{data.dataset.title} · v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
-        <p>Registrerte fravær: {absences.length ? absences.map(a => `${label(a.employee_id)} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
-        {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
-        {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × {target.required_skill}</p>
-          <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
-        <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
-      </aside><div className="work">
+      {data && <div className={workspaceClass}><div className="work">
         {view === 'week' && <WeekView data={data} absences={absences} activeTarget={activeTarget} busy={isBusy}
           draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
           onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onCompareShift={compareShift} onReassess={() => { if (target) compareShift(target) }}
@@ -414,7 +407,14 @@ export default function App() {
         {view === 'data' && <DataView data={data} datasets={datasets} nextDataset={nextDataset} comparison={comparison}
           busy={isBusy} onNextDataset={value => { setNextDataset(value); setComparison(null) }}
           onPreview={() => void previewDataset()} onLoad={() => void loadDataset()} />}
-      </div></div>}
+      </div><aside className="context panel"><h2>Gjeldende grunnlag</h2>
+        <p>{data.dataset.title} · v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
+        <p>Registrerte fravær: {absences.length ? absences.map(a => `${label(a.employee_id)} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
+        {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
+        {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × {target.required_skill}</p>
+          <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
+        <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
+      </aside></div>}
     </main>
   </>
 }

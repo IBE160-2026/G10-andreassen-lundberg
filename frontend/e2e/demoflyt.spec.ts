@@ -438,3 +438,18 @@ test('vaktkalenderen vurderer klikket vakt og viser dekket målskift uten nytt s
   await expect(page.getByText('Ingen direkte erstatter å ringe fra denne vurderingen.')).toHaveCount(0)
   await expect(button(page, 'Undersøk andre alternativer med grense 1')).toHaveCount(0)
 })
+
+test('innholdet kommer før sidepanelet på mobil, og panelet står til venstre på PC', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await start(page)
+  await simulateAbsence(page)
+  const work = page.locator('.workspace > .work')
+  const context = page.locator('.workspace > .context')
+  const [workBox, contextBox] = [await work.boundingBox(), await context.boundingBox()]
+  expect(workBox!.y).toBeLessThan(contextBox!.y)
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const [wideWork, wideContext] = [await work.boundingBox(), await context.boundingBox()]
+  expect(wideContext!.x).toBeLessThan(wideWork!.x)
+  expect(Math.abs(wideContext!.y - wideWork!.y)).toBeLessThan(2)
+})
