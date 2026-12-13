@@ -201,7 +201,7 @@ status, rangering og kostnadsanslag. Brukeren velger alternativet.
 **Teststatus.** [Nettlesertestene](frontend/e2e/demoflyt.spec.ts) sjekker at
 sammenligningen virker uten KI-nøkkel. [Backendtestene](backend/tests/test_llm_explain.py)
 bruker en simulert Anthropic-klient og dekker gyldige og forkastede svar,
-modellfeil og tidsavbrudd. En dokumentert prøve med det eksterne API-et gjenstår.
+modellfeil og tidsavbrudd. Ekte modellsvar fra API-et er ikke stikkprøvd før levering; dette er en avgrensning i FR-18 (PRD §4.5).
 
 **Valgfri modelltilkobling.** Sett `VAKTMATCH_LLM_PROVIDER=anthropic` og
 `VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) som beskrevet i
