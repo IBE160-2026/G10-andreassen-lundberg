@@ -713,3 +713,40 @@ def test_g1_absent_employee_is_never_proposed_for_own_absence(repository, limit)
         assert alternative["candidate_id"] != "A01"
         # A01 er bare fraværende på X og kan fortsatt dekke en annen dags vakt i en omfordeling.
         assert not ("A01" in alternative["affected_employee_ids"] and alternative["moves"] == 0)
+
+
+def test_fr11_search_stops_at_combination_limit_and_is_marked_incomplete(repository):
+    """SCRUM-61: et søk som når kombinasjonsgrensen, merkes «avbrutt» med det som er funnet."""
+    dataset = repository.get_dataset("hovedscenario")
+    full = run(dataset, limit=1)
+    total = full["combinations_examined"]
+    assert full["search_status"] == "fullfort" and total > 2
+
+    exact = evaluate(
+        dataset, [Absence(employee_id="A01", shift_id="X")], "X", 1, None, max_combinations=total
+    )
+    assert exact["search_status"] == "fullfort"
+    assert [a["id"] for a in exact["alternatives"]] == [a["id"] for a in full["alternatives"]]
+
+    cut = evaluate(
+        dataset, [Absence(employee_id="A01", shift_id="X")], "X", 1, None, max_combinations=2
+    )
+    assert cut["search_status"] == "avbrutt"
+    assert cut["combinations_examined"] == 2
+    assert "ufullstendig" in cut["message"]
+    found = {a["id"] for a in cut["alternatives"]}
+    assert 0 < len(found) <= 2 and found <= {a["id"] for a in full["alternatives"]}
+    ranks = sorted(a["rank"] for a in cut["alternatives"] if a["rank"] is not None)
+    assert not ranks or ranks[0] == 1
+
+
+def test_fr11_bundled_datasets_never_reach_the_default_limit(repository):
+    from vaktmatch.rules.engine import MAX_COMBINATIONS
+
+    for info in repository.list_datasets():
+        dataset = repository.get_dataset(info.id)
+        for assignment in dataset.assignments:
+            absence = Absence(employee_id=assignment.employee_id, shift_id=assignment.shift_id)
+            result = evaluate(dataset, [absence], assignment.shift_id, 1)
+            assert result["search_status"] != "avbrutt"
+            assert result["combinations_examined"] < MAX_COMBINATIONS

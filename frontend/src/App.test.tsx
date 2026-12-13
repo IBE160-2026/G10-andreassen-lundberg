@@ -205,6 +205,15 @@ test('forklaringsstatus og feil vises ved knappen, ikke bare øverst', async () 
   expect(document.querySelector('.inline-status')).toBeNull()
 })
 
+test('avbrutt søk vises som ufullstendig med funnene som ble undersøkt', async () => {
+  setupApi({ ...evaluation, search_status: 'avbrutt', message: 'Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.' })
+  await startSearch()
+  expect(screen.getByText('Søkestatus: Avbrutt – ufullstendige resultater')).toBeInTheDocument()
+  // Meldingen står også i statusfeltet øverst; i resultatet er den markert som merknad.
+  expect(screen.getAllByText('Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.').some(el => el.classList.contains('notice'))).toBe(true)
+  expect(screen.getByRole('button', { name: /Undersøk A02/ })).toBeEnabled()
+})
+
 test('KI-forklaring merkes som generert av språkmodell og sender økt-id', async () => {
   const fetchMock = setupApi(); await startSearch()
   const original = fetchMock.getMockImplementation()!
