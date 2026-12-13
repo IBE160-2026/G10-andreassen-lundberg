@@ -9,6 +9,59 @@ høst 2026. En lokal kopi ble lest 09.11.2026 og samsvarer med veiledningen
 som er gjengitt i [leveringskravene](ibe160-leveringskrav.md#vurdering-og-dokumentasjon-av-ki-bruk).
 PDF-en er ikke lagt i repoet. Kontrollert grunnlag er grenen `scrum-19-demoflyt`
 etter etterkontrollen samme dag. `main` mangler fortsatt denne grenen.
+Oppdateringene under står med nyeste først.
+
+## Oppdatering 13.12.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 13.12.2026, på Odins oppdrag. Kontrollert
+grunnlag er `main` på commit `ce60e77`, etter PR #15–#26.*
+
+**Løst siden 12.12:**
+- Alle åpne PR-er er avsluttet. PR #15–#26 er merget, og PR #14 er lukket uten
+  merge. Ingen PR står åpen, og CI på `main` er grønn (backend, frontend og
+  demo med én kommando). PR #15–#26 har ingen registrert godkjenning i GitHub.
+- Omfangsvalgene er tatt inn i PRD §7.2 (PR #19, SCRUM-61). Avbrutt søk er
+  beskrevet som avvik i FR-11, og turnusforslaget er et valgfritt demotillegg.
+- Modellvalget (PRD §9, spørsmål 3) er avklart av Odin: KI-kjøringen skjer
+  lokalt med Ollama, og Claude Haiku 5.5 er et valgfritt oppsett for sensor
+  (PR #25). Tids- og kallgrensene i FR-19 er ikke bekreftet. README sier at
+  ekte modellsvar fra API-et ikke er stikkprøvd før levering (SCRUM-41).
+- SCRUM-49: Fristen 15.12.2026 kl. 15:00 er registrert i PRD-en (PR #24).
+- PRD og produktbrief har fått endelig status (PR #22). Rotmappen er ryddet for
+  produktbriefmalen, og `.gitignore` er rettet (PR #21).
+- Regelsettet har navn og kategori per regel, og historikken har forbehold
+  (PR #16, SCRUM-24 og -55). Testsporbarhet for suksessmål og Må-tilfeller er
+  dokumentert (PR #20, SCRUM-43).
+- Si mer-integrasjonen og det visuelle løftet på mobil og PC er flettet inn
+  (PR #25). Morgenvisningen på mobil viser nå en demodag når dagen ikke har
+  vakter, for eksempel på søndag (PR #26). Før dette var visningen tom på
+  slike dager.
+- Testene på `main`: pytest 114, vitest 32 og Playwright 36.
+
+**Førstegangsinstallasjon fra fersk klon (13.12):** `main` på `ac56b69` ble
+klonet til en tom mappe på Windows 11. `npm run sjekk` besto alle 10 steg på
+120 s, og `git status` var ren etterpå. PR #26 kom senere, og den er kontrollert
+med `npm run sjekk` (10 av 10) i arbeidskopien og i CI. CI kjører på Linux, så
+Linux er prøvd der.
+
+Avgrensning: Jira er ikke kontrollert på nytt i denne oppdateringen. macOS er
+ikke prøvd, og KI-forklaringen er ikke prøvd med ekte nøkkel.
+
+**Valg som står fast:** `technology.md` i arkitekturmappen beskriver fortsatt et
+annet prosjekt. Stian bestemte 13.12 at filen skal ligge uendret (kommentaren
+på PR #14). Kommentaren i oppdateringen 28.11 om at sensor kan lese den som et
+varseltegn, gjelder fortsatt.
+
+**Fortsatt åpent, i prioritert rekkefølge:**
+1. Refleksjonsrapporten (del 2) skrives av gruppemedlemmene før fristen.
+2. Jira: saker som fortsatt står i *In Review* eller *In Progress*, kontrolleres
+   mot akseptansekriteriene. SCRUM-42 får en kontrollkommentar med `ce60e77`.
+   SCRUM-1–4 slettes bare etter avklaring mellom prosjektadministratorene.
+3. Tids- og kallgrensene i FR-19 (PRD §9, spørsmål 3) bekreftes, eller de står
+   som åpne i PRD-en.
+4. Ferdige fjerngrener kan ryddes etter avklaring mellom
+   prosjektadministratorene. Sensor bruker `main`, så dette påvirker ikke
+   vurderingen direkte.
 
 ## Oppdatering 12.12.2026
 
