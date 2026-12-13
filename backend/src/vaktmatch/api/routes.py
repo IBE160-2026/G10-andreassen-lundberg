@@ -3,6 +3,7 @@ from typing import Annotated
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from .. import __version__
@@ -10,7 +11,9 @@ from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
 from ..data.repository import GENERATED_DATASET_ID
 from ..data.schema import Absence, Dataset, utc
 from ..explain import Explainer
-from ..explain.demoflow import explain_evaluation
+from ..explain.demoflow import explain_evaluation, summary_explanation, with_search_scope
+from ..explain.service import ExplanationService
+from ..explain.week import week_explanation_facts
 from ..rules.engine import active_plan, control_person, coverage, evaluate
 from ..rules.roster import generate_roster
 from .models import (
@@ -20,12 +23,15 @@ from .models import (
     Basis,
     CompareRequest,
     CompareResponse,
+    ContextExplanationRequest,
+    ContextExplanationResponse,
     EvaluationRequest,
     EvaluationResponse,
     ExplanationRequest,
     ExplanationResponse,
     PreviewResponse,
     StateResponse,
+    WeekExplanationRequest,
 )
 from .presentation import readable_change
 from .serialization import exact
@@ -44,6 +50,13 @@ def get_explainer_dep(request: Request) -> Explainer:
 
 Repository = Annotated[DatasetRepository, Depends(get_repository)]
 ExplainerDep = Annotated[Explainer, Depends(get_explainer_dep)]
+
+
+def get_explanation_service(request: Request) -> ExplanationService:
+    return request.app.state.explanation_service
+
+
+ExplanationDep = Annotated[ExplanationService, Depends(get_explanation_service)]
 
 
 class Health(BaseModel):
@@ -250,7 +263,43 @@ def run_evaluation(body, repository, dataset=None):
 
 @router.post("/evaluate", response_model=EvaluationResponse)
 def evaluate_request(body: EvaluationRequest, repository: Repository) -> dict:
-    return exact(run_evaluation(body, repository))
+    dataset = load_basis(body, repository)
+    result = run_evaluation(body, repository, dataset)
+    names = {person.id: person.name for person in dataset.employees}
+    return exact({**result, "summary_explanation": summary_explanation(result, names)})
+
+
+def context_explanation_basis(body: ContextExplanationRequest, repository: DatasetRepository):
+    dataset = load_basis(body, repository)
+    result = run_evaluation(body, repository, dataset)
+    if body.alternative_id is not None and not any(
+        item["id"] == body.alternative_id for item in result["alternatives"]
+    ):
+        raise HTTPException(422, "Alternativet finnes ikke på dette grunnlaget. Kjør ny vurdering.")
+    return result, {person.id: person.name for person in dataset.employees}
+
+
+@router.post("/explain/context", response_model=ContextExplanationResponse)
+async def explain_context(
+    body: ContextExplanationRequest, repository: Repository, service: ExplanationDep
+) -> dict:
+    result, names = await run_in_threadpool(context_explanation_basis, body, repository)
+    return await service.explain(result, body.alternative_id, names, body.session_id)
+
+
+def week_explanation_basis(body: WeekExplanationRequest, repository: DatasetRepository):
+    dataset = load_basis(body, repository)
+    return week_explanation_facts(
+        state(dataset, body.absences), dataset.dataset.id == GENERATED_DATASET_ID
+    )
+
+
+@router.post("/explain/week", response_model=ContextExplanationResponse)
+async def explain_week(
+    body: WeekExplanationRequest, repository: Repository, service: ExplanationDep
+) -> dict:
+    facts, allowed = await run_in_threadpool(week_explanation_basis, body, repository)
+    return await service.explain_week(facts, allowed, body.session_id)
 
 
 @router.post("/explain", response_model=ExplanationResponse)
@@ -273,7 +322,7 @@ def explain_request(
             "mode": mode,
             "source": explainer.name if mode == "ki" else "regelbasert",
             "message": message,
-            "explanation": explanation,
+            "explanation": with_search_scope(explanation, result["search_status"]),
             "reference_id": reference["id"] if reference else None,
         }
     )

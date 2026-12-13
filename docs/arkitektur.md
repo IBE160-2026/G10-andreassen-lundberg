@@ -71,6 +71,13 @@ forskjellen mellom det undersøkte og det øverst rangerte alternativet.
   nøkkel. Kontrollen er en avgrenset tekstsjekk, ikke en fullstendig
   faktaverifisering; formuleringer uten tall eller ID-er kan fortsatt være upresise.
 
+«Si mer» bruker `ExplanationService` for ukeplan og raskt fravær. Forespørselen
+starter når brukeren åpner panelet. Backend bygger forklaringsfakta fra gjeldende
+dataversjon og eventuelt målskift. En valgfri Chat Completions-tjeneste kan velge
+blant faktareferansene. Backend validerer referansene og viser egne faktatekster.
+Ved modellfeil brukes standardteksten. De to «Si mer»-endepunktene deler
+kallgrensen per fane. Se [modellguiden](modelltilkobling.md).
+
 ## Data
 
 Fjorten versjonerte, syntetiske datasett ligger i `backend/data/datasets/`.
@@ -129,13 +136,11 @@ etter 15 sekunder. Anrop, tilbud og svar simuleres i fanen.
 
 ## Avvik og åpne punkter
 
-- Modell og leverandør (SCRUM-59, PRD §9 spørsmål 3): Anthropic med
-  `claude-haiku-5-5` som standard. Stian valgte Haiku 30.11.2026 etter Claude
-  Codes anbefaling, fordi oppgaven er fire korte felt fra ferdige kontrollfakta,
-  svaret kontrolleres uansett, og Haiku er raskest og billigst (anslått under
-  $0,001 per forklaring, ikke målt). Første implementasjon samme dag brukte
-  `claude-opus-5-5`. Modellen kan byttes med `VAKTMATCH_LLM_MODEL`. En egen
-  kostnadsgrense utover høyst 20 kall per økt er ikke vedtatt.
+- Modellkjøring (SCRUM-59, PRD §9 spørsmål 3): Odin valgte lokal kjøring
+  13.12.2026. Prosjektet planlegger ingen betalte skykall. Stians valg av
+  `claude-haiku-5-5` fra 30.11.2026 er standardmodellen når en bruker selv
+  aktiverer Anthropic for «Forklar forskjellen». De implementerte tids- og
+  kallgrensene i FR-19 følges opp separat. Se [modelloppsettet](modelltilkobling.md).
 - Den responsive appen bruker DESIGN.md/EXPERIENCE.md fra SCRUM-47, med native
   kontroller, synlig fokus og eksplisitte demohandlinger.
 - Søket er avgrenset til ett målskift/en manglende plass og høyst én flytting.

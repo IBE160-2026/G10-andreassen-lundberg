@@ -58,6 +58,7 @@ export interface Alternative {
 export interface Basis { dataset_id: string; version: string; absences: Absence[] }
 export interface EvaluationInput extends Basis { target_shift_id: string; search_limit: 0 | 1; criteria: Criterion[] }
 export interface Evaluation extends EvaluationInput {
+  summary_explanation?: Explanation
   assessment_time: string; search_status: 'fullfort' | 'avbrutt' | 'utenfor_omfang'; message: string
   coverage: Coverage[]; alternatives: Alternative[]; combinations_examined: number; duration_ms: number
 }
@@ -124,3 +125,14 @@ export const compareDatasets = (previous_id: string, next_id: string) => request
 const sessionId = globalThis.crypto?.randomUUID?.() ?? `okt-${Date.now()}-${Math.random().toString(36).slice(2)}`
 export interface ExplanationResponse { mode: 'standard' | 'ki'; source: string; message: string; explanation: Explanation; reference_id: string | null }
 export const explain = (body: EvaluationInput, alternative_id: string) => request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId })
+
+export interface ContextExplanationResponse {
+  mode: 'standard' | 'model' | 'fallback'; source: string; message: string; explanation: Explanation
+}
+export const explainWeek = (basis: Basis) => request<ContextExplanationResponse>('/explain/week', { ...basis, session_id: sessionId })
+export function explainContext(result: Evaluation, alternative_id: string | null) {
+  const { dataset_id, version, absences, target_shift_id, search_limit, criteria } = result
+  return request<ContextExplanationResponse>('/explain/context', {
+    dataset_id, version, absences, target_shift_id, search_limit, criteria, alternative_id, session_id: sessionId,
+  })
+}

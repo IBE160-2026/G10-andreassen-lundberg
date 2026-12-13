@@ -9,6 +9,7 @@ from .api.routes import router
 from .config import Settings, get_settings
 from .data import DatasetLoadError, DatasetNotFoundError, DatasetRepository
 from .explain import get_explainer
+from .explain.service import ExplanationService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -16,6 +17,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="VaktMatch", version=__version__)
     app.state.repository = DatasetRepository(settings.data_dir)
     app.state.explainer = get_explainer(settings)
+    app.state.explanation_service = ExplanationService(settings)
 
     @app.exception_handler(DatasetNotFoundError)
     async def not_found(request: Request, error: DatasetNotFoundError):

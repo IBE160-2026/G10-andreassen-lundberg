@@ -30,6 +30,7 @@ export function DetailView({ data, detail, result, resultData, fresh, busy, extr
       <p className="meta">Forslag {detail.id} · {result?.dataset_id} / v{result?.version}</p>
       <div className="badges"><Badge status={detail.control_status} />
         <Badge prefix="Forslagets dekning" status={detail.complete ? 'Full' : 'delvis'} /></div>
+      {result?.search_status === 'avbrutt' && <p className="notice">{result.message}</p>}
       {!fresh && <p className="notice">Tidligere vurdering. Kjør ny vurdering før valg og tilbud.</p>}
 
       <section className="proposal"><h3>Forslag til plan · vaktlisten er uendret</h3>

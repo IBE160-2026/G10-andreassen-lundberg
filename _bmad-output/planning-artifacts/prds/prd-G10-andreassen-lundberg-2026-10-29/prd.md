@@ -357,7 +357,8 @@ med det øverst rangerte.
 - Testene kjører med en testmodus uten modellkall og uten nøkkel.
 - Handlingen er «Forklar forskjellen» fra demoscenarioet. Flere faste
   handlinger kan vurderes senere gjennom samme grensesnitt; de er ikke påkrevd
-  nå. Modellen er Anthropic `claude-haiku-5-5` (SCRUM-59, §9 spørsmål 3).
+  nå. Prosjektets valg om lokal modellkjøring og valgfri tilkobling er
+  dokumentert i §9, spørsmål 3 (SCRUM-59).
 - Avgrensning ved levering: Kontrollene er testet med en simulert modellklient.
   Ekte modellsvar fra API-et er ikke stikkprøvd (SCRUM-41).
 - Hvis det undersøkte alternativet allerede er øverst, skal teksten si dette
@@ -560,7 +561,7 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 | Nr. | Spørsmål | Ansvarlig | Tas opp igjen |
 |---|---|---|---|
 | 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? Omtrent 15. desember er muntlig utgangspunkt, med samtidig levering av applikasjon og rapport; dette er ikke en bekreftet frist. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Når faglærer svarer eller fristen publiseres skriftlig. |
-| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Lukket 13.12.26:** Anthropic `claude-haiku-5-5` (Stians valg 30.11.26), 10 s tidsavbrudd og høyst 20 kall per økt (FR-19). Odin har bekreftet modell og grenser. Ingen egen kostnadsgrense utover kvoten. | Odin (SCRUM-59) | Lukket. |
+| 3 | **Modellkjøring avklart 13.12.2026 av Odin.** Prosjektet bruker lokal modellkjøring. Gemma 3 12B er prøvd med Ollama for «Si mer». Claude Haiku 5.5 er et valgfritt oppsett for «Forklar forskjellen» for den som har egen Anthropic-tilkobling. Sensor kan kjøre demoen uten modell eller nøkkel. Prosjektet planlegger ingen betalte modellkall og trenger derfor ingen egen ramme for skybruk. Se [modelloppsettet](../../../../docs/modelltilkobling.md). | Odin (SCRUM-59) | Den særskilte bekreftelsen av de implementerte tids- og kallgrensene i FR-19 gjenstår. |
 | 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? **Lukket 13.12.26:** Som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere (A-6), slik V01 er modellert. Arbeid for andre arbeidsgivere er utenfor førsteversjonen. Bekreftet av Stian. | Stian (SCRUM-19) | Lukket. |
 | 5 | Hvilken type skiftleder skal scenarioet være troverdig for? **Lukket 13.12.26:** Skiftleder i en drift- eller vaktsentral, slik Fjordgløtt er modellert (§2). Stians valg. | Begge | Lukket. |
 

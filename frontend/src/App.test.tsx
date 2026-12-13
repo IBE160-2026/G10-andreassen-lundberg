@@ -212,6 +212,10 @@ test('avbrutt søk vises som ufullstendig med funnene som ble undersøkt', async
   // Meldingen står også i statusfeltet øverst; i resultatet er den markert som merknad.
   expect(screen.getAllByText('Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.').some(el => el.classList.contains('notice'))).toBe(true)
   expect(screen.getByRole('button', { name: /Undersøk A02/ })).toBeEnabled()
+  fireEvent.click(screen.getByRole('button', { name: /Undersøk A02/ }))
+  await screen.findByRole('heading', { name: 'Undersøk alternativ' })
+  expect(screen.getAllByText('Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.').some(el => el.classList.contains('notice'))).toBe(true)
+  expect(screen.getByRole('button', { name: 'Velg alternativ' })).toBeEnabled()
 })
 
 test('F7: valg uten tilbudssteg viser «aksept ikke simulert», ikke antatt aksept', async () => {
