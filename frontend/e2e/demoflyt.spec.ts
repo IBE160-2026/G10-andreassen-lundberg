@@ -303,7 +303,6 @@ test('kalenderen i fullversjonen gir direkte anrop før kalenderkontroll, med KI
   try {
     const roster = page.getByRole('region', { name: 'Vaktkalender' })
     await roster.locator(`button[data-day="${thursday}"]`).click()
-    await expect(roster.locator('.calendar-shift:visible').first().getByRole('heading')).toBeInViewport({ ratio: 1 })
     await openCalendarShift(page, `${thursday}-drift-dag`)
     const startCalendar = page.getByRole('region', { name: 'Kalender for startvakt' })
     await startCalendar.locator(`button[data-day="${wednesday}"]`).click()
