@@ -60,6 +60,9 @@ Den er likevel en funksjon utenfor PRD-ens Må- og Bør-liste, og PRD-en beskriv
 | B. Ta funksjonen ut av `main` | Fjerne `roster.py`, endepunktene, visningen og testene. | Dette er sletting av arbeid som allerede er integrert, så det må koordineres mellom prosjektadministratorene. Det gir mer arbeid og ny testrisiko nær fristen. |
 | C. Ingen endring | Ingen endring. | Sensor kan finne en funksjon som PRD-en ikke beskriver. README forklarer den kort, men sporet fra plan til kode er svakere. |
 
+**Beslutning 13.12.2026:** Stian valgte alternativ A. Turnusforslaget er
+beskrevet som et valgfritt demotillegg i PRD §7.2.
+
 ## Kilder
 
 - [PRD](../_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/prd.md) §2.2, §4.3 (FR-11), §6 og §7
