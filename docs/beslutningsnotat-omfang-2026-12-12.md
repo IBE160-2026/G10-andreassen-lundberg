@@ -27,6 +27,9 @@ Kontrollert grunnlag: `main` på `9aa856a`.
 | B. Endre kravet | FR-11 endres slik at avbrutt søk er senere arbeid, med begrunnelse ved kravet og et innslag i `.memlog.md`. `avbrutt` kan bli stående i kontrakten som reservert verdi, eller fjernes. | Ingen kodeendring er nødvendig. PRD og kode stemmer overens. Det må begrunnes hvorfor kravet tas ut, for eksempel at søkeomfanget er begrenset til grense 0–1. |
 | C. Beholde avviket | Ingen endring. Avviket står registrert i PRD og Jira. | Sensor ser et dokumentert, men åpent Må-krav. SCRUM-61 blir stående åpen. |
 
+**Beslutning 13.12.2026:** Stian valgte alternativ A. Avbruddet er bygd som en
+kombinasjonsgrense i `evaluate` (SCRUM-61), og FR-11 i PRD-en er oppdatert.
+
 ## 2. Turnusforslaget («Lag ukeplan»)
 
 **Dokumentert omfang:**

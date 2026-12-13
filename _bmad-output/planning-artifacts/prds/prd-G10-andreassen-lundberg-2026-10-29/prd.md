@@ -283,11 +283,13 @@ Systemet viser dekning, kontrollstatus og søkestatus separat.
   funnet innenfor valgt søkeomfang», uten påstand om at ingen løsning finnes.
 - Delvis dekning viser hvilken vakt som blir udekket (F3).
 - Avbrutt søk merkes som ufullstendig.
-- **Leveransestatus 09.12.2026:** Det siste punktet er ikke implementert. API-et og
-  grensesnittet kjenner statusen `avbrutt`, men søkemotoren har ingen
-  avbruddsgren og returnerer bare `fullfort` eller `utenfor_omfang`. Et avbrutt
-  søk kan derfor ikke oppstå eller vises i leveransen. Prioriteten er uendret;
-  avviket er registrert, ikke vedtatt som omfangsendring.
+- Søket stopper etter høyst 2000 undersøkte kombinasjoner og gir da status
+  `avbrutt` med det som er funnet. Grensen er et demovalg: det største
+  medfølgende datasettet bruker 113 kombinasjoner, så den nås bare med en
+  kunstig lav grense i testene.
+- **Leveransestatus 13.12.2026:** Implementert i SCRUM-61 etter Stians valg av
+  alternativ A i [beslutningsnotatet](../../../../docs/beslutningsnotat-omfang-2026-12-12.md).
+  Avviket som ble registrert 09.12.2026, er dermed lukket.
 
 ### 4.4 Sammenligning og prioritering
 

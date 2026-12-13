@@ -520,14 +520,35 @@ def rank_alternatives(alternatives, criteria):
     )
 
 
+# Øvre grense for antall kombinasjoner ett søk undersøker (FR-11, SCRUM-61).
+# Demovalg: det største medfølgende datasettet bruker 113 kombinasjoner med
+# grense 1, så grensen nås ikke i demoflyten. Den hindrer at et stort datasett
+# gir et søk uten slutt, og gir da status «avbrutt» med det som er funnet.
+MAX_COMBINATIONS = 2000
+
+
+class _SearchAborted(Exception):
+    pass
+
+
 def evaluate(
     dataset: Dataset,
     absences: list[Absence],
     target_shift_id: str,
     search_limit: int = 1,
     criteria: list[str] | None = None,
+    max_combinations: int = MAX_COMBINATIONS,
 ) -> dict:
     started = perf_counter()
+    examined = 0
+
+    def build(*args):
+        nonlocal examined
+        if examined >= max_combinations:
+            raise _SearchAborted
+        examined += 1
+        return build_alternative(*args)
+
     criteria = criteria or ["P1"]
     before = active_plan(dataset, absences)
     current = coverage(dataset, before)
@@ -562,105 +583,120 @@ def evaluate(
         )
         return response
     alternatives = []
-    for employee in dataset.employees:
-        if any(
-            a.employee_id == employee.id and a.shift_id == target.id for a in before
-        ) or absent_during(dataset, absences, employee.id, target):
-            continue
-        addition = Assignment(
-            id=f"proposal-{employee.id}-{target.id}", employee_id=employee.id, shift_id=target.id
-        )
-        alternatives.append(
-            build_alternative(dataset, absences, before, target.id, employee.id, [], [addition])
-        )
-    if search_limit == 1:
-        shifts = {s.id: s for s in dataset.shifts}
-        employees = {e.id: e for e in dataset.employees}
-        for assignment in before:
-            shift = shifts[assignment.shift_id]
-            if (
-                assignment.locked
-                or assignment.shift_id == target.id
-                or employees[assignment.employee_id].kind != "internal"
-                or utc(shift.start) <= utc(dataset.assessment_time)
-                or utc(shift.start) < utc(dataset.week_start)
-                or utc(shift.start) >= utc(dataset.week_end)
-                or any(
-                    a.employee_id == assignment.employee_id and a.shift_id == target.id
-                    for a in before
-                )
-                or absent_during(dataset, absences, assignment.employee_id, target)
-            ):
+    aborted = False
+    try:
+        for employee in dataset.employees:
+            if any(
+                a.employee_id == employee.id and a.shift_id == target.id for a in before
+            ) or absent_during(dataset, absences, employee.id, target):
                 continue
             addition = Assignment(
-                id=f"proposal-{assignment.employee_id}-{target.id}",
-                employee_id=assignment.employee_id,
+                id=f"proposal-{employee.id}-{target.id}",
+                employee_id=employee.id,
                 shift_id=target.id,
             )
-            complete_found = False
-            replacement_findings = []
-            for employee in dataset.employees:
+            alternatives.append(
+                build(dataset, absences, before, target.id, employee.id, [], [addition])
+            )
+        if search_limit == 1:
+            shifts = {s.id: s for s in dataset.shifts}
+            employees = {e.id: e for e in dataset.employees}
+            for assignment in before:
+                shift = shifts[assignment.shift_id]
                 if (
-                    employee.id == assignment.employee_id
-                    or any(a.employee_id == employee.id and a.shift_id == shift.id for a in before)
-                    or absent_during(dataset, absences, employee.id, shift)
+                    assignment.locked
+                    or assignment.shift_id == target.id
+                    or employees[assignment.employee_id].kind != "internal"
+                    or utc(shift.start) <= utc(dataset.assessment_time)
+                    or utc(shift.start) < utc(dataset.week_start)
+                    or utc(shift.start) >= utc(dataset.week_end)
+                    or any(
+                        a.employee_id == assignment.employee_id and a.shift_id == target.id
+                        for a in before
+                    )
+                    or absent_during(dataset, absences, assignment.employee_id, target)
                 ):
                     continue
-                replacement = Assignment(
-                    id=f"proposal-{employee.id}-{shift.id}",
-                    employee_id=employee.id,
-                    shift_id=shift.id,
+                addition = Assignment(
+                    id=f"proposal-{assignment.employee_id}-{target.id}",
+                    employee_id=assignment.employee_id,
+                    shift_id=target.id,
                 )
-                alternative = build_alternative(
+                complete_found = False
+                replacement_findings = []
+                for employee in dataset.employees:
+                    if (
+                        employee.id == assignment.employee_id
+                        or any(
+                            a.employee_id == employee.id and a.shift_id == shift.id for a in before
+                        )
+                        or absent_during(dataset, absences, employee.id, shift)
+                    ):
+                        continue
+                    replacement = Assignment(
+                        id=f"proposal-{employee.id}-{shift.id}",
+                        employee_id=employee.id,
+                        shift_id=shift.id,
+                    )
+                    alternative = build(
+                        dataset,
+                        absences,
+                        before,
+                        target.id,
+                        assignment.employee_id,
+                        [assignment],
+                        [addition, replacement],
+                    )
+                    complete_found |= alternative["selectable"]
+                    alternatives.append(alternative)
+                    replacement_control = next(
+                        c for c in alternative["consequences"] if c["employee_id"] == employee.id
+                    )
+                    replacement_findings.append(
+                        {
+                            "employee_id": employee.id,
+                            "control_status": replacement_control["control_status"],
+                            "findings": [
+                                f"{r['rule']}: {r['status']} · {r['value']}. {r['explanation']}"
+                                for r in replacement_control["rules"]
+                                if r["status"] != "bestatt"
+                            ],
+                        }
+                    )
+                partial = build(
                     dataset,
                     absences,
                     before,
                     target.id,
                     assignment.employee_id,
                     [assignment],
-                    [addition, replacement],
+                    [addition],
                 )
-                complete_found |= alternative["selectable"]
-                alternatives.append(alternative)
-                replacement_control = next(
-                    c for c in alternative["consequences"] if c["employee_id"] == employee.id
-                )
-                replacement_findings.append(
-                    {
-                        "employee_id": employee.id,
-                        "control_status": replacement_control["control_status"],
-                        "findings": [
-                            f"{r['rule']}: {r['status']} · {r['value']}. {r['explanation']}"
-                            for r in replacement_control["rules"]
-                            if r["status"] != "bestatt"
-                        ],
-                    }
-                )
-            partial = build_alternative(
-                dataset,
-                absences,
-                before,
-                target.id,
-                assignment.employee_id,
-                [assignment],
-                [addition],
-            )
-            if partial["complete"] or not complete_found:
-                partial["coverage_reason"] = (
-                    ""
-                    if partial["complete"]
-                    else (
-                        f"Ingen komplett, bestått kombinasjon bekrefter dekning av {shift.id}. "
-                        "Se de konkrete erstatningskontrollene; "
-                        "kjent brudd har forrang for mangler."
+                if partial["complete"] or not complete_found:
+                    partial["coverage_reason"] = (
+                        ""
+                        if partial["complete"]
+                        else (
+                            f"Ingen komplett, bestått kombinasjon bekrefter dekning av {shift.id}. "
+                            "Se de konkrete erstatningskontrollene; "
+                            "kjent brudd har forrang for mangler."
+                        )
                     )
-                )
-                partial["replacement_findings"] = replacement_findings
-                alternatives.append(partial)
-    response["combinations_examined"] = len(alternatives)
+                    partial["replacement_findings"] = replacement_findings
+                    alternatives.append(partial)
+    except _SearchAborted:
+        aborted = True
+    response["combinations_examined"] = examined
     alternatives = list({a["id"]: a for a in alternatives}.values())
     response["alternatives"] = rank_alternatives(alternatives, criteria)
-    if not any(a["selectable"] for a in alternatives):
+    if aborted:
+        response["search_status"] = "avbrutt"
+        response["message"] = (
+            f"Søket ble avbrutt etter {examined} kombinasjoner. Resultatet er ufullstendig: "
+            "rangeringen gjelder bare alternativene som ble undersøkt, "
+            "og bedre alternativer kan finnes."
+        )
+    elif not any(a["selectable"] for a in alternatives):
         response["message"] = "Ingen kontrollerte alternativer funnet innenfor valgt søkeomfang."
     response["duration_ms"] = round((perf_counter() - started) * 1000, 3)
     return response
