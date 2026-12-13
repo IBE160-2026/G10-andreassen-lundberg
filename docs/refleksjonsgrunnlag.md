@@ -9,8 +9,8 @@
 > skrive selv. Kontroller tall og datoer mot kildene før de brukes.
 
 Krav fra malen: gruppebesvarelse på 3 000–5 000 ord, med en personlig
-refleksjon for hvert medlem. Den leveres samtidig med applikasjonen, omtrent
-15.12.2026. Fristen er gitt muntlig og ikke bekreftet skriftlig (SCRUM-49).
+refleksjon for hvert medlem. Den leveres samtidig med applikasjonen,
+15.12.2026 kl. 15:00. Fristen er bekreftet skriftlig (SCRUM-49).
 [Disposisjonen](refleksjonsrapport-disposisjon.md) foreslår seksjoner og ordtall.
 
 ## Tidslinje

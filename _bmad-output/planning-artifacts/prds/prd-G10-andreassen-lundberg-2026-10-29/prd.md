@@ -559,7 +559,7 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 
 | Nr. | Spørsmål | Ansvarlig | Tas opp igjen |
 |---|---|---|---|
-| 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? Omtrent 15. desember er muntlig utgangspunkt, med samtidig levering av applikasjon og rapport; dette er ikke en bekreftet frist. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Når faglærer svarer eller fristen publiseres skriftlig. |
+| 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? **Lukket 13.12.26:** Fristen for både applikasjonen og refleksjonsrapporten er 15. desember 2026 kl. 15:00, bekreftet skriftlig. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Lukket. |
 | 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Lukket 13.12.26:** Anthropic `claude-haiku-5-5` (Stians valg 30.11.26), 10 s tidsavbrudd og høyst 20 kall per økt (FR-19). Odin har bekreftet modell og grenser. Ingen egen kostnadsgrense utover kvoten. | Odin (SCRUM-59) | Lukket. |
 | 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? **Lukket 13.12.26:** Som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere (A-6), slik V01 er modellert. Arbeid for andre arbeidsgivere er utenfor førsteversjonen. Bekreftet av Stian. | Stian (SCRUM-19) | Lukket. |
 | 5 | Hvilken type skiftleder skal scenarioet være troverdig for? **Lukket 13.12.26:** Skiftleder i en drift- eller vaktsentral, slik Fjordgløtt er modellert (§2). Stians valg. | Begge | Lukket. |
