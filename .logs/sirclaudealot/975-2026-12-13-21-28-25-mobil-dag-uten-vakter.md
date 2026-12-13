@@ -20,3 +20,18 @@ Rette den tomme morgenvisningen på mobil. På dager uten Fjordgløtt-vakter (f.
 
 ### Åpne punkter
 - Ingen nye.
+
+## 2026-12-13 kl. 23:47 — SirClaudealot
+
+### Oppgave
+Gjør bemanningsteksten i mobilvisningen klar for publisering på main.
+
+### Plan
+- Tilpass rettelsen til mobilvisningen på main og kontroller både dagens dato og demodagen.
+- Kjør prosjektets kontrollpakke på endringen.
+
+### Resultat
+Commit `f59e9dc` legger til en synlig overskrift i [mobilvisningen](../../frontend/src/MorningApp.tsx). Overskriften gir seksjonen sitt tilgjengelige navn og bruker samme datostyrte tekst som menyen. Alle ti steg i `npm run sjekk` besto, inkludert 114 backendtester, 32 frontendtester og 37 nettlesertester.
+
+### Åpne punkter
+Ingen.
