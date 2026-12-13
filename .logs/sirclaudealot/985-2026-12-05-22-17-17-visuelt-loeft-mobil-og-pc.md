@@ -47,3 +47,18 @@ har sammenlignings- og testgrunnlaget.
 ### Åpne punkter
 
 Videre utprøving på fysisk telefon følger det eksisterende punktet i issues.md.
+
+## 2026-12-13 kl. 23:58 — SirClaudealot
+
+### Oppgave
+Forbered hele frontend-løftet til publisering på main.
+
+### Plan
+- Samle den lokale frontenden fra `G10-vaktmatch-ui` og avstem den mot den eldre frontendfinpussen.
+- Kjør prosjektkontrollene og åpne produksjonsbygget i Chrome.
+
+### Resultat
+`8bca973` samler 24 frontendfiler med toppfelt, vaktkalender, mobilflyt, kandidatkort, søkedialoger og nedlasting av bemanningskontroll. Den eldre finpussens kalendertekst, pekerrespons ved udekket vakt og markering i tvungne farger er med. Den synlige bemanningsoverskriften gir også seksjonen navn for skjermlesere. `d7d6c07` fjerner en antakelse om kalenderens plassering i et 600 piksler høyt vindu. Alle 114 backendtester, 32 frontendtester og 40 nettlesertester besto, sammen med lint og bygg. Ukesoversikten og mobilmenyen ble kontrollert i [den lokale forhåndsvisningen](http://localhost:8012/).
+
+### Åpne punkter
+Ingen nye.
