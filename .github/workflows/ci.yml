@@ -74,7 +74,8 @@ jobs:
         run: |
           npm run demo > demo.log 2>&1 &
           demo_pid=$!
-          trap 'kill "$demo_pid" 2>/dev/null || true' EXIT
+          # npm starter uvicorn via uv; stopp også den, ellers holder den uv-mellomlageret låst i opprydningen.
+          trap 'kill "$demo_pid" 2>/dev/null || true; pkill -f "uvicorn vaktmatch.main:app" || true' EXIT
           for i in $(seq 1 120); do
             if curl -fs http://127.0.0.1:8000/api/health > health.json; then
               break
