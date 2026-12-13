@@ -28,7 +28,7 @@ const steps = [
   ['Frontend: lint (oxlint)', frontend, 'npm run lint'],
   ['Frontend: tester (vitest)', frontend, 'npm test'],
   ['Frontend: typesjekk og bygg', frontend, 'npm run build'],
-  ['Nettleser for e2e (Playwright)', frontend, 'npm exec --no -- playwright install chromium'],
+  ['Nettleser for e2e (Playwright)', frontend, 'npm run e2e:install'],
   ['Nettlesertester (Playwright e2e)', frontend, 'npm run e2e', 'ports'],
 ]
 

@@ -34,6 +34,7 @@ export interface Dataset {
   dataset: DatasetInfo; assessment_time: string; week_start: string; week_end: string
   coverage_start: string; coverage_end: string; employees: Employee[]; shifts: Shift[]
   assignments: Assignment[]; coverage: Coverage[]; current_controls: Consequence[]
+  direct_replacement_gaps?: Absence[]
 }
 export interface CostAssignment {
   employee_id: string; shift_id: string; amount: DecimalValue | null; missing: string[]
@@ -58,6 +59,7 @@ export interface Alternative {
 export interface Basis { dataset_id: string; version: string; absences: Absence[] }
 export interface EvaluationInput extends Basis { target_shift_id: string; search_limit: 0 | 1; criteria: Criterion[] }
 export interface Evaluation extends EvaluationInput {
+  summary_explanation?: Explanation
   assessment_time: string; search_status: 'fullfort' | 'avbrutt' | 'utenfor_omfang'; message: string
   coverage: Coverage[]; alternatives: Alternative[]; combinations_examined: number; duration_ms: number
 }
@@ -116,11 +118,22 @@ export const fetchDatasets = (signal?: AbortSignal) => request<DatasetInfo[]>('/
 export const fetchDataset = (id: string, signal?: AbortSignal) => request<Dataset>(`/datasets/${encodeURIComponent(id)}/state`, undefined, signal)
 export const generateWeek = (id: string, version: string) => request<Dataset>(`/datasets/${encodeURIComponent(id)}/generate`, { version })
 export const refreshState = (basis: Basis) => request<Dataset>('/state', basis)
-export const simulateAbsence = (basis: Basis, absence: Absence) => request<Basis & { coverage: Coverage[]; message: string }>('/absences/simulate', { ...basis, absence })
+export const simulateAbsence = (basis: Basis, absence: Absence) => request<Basis & { coverage: Coverage[]; message: string; direct_replacement_gaps?: Absence[] }>('/absences/simulate', { ...basis, absence })
 export const previewAbsence = (basis: Basis, employee_id: string, start_shift_id: string, calendar_days: number, signal?: AbortSignal) => request<Interval & { affected: { shift: Shift; eligible: boolean; limitation: string }[] }>('/absences/preview', { ...basis, employee_id, start_shift_id, calendar_days }, signal)
 export const evaluate = (body: EvaluationInput) => request<Evaluation>('/evaluate', body)
 export const compareDatasets = (previous_id: string, next_id: string) => request<DatasetComparison>('/datasets/compare', { previous_id, next_id })
 // Én id per fane. Backend bruker den bare til å telle KI-kall (høyst 20 per økt).
 const sessionId = globalThis.crypto?.randomUUID?.() ?? `okt-${Date.now()}-${Math.random().toString(36).slice(2)}`
 export interface ExplanationResponse { mode: 'standard' | 'ki'; source: string; message: string; explanation: Explanation; reference_id: string | null }
-export const explain = (body: EvaluationInput, alternative_id: string) => request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId })
+export const explain = (body: EvaluationInput, alternative_id: string, signal?: AbortSignal) =>
+  request<ExplanationResponse>('/explain', { ...body, alternative_id, session_id: sessionId }, signal)
+export interface ContextExplanationResponse {
+  mode: 'standard' | 'model' | 'fallback'; source: string; message: string; explanation: Explanation
+}
+export const explainWeek = (basis: Basis) => request<ContextExplanationResponse>('/explain/week', { ...basis, session_id: sessionId })
+export function explainContext(result: Evaluation, alternative_id: string | null) {
+  const { dataset_id, version, absences, target_shift_id, search_limit, criteria } = result
+  return request<ContextExplanationResponse>('/explain/context', {
+    dataset_id, version, absences, target_shift_id, search_limit, criteria, alternative_id, session_id: sessionId,
+  })
+}

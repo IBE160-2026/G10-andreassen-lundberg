@@ -27,7 +27,7 @@ export function personNamer(people: { id: string; name: string }[] | undefined):
 }
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Handlingen feilet. Prøv igjen.'
 
-/** Første framtidige, ikke-fraværende uke-5-vakt for den ansatte, eller tom streng. */
+/** Første framtidige, ikke-fraværende vakt i demouka for den ansatte, eller tom streng. */
 export function nextShift(data: api.Dataset, employee: string): string {
   const assigned = new Set(data.assignments.filter(a => a.employee_id === employee && !a.absent).map(a => a.shift_id))
   return data.shifts.filter(s => assigned.has(s.id) && new Date(s.start) >= new Date(data.week_start) &&

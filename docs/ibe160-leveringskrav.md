@@ -21,10 +21,10 @@ brukt som bekreftende kilde.
 | Visuelt uttrykk | Vurderes under design og brukeropplevelse med 10 % av del 1, tilsvarende 7 % av samlet karakter. | Bekreftet i sensorveiledningen. |
 | Forberedelse til PRD 29. oktober | Relevant research og research-/brainstorming-temaer forberedes før torsdag. PRD-en trenger ikke være ferdig på forhånd. | Kunngjøring fra Istvan Hadhazi 26.10.26 kl. 20.27, gjengitt i prosjektsamtalen; ikke ny direkte Canvas-kontroll. |
 | BMAD og arbeidslogg | Faglærer Bård har ifølge Odin sagt at BMAD-bruk har stor betydning for å bestå: uten BMAD-oppfølging gis ingen karakter. Han har også sagt at gruppen må ha en logg som viser hvordan det er arbeidet med prosjektet, og at den er viktig for karakteren. | Odin gjengav dette 28.10.2026 fra opptak i Panopto; transkripsjon limt inn samme dag bekrefter det (muntlig, ikke skriftlig Canvas-tekst). Se [tillegget under](#bmad-og-arbeidslogg). |
-| Nøkler for å kjøre appen | Faglærer Bård har ifølge Odin sagt at gruppen må dokumentere hvilke API-nøkler og lignende som trengs for å kjøre applikasjonen, slik at sensor vet hva som eventuelt må skaffes. Selve nøklene skal ikke publiseres. Kravet samsvarer med sensorveiledningens punkt om nødvendige miljøvariabler og `.env.example`. | Odin gjengav beskjeden i prosjektøkten 09.12.2026 (muntlig, ikke skriftlig Canvas-tekst). Dokumentert i [README – Nøkler og miljøvariabler](../README.md#nøkler-og-miljøvariabler): ingen nøkkel trengs; den eneste valgfrie hemmeligheten er en Anthropic API-nøkkel for KI-forklaringen. |
+| Nøkler for å kjøre appen | Faglærer Bård har ifølge Odin sagt at gruppen må dokumentere hvilke API-nøkler og lignende som trengs for å kjøre applikasjonen, slik at sensor vet hva som eventuelt må skaffes. Selve nøklene skal ikke publiseres. Kravet samsvarer med sensorveiledningens punkt om nødvendige miljøvariabler og `.env.example`. | Odin gjengav beskjeden i prosjektøkten 09.12.2026 (muntlig, ikke skriftlig Canvas-tekst). Demoflyten kan kjøres uten nøkkel. Eventuelle nøkler til modelltjenester er dokumentert i [README – Nøkler og miljøvariabler](../README.md#nøkler-og-miljøvariabler). |
 
-De tre åpne punktene gjør at [SCRUM-49](https://stiodi.atlassian.net/browse/SCRUM-49)
-ikke kan regnes som ferdig selv om øvrige krav nå er samlet her.
+Odin besluttet 05.12.2026 at [SCRUM-49](https://stiodi.atlassian.net/browse/SCRUM-49)
+utgår fra oppfølgingen før prosjektleveransen. Se [avgrensningen](#åpne-avklaringer).
 
 ## Forberedelse til PRD torsdag 29. oktober
 
@@ -39,7 +39,6 @@ Kilde: kunngjøringens tekst gjengitt i prosjektsamtalen 26.10.2026. Direkte
 kunngjøringslenke er ikke oppgitt, og dette tillegget er ikke en ny kontroll av
 Canvas. Torsdag viser til 29.10.2026. Beskjeden gir en forberedelse til
 undervisningen, ikke en ny sluttfrist for prosjektkode eller refleksjonsrapport.
-De åpne spørsmålene i SCRUM-49 er dermed fortsatt åpne.
 
 [PRD-forberedelsene](prd-forberedelser.md) samler eksisterende prosjektgrunnlag
 og foreslåtte research-/brainstorming-temaer til gjennomgang i SCRUM-46.
@@ -223,9 +222,8 @@ Kilde: [Sensorveiledning del 1 i Canvas](https://himolde.instructure.com/courses
 
 Canvas-modulen «Prosjektoppgaven» ble kontrollert 22.10.2026. Den publiserte
 sensorveiledningen gjelder bare del 1, og modulen inneholder ingen overordnet
-sensorveiledning eller egen sensorveiledning for del 2. Følgende må derfor
-besvares skriftlig av faglærer eller i en senere offisiell publisering før
-prosjektplanen kan låses helt:
+sensorveiledning eller egen sensorveiledning for del 2. Tre spørsmål står
+fortsatt uten skriftlig avklaring i prosjektgrunnlaget:
 
 1. Hva er innleveringsfristen for prosjektkode og refleksjonsrapport høsten
    2026, og hvor skal refleksjonsrapporten leveres? **Fristen er besvart
@@ -236,6 +234,7 @@ prosjektplanen kan låses helt:
 3. Er faglærers beskjed om at gruppen kan gå videre den formelle registreringen
    av godkjent product brief, eller finnes det en separat godkjenningsstatus?
 
-**Neste handling:** Odin følger opp de tre spørsmålene skriftlig med faglærer.
-SCRUM-49 beholdes i `To Do` til svaret er registrert i Jira og dette dokumentet
-er oppdatert.
+**Prosjektbeslutning 05.12.2026.** Odin ba i prosjektøkten om å gå videre med
+ferdigstillingen uten å følge opp de tre spørsmålene. Avgrensningen gjelder
+prosjektets oppfølging. Opplysningene over beskriver fortsatt hva de tilgjengelige
+kurskildene bekrefter.

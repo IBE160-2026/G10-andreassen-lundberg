@@ -254,6 +254,7 @@ Produktinnholdet er endret. Ingen funksjonsvise tidsanslag er dokumentert.
 | ID | Hva endres, fra og til? | Enkel begrunnelse | Grunnlag og status |
 |---|---|---|---|
 | E36 | Metadata går fra `draft` (30.10.26) til `final` (13.12.26). Statusavsnittet går fra «språkmodell avklares videre» til valgt modell `claude-haiku-5-5`. «Gjenstår å avklare» erstattes av «Avklart ved levering», som sier hva som er implementert, hva som er Bør og ikke bygd, og hva som fortsatt er senere arbeid. | Briefen skal vise tilstanden ved levering og ikke åpne punkter som er løst. | Stian ba 13.12.26 om endelig status. Modellvalget er Stians (30.11.26), og Odin har bekreftet det ifølge Stian. Teksten er Claude Codes oppsummering av repoet. Problem, løsning, suksesskriterier og omfang er uendret. |
+| E37 | Statusavsnittets setning om språkmodell går fra «Språkmodellen er Anthropic `claude-haiku-5-5`» (E36) til at prosjektet bruker lokal modellkjøring, med `claude-haiku-5-5` som valgfritt oppsett for «Forklar forskjellen». | Briefen skal stemme med PRD §9 spørsmål 3 slik Odin avklarte modellkjøringen 13.12.26. Bekreftelsen av grensene 10 s og 20 kall i FR-19 står fortsatt åpen. | Odins avklaring 13.12.26 på egen gren, bekreftet av Odin ved flettingen samme dag. Retter opplysningen i E36 om at Odin hadde bekreftet modell og grenser; E36 beholdes. Ført inn av Claude. Problem, løsning, suksesskriterier og omfang er uendret. |
 
 ## Se alle tekstendringer
 
@@ -280,9 +281,9 @@ Legg til et nytt datert innslag med neste ID og følgende innhold:
 
 | ID | Hva endres, fra og til? | Hvorfor? | Grunnlag og status |
 |---|---|---|---|
-| E37 | Berørt del og kort før/etter-beskrivelse. | Én eller to enkle setninger. | Hvem ga innspillet, kilde og om det er forslag, arbeidsretning eller felles beslutning. |
+| E38 | Berørt del og kort før/etter-beskrivelse. | Én eller to enkle setninger. | Hvem ga innspillet, kilde og om det er forslag, arbeidsretning eller felles beslutning. |
 
-E37-raden er en mal, ikke et tatt valg. Rene språk- og lenkerettelser kan samles
+E38-raden er en mal, ikke et tatt valg. Rene språk- og lenkerettelser kan samles
 i ett innslag med beskjed om at produktinnholdet er uendret. Et omgjort valg får
 et nytt innslag som viser til det gamle. Ikke skriv om tidligere begrunnelser
 slik at de fremstår som kjent da valget ble tatt. Bruk «begrunnelse ikke dokumentert»

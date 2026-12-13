@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { Absence, Dataset, Shift } from './api'
-import { addDays, dateRange, daysBetween, fullDay, lastCoveredDay, localDay, midnight, shiftDescription, shiftTime, shortDate, visibleShiftIds, weekday, weekOf } from './calendarDates'
+import { addDays, dateRange, daysBetween, fullDay, lastCoveredDay, localDay, midnight, shiftDescription, shiftTime, visibleShiftIds, weekday, weekOf } from './calendarDates'
 
 export interface CalendarEntry {
   shift: Shift
@@ -8,10 +8,11 @@ export interface CalendarEntry {
   openPlaces?: number
 }
 
-export default function WeekCalendar({ label, anchor, focusDay, entries, bounds, endDay, renderShift }: {
+export default function WeekCalendar({ label, anchor, focusDay, today, entries, bounds, endDay, renderShift }: {
   label: string
   anchor: string
   focusDay: string
+  today: string
   entries: CalendarEntry[]
   bounds?: { first: string; last: string }
   endDay?: string
@@ -31,6 +32,11 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
     shifts.push(entry)
     shiftsByDay.set(key, shifts)
   }
+  const calendarDays = days.map(key => {
+    const shifts = shiftsByDay.get(key) ?? []
+    const open = shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0)
+    return { key, date: midnight(key), shifts, open }
+  })
 
   function changeWeek(offset: number) {
     const nextWeek = addDays(week, offset * 7)
@@ -47,37 +53,35 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
       </div>}
     </div>
     <div className="calendar-day-picker" role="group" aria-label="Velg dag i uka">
-      {days.map(key => {
-        const date = midnight(key)
-        const shifts = shiftsByDay.get(key) ?? []
-        const open = shifts.reduce((count, entry) => count + (entry.openPlaces ?? 0), 0)
-        return <button key={key} type="button" aria-pressed={day === key} aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
+      {calendarDays.map(({ key, date, shifts, open }) =>
+        <button key={key} type="button" aria-pressed={day === key} aria-current={key === today ? 'date' : undefined}
+          aria-controls={`${id}-${key}`} aria-describedby={`${id}-${key}-count`}
           data-day={key} data-open-places={open > 0} onClick={() => setSelection({ focus: focusDay, week, day: key })}>
           <span>{weekday.format(date).replace('.', '')}</span><strong>{date.getUTCDate()}</strong>
           <small aria-hidden="true">{shifts.length || '–'}{open > 0 && <b className="calendar-warning">!</b>}</small>
           <span hidden id={`${id}-${key}-count`}>{fullDay.format(date)}, {shifts.length} {shifts.length === 1 ? 'vakt' : 'vakter'}{open > 0 && `, ${open} udekket`}</span>
-        </button>
-      })}
+          {key === today && <span className="calendar-today-label">I dag</span>}
+        </button>)}
     </div>
     <div className="calendar-grid">
-      {days.map(key => {
-        const date = midnight(key)
-        const shifts = shiftsByDay.get(key) ?? []
-        return <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
-          <h3><span>{weekday.format(date).replace('.', '')}</span><time dateTime={key}>{shortDate.format(date)}</time></h3>
+      {calendarDays.map(({ key, date, shifts, open }) =>
+        <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
+          <h3>{key === today && 'I dag · '}<time dateTime={key}>{fullDay.format(date)}</time></h3>
+          {open > 0 && <p className="calendar-day-gap">{open} {open === 1 ? 'udekket plass' : 'udekkede plasser'}</p>}
           {shifts.length ? shifts.map(({ shift }) => renderShift(shift, key)) : <p className="calendar-empty">Ingen vakter</p>}
-        </section>
-      })}
+        </section>)}
     </div>
   </section>
 }
 
-export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAbsence, onCompare }: {
+export function RosterCalendar({ data, today, absences, name, busy, activeShiftId, activeShiftStatus, onAbsence, onCompare }: {
   data: Dataset
+  today: string
   absences: Absence[]
   name: (id: string) => string
   busy: boolean
   activeShiftId: string
+  activeShiftStatus?: string
   onAbsence: (shift: Shift) => void
   onCompare: (shift: Shift) => void
 }) {
@@ -95,8 +99,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
     })
 
   const focused = entries.find(entry => entry.shift.id === activeShiftId) ?? entries.find(entry => entry.openPlaces)
-  const focusDay = focused?.day ?? localDay(focused?.shift.start ?? data.assessment_time)
-  return <WeekCalendar label="Vaktkalender" anchor={anchor} endDay={endDay} focusDay={focusDay} entries={entries} renderShift={(shift, day) => {
+  const focusDay = focused?.day ?? (today >= anchor && today <= endDay ? today : localDay(data.assessment_time))
+  return <WeekCalendar label="Vaktkalender" anchor={anchor} endDay={endDay} focusDay={focusDay} today={today} entries={entries} renderShift={(shift, day) => {
     const row = coverage.get(shift.id)!
     const assignments = data.assignments.filter(item => item.shift_id === shift.id)
     const isAbsent = (item: typeof assignments[number]) => item.absent || absences.some(
@@ -109,7 +113,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
     const idLabel = shownIds.has(shift.id) ? shift.id : ''
     const description = [shiftDescription(shift), idLabel].filter(Boolean).join(' · ')
     const compare = row.uncovered === 1 || (row.uncovered === 0 && assignments.some(isAbsent))
-    const compareLabel = row.uncovered ? 'Finn alternativer' : 'Se vurdering'
+    const outcome = actionable && shift.id === activeShiftId ? activeShiftStatus : undefined
+    const compareLabel = outcome ? 'Si mer om fraværet' : row.uncovered ? 'Finn alternativer' : 'Se vurdering'
     return <article className={`calendar-shift${row.uncovered ? ' calendar-gap' : ''}`} key={shift.id} data-shift-id={shift.id} data-continues={continued}>
       <time dateTime={shift.start}>{shiftTime(shift)}</time>
       <h4>{shift.required_skill}{idLabel && ` · ${idLabel}`}</h4>
@@ -119,7 +124,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
         {row.assigned.map(person => <li key={person}>{name(person)}<small>{assignments.find(a => a.employee_id === person)?.locked ? 'Låst tildeling' : 'Ulåst tildeling'}</small></li>)}
         {assignments.filter(isAbsent).map(a => <li className="calendar-absent" key={a.id}>{name(a.employee_id)}<small>Fravær · {a.locked ? 'låst tildeling' : 'ulåst tildeling'}</small></li>)}
       </ul>
-      {actionable && compare && <button type="button" className="secondary" disabled={busy}
+      {outcome && <p className="calendar-outcome">{outcome}</p>}
+      {actionable && (compare || outcome) && <button type="button" className="secondary" disabled={busy}
         aria-label={`${compareLabel} for ${description}`} onClick={() => onCompare(shift)}>{compareLabel}</button>}
       {actionable && row.assigned.length > 0 && <button type="button" className="secondary" disabled={busy}
         aria-label={`Åpne fravær for vakten ${description}`} onClick={() => onAbsence(shift)}>Åpne fravær</button>}

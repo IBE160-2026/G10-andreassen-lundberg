@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from ..data.schema import Absence, Dataset, DatasetInfo, Interval, Shift
 
@@ -43,6 +43,15 @@ class EvaluationRequest(Basis):
 class ExplanationRequest(EvaluationRequest):
     alternative_id: str
     # Nettleserøkten; brukes bare til å telle KI-kall (høyst 20 per økt).
+    session_id: str | None = Field(default=None, max_length=64)
+
+
+class WeekExplanationRequest(Basis):
+    session_id: str | None = Field(default=None, max_length=64)
+
+
+class ContextExplanationRequest(EvaluationRequest):
+    alternative_id: str | None = None
     session_id: str | None = Field(default=None, max_length=64)
 
 
@@ -182,10 +191,22 @@ class EvaluationResponse(EvaluationRequest):
     alternatives: list[AlternativeResult]
     combinations_examined: int
     duration_ms: float
+    summary_explanation: ExplanationResult
 
 
-class AbsenceResponse(Basis):
+class CoverageResponse(BaseModel):
     coverage: list[CoverageResult]
+    direct_replacement_gaps: list[Absence] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_coverage(self, serialize):
+        result = serialize(self)
+        if self.direct_replacement_gaps is None:
+            result.pop("direct_replacement_gaps", None)
+        return result
+
+
+class AbsenceResponse(Basis, CoverageResponse):
     message: str
 
 
@@ -226,6 +247,14 @@ class ExplanationResponse(BaseModel):
     reference_id: str | None
 
 
-class StateResponse(Dataset):
-    coverage: list[CoverageResult]
+class ContextExplanationResponse(BaseModel):
+    mode: Literal["standard", "model", "fallback"]
+    source: str
+    message: str
+    explanation: ExplanationResult
+    reference_id: str | None
+    duration_ms: float
+
+
+class StateResponse(Dataset, CoverageResponse):
     current_controls: list[PersonResult]

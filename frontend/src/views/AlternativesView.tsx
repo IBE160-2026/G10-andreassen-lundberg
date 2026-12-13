@@ -1,10 +1,12 @@
 import type * as api from '../api'
+import { explainContext } from '../api'
 import { shiftDescription } from '../calendarDates'
 import { AlternativeCard } from '../components/AlternativeCard'
 import { Badge } from '../components/Badge'
+import { ContextExplanation } from '../components/ContextExplanation'
 import { InlineStatus } from '../components/InlineStatus'
 import { number } from '../format'
-import type { Selection } from '../session'
+import { basisKey, type Selection } from '../session'
 
 interface Props {
   activeTarget: string
@@ -18,6 +20,8 @@ interface Props {
   quickResult: boolean
   target: api.Shift | undefined
   directCall: { alternative: api.Alternative; record?: Selection } | undefined
+  showExplanation: boolean
+  morningStatus?: string
   name: (id: string) => string
   /** «Navn (ID)» for alternativkortene. */
   label: (id: string) => string
@@ -34,26 +38,31 @@ interface Props {
   searchStatus: { text: string; error: boolean } | null
 }
 
-function CallCard({ target, directCall, name, busy, onCall, onCallResponse }: Pick<Props, 'name' | 'busy' | 'onCall' | 'onCallResponse'> & {
+function CallCard({ target, directCall, name, busy, onCall, onCallResponse, explanation }: Pick<Props, 'name' | 'busy' | 'onCall' | 'onCallResponse'> & {
   target: api.Shift
   directCall: NonNullable<Props['directCall']>
+  explanation: React.ReactNode
 }) {
   const { alternative, record } = directCall
   const candidate = name(alternative.candidate_id)
   return <article className="card call-card" aria-labelledby="direct-candidate">
-    <h2 id="direct-candidate">{candidate}</h2>
-    <p>{shiftDescription(target)}</p>
-    <Badge status={alternative.control_status} />
-    <button id="direct-contact-action" className="call-now" disabled={busy}
+    <div className="call-heading">
+      <div><p className="call-shift" id="direct-shift">{shiftDescription(target)}</p><h2 id="direct-candidate">{candidate}</h2></div>
+      <Badge status={alternative.control_status} />
+    </div>
+    <button id="direct-contact-action" className="call-now" aria-describedby="direct-candidate direct-shift direct-contact-status" disabled={busy}
       onClick={() => record?.sent ? onCallResponse(record.key) : onCall(alternative)}>
       {record?.sent ? 'Registrer svar' : 'Ring nå'}
     </button>
-    {record?.sent
-      ? <p aria-live="polite">{record.contact === 'call' ? 'Anrop' : 'Tilbud'} til {candidate} simulert. {record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}</p>
-      : <p className="meta">Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.</p>}
-    <h3>Hvorfor {candidate}?</h3>
-    <p>{alternative.explanation.short_answer}</p>
-    {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    <p id="direct-contact-status" aria-live="polite" className={record?.sent ? undefined : 'meta'}>
+      {record?.sent
+        ? `${record.contact === 'call' ? 'Anrop' : 'Tilbud'} til ${candidate} simulert. ${record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}`
+        : 'Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.'}
+    </p>
+    <div className="call-reason">
+      {explanation}
+      {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    </div>
   </article>
 }
 
@@ -64,13 +73,21 @@ export function AlternativesView(props: Props) {
   const ranked = result?.alternatives.filter(a => a.rank !== null) || []
   const unsorted = result?.alternatives.filter(a => a.selectable && a.rank === null) || []
   const others = result?.alternatives.filter(a => !a.selectable) || []
-  const quickComplete = fresh && props.quickResult && result?.search_status === 'fullfort'
+  const quick = fresh && props.quickResult && result
+  const alternative = props.directCall?.alternative
+  const quickExplanation = quick && <ContextExplanation
+    key={JSON.stringify([basisKey(quick, quick.target_shift_id), quick.search_limit, quick.criteria, alternative?.id])}
+    title={alternative ? `Hvorfor ${props.name(alternative.candidate_id)}?` : 'Forklaring av fraværssøket'}
+    summary={alternative?.explanation.short_answer ?? quick.summary_explanation?.short_answer ?? quick.message}
+    initiallyOpen={props.showExplanation} request={() => explainContext(quick, alternative?.id ?? null)} />
   return <section className="panel">
-    {quickComplete && props.directCall && props.target && <CallCard target={props.target} directCall={props.directCall}
+    {quick && props.directCall && props.target && <CallCard target={props.target} directCall={props.directCall} explanation={quickExplanation}
       name={props.name} busy={busy} onCall={props.onCall} onCallResponse={props.onCallResponse} />}
-    {quickComplete && !props.directCall && <div className="inset">
-      <p>Ingen direkte erstatter å ringe fra denne vurderingen.</p>
-      {limit === 0 && <button className="secondary" disabled={busy} onClick={props.onSearchWithMove}>Undersøk andre alternativer med grense 1</button>}
+    {quick && !props.directCall && <div className="inset call-empty">
+      <p id="direct-result-empty" className="notice" tabIndex={-1}>{props.morningStatus}</p>
+      {limit === 0 && quick.search_status === 'fullfort' && <button className="secondary" disabled={busy}
+        onClick={props.onSearchWithMove}>Undersøk andre alternativer med grense 1</button>}
+      {quickExplanation}
     </div>}
     <h2>Søkeomfang og prioritering</h2>
     {!activeTarget && <p>Simuler først fravær for ett målskift. <button className="secondary" onClick={props.onGoAbsence}>Gå til Fravær</button></p>}
