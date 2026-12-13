@@ -116,7 +116,7 @@ lastes ned (om lag 110 MB):
 
 ```bash
 cd frontend
-npx playwright install chromium
+npm run e2e:install
 npm run e2e
 ```
 
