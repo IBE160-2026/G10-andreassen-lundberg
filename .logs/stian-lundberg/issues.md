@@ -20,10 +20,11 @@
 - [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Odin bekrefter modell og grenser for KI-forklaringen (PRD §9 spørsmål 3)
 - [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — SCRUM-1–4 slettes etter avklaring med Odin
 - [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-24/55: regelsettnavn og kategori, og teksten om at historikk ikke beviser gjennomførbarhet (delvis løst 2026-12-12: `4ab25e1` på egen gren, ikke pushet)
-- [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-61: avbruddsgren eller omfangsendring for FR-11
+- [x] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-61: avbruddsgren eller omfangsendring for FR-11 (løst 2026-12-13: PR #19, SCRUM-61 Done)
 - [ ] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — PR #14 og #15 venter på gjennomgang
-- [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Push og PR for `scrum-24-55-regelsett-og-historikk` og `docs-egenkontroll-og-omfangsnotat` etter gjennomgang
+- [x] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Push og PR for `scrum-24-55-regelsett-og-historikk` og `docs-egenkontroll-og-omfangsnotat` etter gjennomgang (løst 2026-12-13: merget som PR #16 og #17 uten gjennomgang)
 - [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Navnet på regelsettet er satt av Claude Code og er ikke bekreftet av gruppen
-- [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Turnusforslaget: dokumentere i PRD §7.2 eller ta ut (se beslutningsnotatet)
+- [x] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Turnusforslaget: dokumentere i PRD §7.2 eller ta ut (se beslutningsnotatet) (løst 2026-12-13: dokumentert i PRD §7.2, PR #19)
 - [ ] 2026-12-13 [ux-gjennomgang-og-rettelser](993-2026-12-13-19-08-48-ux-gjennomgang-og-rettelser.md) — Sidepanel først på mobil og tekst under 12 px i kalenderen er ikke rettet
 - [ ] 2026-12-13 [ux-gjennomgang-og-rettelser](993-2026-12-13-19-08-48-ux-gjennomgang-og-rettelser.md) — PR #18 er merget uten gjennomgang og uten Jira-nøkkel
+- [ ] 2026-12-13 [avbrutt-sok-og-turnusforslag](992-2026-12-13-19-34-21-avbrutt-sok-og-turnusforslag.md) — SCRUM-24/55 kontrolleres mot main og settes til Done (PR #16 merget)
