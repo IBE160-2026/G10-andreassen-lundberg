@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from vaktmatch.config import Settings
+from vaktmatch.data import DatasetRepository
 from vaktmatch.explain.service import FIELDS, ExplanationService, explanation_facts
 from vaktmatch.main import create_app
 from vaktmatch.rules.engine import RULE_SET, evaluate
@@ -88,7 +89,7 @@ def test_chat_adapter_sends_only_facts_and_accepts_fenced_json(monkeypatch, key)
 
 def test_partial_search_qualifies_ranking_in_both_explanation_endpoints(monkeypatch):
     app = create_app(Settings(llm_provider="", explanation_adapter="standard", _env_file=None))
-    dataset = app.state.repository.get_dataset("hovedscenario")
+    dataset = DatasetRepository(app.state.data_dir).get_dataset("hovedscenario")
     body = {
         "dataset_id": dataset.dataset.id,
         "version": dataset.dataset.version,

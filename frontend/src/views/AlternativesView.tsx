@@ -46,18 +46,23 @@ function CallCard({ target, directCall, name, busy, onCall, onCallResponse, expl
   const { alternative, record } = directCall
   const candidate = name(alternative.candidate_id)
   return <article className="card call-card" aria-labelledby="direct-candidate">
-    <h2 id="direct-candidate">{candidate}</h2>
-    <p>{shiftDescription(target)}</p>
-    <Badge status={alternative.control_status} />
-    <button id="direct-contact-action" className="call-now" disabled={busy}
+    <div className="call-heading">
+      <div><p className="call-shift" id="direct-shift">{shiftDescription(target)}</p><h2 id="direct-candidate">{candidate}</h2></div>
+      <Badge status={alternative.control_status} />
+    </div>
+    <button id="direct-contact-action" className="call-now" aria-describedby="direct-candidate direct-shift direct-contact-status" disabled={busy}
       onClick={() => record?.sent ? onCallResponse(record.key) : onCall(alternative)}>
       {record?.sent ? 'Registrer svar' : 'Ring nå'}
     </button>
-    {record?.sent
-      ? <p aria-live="polite">{record.contact === 'call' ? 'Anrop' : 'Tilbud'} til {candidate} simulert. {record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}</p>
-      : <p className="meta">Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.</p>}
-    {explanation}
-    {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    <p id="direct-contact-status" aria-live="polite" className={record?.sent ? undefined : 'meta'}>
+      {record?.sent
+        ? `${record.contact === 'call' ? 'Anrop' : 'Tilbud'} til ${candidate} simulert. ${record.responses[alternative.candidate_id] === 'akseptert' ? 'Takker ja i demoen.' : 'Avventer svar.'}`
+        : 'Anropet simuleres. Kandidaten må bekrefte at vakten kan tas.'}
+    </p>
+    <div className="call-reason">
+      {explanation}
+      {alternative.rank === null && <p>Sorteringsgrunnlag mangler.</p>}
+    </div>
   </article>
 }
 
@@ -78,12 +83,12 @@ export function AlternativesView(props: Props) {
   return <section className="panel">
     {quick && props.directCall && props.target && <CallCard target={props.target} directCall={props.directCall} explanation={quickExplanation}
       name={props.name} busy={busy} onCall={props.onCall} onCallResponse={props.onCallResponse} />}
-    {quick && !props.directCall && <>
-      <p className="notice">{props.morningStatus}</p>
-      {quickExplanation}
+    {quick && !props.directCall && <div className="inset call-empty">
+      <p id="direct-result-empty" className="notice" tabIndex={-1}>{props.morningStatus}</p>
       {limit === 0 && quick.search_status === 'fullfort' && <button className="secondary" disabled={busy}
         onClick={props.onSearchWithMove}>Undersøk andre alternativer med grense 1</button>}
-    </>}
+      {quickExplanation}
+    </div>}
     <h2>Søkeomfang og prioritering</h2>
     {!activeTarget && <p>Simuler først fravær for ett målskift. <button className="secondary" onClick={props.onGoAbsence}>Gå til Fravær</button></p>}
     <label htmlFor="search-limit">Søkegrense</label>

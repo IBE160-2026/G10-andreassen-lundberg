@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from ..data.schema import Absence, Dataset, DatasetInfo, Interval, Shift
 
@@ -194,8 +194,19 @@ class EvaluationResponse(EvaluationRequest):
     summary_explanation: ExplanationResult
 
 
-class AbsenceResponse(Basis):
+class CoverageResponse(BaseModel):
     coverage: list[CoverageResult]
+    direct_replacement_gaps: list[Absence] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_coverage(self, serialize):
+        result = serialize(self)
+        if self.direct_replacement_gaps is None:
+            result.pop("direct_replacement_gaps", None)
+        return result
+
+
+class AbsenceResponse(Basis, CoverageResponse):
     message: str
 
 
@@ -245,6 +256,5 @@ class ContextExplanationResponse(BaseModel):
     duration_ms: float
 
 
-class StateResponse(Dataset):
-    coverage: list[CoverageResult]
+class StateResponse(Dataset, CoverageResponse):
     current_controls: list[PersonResult]

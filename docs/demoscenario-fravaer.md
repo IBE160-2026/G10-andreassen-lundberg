@@ -361,7 +361,7 @@ ikke øktens synlige valg og svar så lenge økten er aktiv.
 
 | Kontrolltilfelle | Oppsett | Forventet resultat |
 |---|---|---|
-| D1 Fravær | Velg A01 og målskiftet i D0; bruk «Simuler fravær». | A01 er utilgjengelig på målskiftet, bemanningsmangelen vises, og D1 kan vurderes. |
+| D1 Fravær | Velg A01 og målskiftet i D0, og bruk «Simuler uten søk». | A01 er utilgjengelig på målskiftet, bemanningsmangelen vises, og D1 kan vurderes. |
 | D2 Oppdatert plan | Last inn D2 etter å ha undersøkt A03 i D1. | Vis endret bemanning og timer, dataversjon og ny kontroll. Gammelt tilbud/svar arves ikke som gjeldende aksept. |
 | D3 Uendret eller annen oppdatering | Last inn en dataversjon med uendrede vakter eller en annen bemanning enn A03. | Vis de faktiske forskjellene, uten å hevde at lederens undersøkte alternativ er gjennomført. |
 | D4 Komplettert grunnlag | Bruk S3: A02/A03 er utilgjengelige, V01 mangler tilgjengelighet. Last inn samme opplysninger, men med V01 bekreftet tilgjengelig. | A02/A03 forblir utilgjengelige. V01 består R1–R5 etter ny kontroll av det ellers komplette grunnlaget og kan rangeres med P1. Vis hvilken opplysning som ble komplettert. |

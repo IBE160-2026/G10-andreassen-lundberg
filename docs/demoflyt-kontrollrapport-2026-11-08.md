@@ -59,8 +59,11 @@ Nettlesergrunnlaget angir hvilke bredder, tekststørrelser, tastatur-/feilveier
 og øktoverganger som faktisk ble kjørt. Automatisk axe-kontroll erstatter ikke
 manuell skjermlesertest eller brukertest.
 
-Kjør appens backend og frontend etter README. Fra reporoten kan kontrollen
-gjentas med `uv run _bmad-output/implementation-artifacts/demoflyt-verifikasjon-2026-11-08/verify-browser.py`.
+Den opprinnelige rårapporten og kontrollskriptet ligger i
+`14b187d3c0ca375e72825d5c1b252e5380b53d22`. For å gjenta kontrollen starter
+du appen fra den versjonen etter README og kjører
+`uv run _bmad-output/implementation-artifacts/demoflyt-verifikasjon-2026-11-08/verify-browser.py`.
+For den gjeldende appen, se [kontrollkommandoene i README](../README.md#kjør-alle-kontroller).
 *Tillegg 09.11.2026:* nye kjøringer skriver `browser-results-<tidspunkt>.json` og
 tilhørende skjermbilder med kildeproveniens, uten å overskrive bevisene over
 (K11; se [etterkontrollen](../_bmad-output/implementation-artifacts/review-status-2026-11-09.md#etterkontroll-09112026)).
