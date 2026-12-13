@@ -11,7 +11,7 @@ from ..data import DatasetInfo, DatasetNotFoundError, DatasetRepository
 from ..data.repository import GENERATED_DATASET_ID
 from ..data.schema import Absence, Dataset, utc
 from ..explain import Explainer
-from ..explain.demoflow import explain_evaluation, summary_explanation
+from ..explain.demoflow import explain_evaluation, summary_explanation, with_search_scope
 from ..explain.service import ExplanationService
 from ..explain.week import week_explanation_facts
 from ..rules.engine import active_plan, control_person, coverage, evaluate
@@ -322,7 +322,7 @@ def explain_request(
             "mode": mode,
             "source": explainer.name if mode == "ki" else "regelbasert",
             "message": message,
-            "explanation": explanation,
+            "explanation": with_search_scope(explanation, result["search_status"]),
             "reference_id": reference["id"] if reference else None,
         }
     )

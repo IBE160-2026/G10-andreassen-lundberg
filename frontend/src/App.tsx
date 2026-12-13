@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
-import { date, errorMessage, nextShift, period, personNamer } from './format'
+import { date, errorMessage, labels, nextShift, period, personNamer } from './format'
 import { basisKey, preserveAbsences, selectionKey, type Selection } from './session'
 import { AbsenceView, type AbsencePreview } from './views/AbsenceView'
 import { AlternativesView } from './views/AlternativesView'
@@ -362,7 +362,7 @@ export default function App() {
     availableCalls.find(({ record }) => record?.contact === 'call') || availableCalls.find(({ record }) => record?.sent) || availableCalls[0]
   let morningStatus: string | undefined
   if (fresh && quickResult) {
-    if (result.search_status !== 'fullfort') morningStatus = 'Vakt uten fullført søk'
+    if (result.search_status !== 'fullfort') morningStatus = labels[result.search_status]
     else if (directCall?.record?.responses[directCall.alternative.candidate_id] === 'akseptert') {
       morningStatus = 'Erstatter takket ja i demoen'
     } else if (directCall?.record?.sent) morningStatus = 'Venter på svar fra erstatter'

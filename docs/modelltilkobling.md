@@ -4,6 +4,9 @@
 er utelatt. VaktMatch beregner dekning, kontrollresultater og rangering.
 «Si mer» utdyper ukeplanen og utfallet av det raske fraværssøket. En språkmodell
 kan velge blant beregnede fakta som backend validerer og viser i panelet.
+Panelet viser samme scenarioregelsett som detaljvisningen. Historikk gir
+kontekst ved vurdering av fravær. Hvis søket ble avbrutt, viser forklaringen
+at rangeringen gjelder forslagene som ble undersøkt.
 
 ## Lokal Ollama for «Si mer»
 

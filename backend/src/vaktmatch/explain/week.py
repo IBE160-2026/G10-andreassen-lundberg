@@ -2,6 +2,8 @@
 
 from collections import Counter
 
+from .demoflow import CONTROL_CONTEXT
+
 
 def week_explanation_facts(state, generated):
     rows = state["coverage"]
@@ -27,7 +29,7 @@ def week_explanation_facts(state, generated):
             else "Alle plasser i ukeplanen er dekket i demodataene."
         ),
         "uncertainty": (
-            "Forklaringen bygger på syntetiske vaktdata og fem avgrensede scenarioregler. "
+            f"{CONTROL_CONTEXT} Grunnlaget er syntetiske vaktdata. "
             "Dekning og regelkontroll vises hver for seg."
         ),
     }

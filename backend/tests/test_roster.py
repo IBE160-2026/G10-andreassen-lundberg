@@ -7,7 +7,7 @@ from vaktmatch.data import DatasetRepository
 from vaktmatch.data.repository import GENERATED_DATASET_ID
 from vaktmatch.main import create_app
 from vaktmatch.rules import roster
-from vaktmatch.rules.engine import active_plan, coverage
+from vaktmatch.rules.engine import RULE_SET, active_plan, coverage
 from vaktmatch.rules.roster import generate_roster
 
 
@@ -68,6 +68,7 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     assert week.status_code == 200
     assert week.json()["mode"] == "standard"
     assert "låste tildelinger" in week.json()["explanation"]["tradeoff"]
+    assert RULE_SET in week.json()["explanation"]["uncertainty"]
     assert client.post("/api/explain/week", json={**basis, "version": "gammel"}).status_code == 409
     target = "2026-11-18-drift-dag"
     absence = {"employee_id": "A01", "shift_id": target}

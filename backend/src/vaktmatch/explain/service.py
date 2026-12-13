@@ -14,7 +14,7 @@ from typing import Protocol
 import httpx
 
 from ..config import Settings
-from .demoflow import compare_explanation, summary_explanation
+from .demoflow import HISTORY_CONTEXT, compare_explanation, summary_explanation, with_search_scope
 
 FIELDS = ("short_answer", "tradeoff", "consequences", "uncertainty")
 logger = logging.getLogger(__name__)
@@ -87,11 +87,12 @@ def explanation_facts(result, alternative_id, names=None):
     names = names or {}
     reference = next((a for a in result["alternatives"] if a["rank"] == 1), None)
     alternative = next((a for a in result["alternatives"] if a["id"] == alternative_id), None)
-    standard = (
-        compare_explanation(alternative, reference, result["criteria"], names)
-        if alternative
-        else summary_explanation(result, names)
-    )
+    if alternative:
+        standard = compare_explanation(alternative, reference, result["criteria"], names)
+        standard["uncertainty"] += f" {HISTORY_CONTEXT}"
+        standard = with_search_scope(standard, result["search_status"])
+    else:
+        standard = summary_explanation(result, names)
     facts = {field: text for field, text in standard.items()}
     allowed = {field: [field] for field in FIELDS}
     # Tilleggsfakta er valgfri utdyping; kontroll/forbehold kan ikke fjernes.
@@ -101,7 +102,7 @@ def explanation_facts(result, alternative_id, names=None):
         for rule in person["rules"]:
             key = f"rule-{index}-{rule['rule']}"
             facts[key] = (
-                f"{name} · {rule['rule']}: {STATUS_LABELS[rule['status']]}. "
+                f"{name} · {rule['rule']} · {rule['category']} · {STATUS_LABELS[rule['status']]}. "
                 f"{rule['value']}. {rule['explanation']} {rule['limitation']}"
             )
             allowed["consequences"].append(key)

@@ -51,6 +51,7 @@ test('mobilens Si mer forklarer ukeplanen og åpner igjen fra en vurdert fravær
   await weekTrigger.click()
   const week = page.getByRole('dialog', { name: 'Forklaring av ukeplanen' })
   await expect(week.getByText(/Ukeplanen dekker \d+ av \d+ plasser/)).toBeVisible()
+  await expect(week.getByText(/Scenarioregelsett R1–R5/)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(weekTrigger).toBeFocused()
 
@@ -67,6 +68,8 @@ test('mobilens Si mer forklarer ukeplanen og åpner igjen fra en vurdert fravær
   await button(page, 'Si mer').click()
   const explanation = page.getByRole('dialog', { name: /^Hvorfor / })
   await expect(explanation.getByText(/registrerte uketimer/)).toBeVisible()
+  await expect(explanation.getByText(/Scenarioregelsett R1–R5/)).toBeVisible()
+  await expect(explanation.getByText(/Historikken gir kontekst/)).toBeVisible()
   await expect(explanation.getByRole('button', { name: 'Lukk forklaringen' })).toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Escape')
   await button(page, 'Ukesoversikt').click()

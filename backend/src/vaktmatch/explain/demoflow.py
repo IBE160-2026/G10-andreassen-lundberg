@@ -3,6 +3,14 @@
 from collections import Counter
 from decimal import Decimal
 
+from ..rules.engine import RULE_SET
+
+CONTROL_CONTEXT = f"Kontrollen bruker «{RULE_SET}»."
+HISTORY_CONTEXT = (
+    "Historikken gir kontekst. Regelkontrollen vurderer om forslaget kan gjennomføres."
+)
+PARTIAL_RANKING = "Rangeringen gjelder bare de undersøkte forslagene. Bedre forslag kan finnes."
+
 RULE_NAMES = {
     "R1": "kompetanse",
     "R2": "tilgjengelighet",
@@ -63,6 +71,11 @@ def standard_explanation(alternative, names=None):
         for person in consequences
         if person["control_status"] != "bestatt"
     ]
+    missing = " ".join(
+        [m for c in consequences for m in c["missing"]]
+        + cost["missing"]
+        + alternative["sorting_missing"]
+    )
     return {
         "short_answer": f"Forslaget med {names.get(candidate, candidate)} "
         + {
@@ -91,12 +104,11 @@ def standard_explanation(alternative, names=None):
             else "Udekket: " + ", ".join(c["shift_id"] for c in alternative["uncovered"])
         )
         + " Vaktlisten er uendret.",
-        "uncertainty": " ".join(
-            [m for c in consequences for m in c["missing"]]
-            + cost["missing"]
-            + alternative["sorting_missing"]
-        )
-        or "Avgrensede scenarioregler, ikke full kontroll av lov eller avtaler.",
+        "uncertainty": f"{CONTROL_CONTEXT} "
+        + (
+            missing
+            or "Reglene er avgrenset til demoscenarioet. Lov og avtaler krever egen kontroll."
+        ),
     }
 
 
@@ -132,8 +144,34 @@ def compare_explanation(alternative, reference, criteria, names=None):
     return explanation
 
 
+def with_search_scope(explanation, search_status):
+    if search_status != "avbrutt":
+        return explanation
+    return {
+        **explanation,
+        "short_answer": (
+            "Søket ble avbrutt. Vurderingen gjelder undersøkte forslag. "
+            f"{explanation['short_answer']}"
+        ),
+        "tradeoff": f"{PARTIAL_RANKING} {explanation['tradeoff']}",
+    }
+
+
 def summary_explanation(result, names=None):
     names = names or {}
+    if result["search_status"] == "avbrutt":
+        examined = result["combinations_examined"]
+        passed = sum(a["selectable"] for a in result["alternatives"])
+        return {
+            "short_answer": f"Søket ble avbrutt etter {examined} kombinasjoner.",
+            "tradeoff": PARTIAL_RANKING,
+            "consequences": (
+                f"{passed} av de undersøkte forslagene gir full dekning og besto kontrollen."
+                if passed
+                else "Søket rakk ikke å finne et fullstendig forslag med bestått kontroll."
+            ),
+            "uncertainty": f"{CONTROL_CONTEXT} {HISTORY_CONTEXT}",
+        }
     reference = next((a for a in result["alternatives"] if a["rank"] == 1), None)
     if reference:
         explanation = compare_explanation(reference, reference, result["criteria"], names)
@@ -153,6 +191,7 @@ def summary_explanation(result, names=None):
             f"Referanse i utdypingen: {peers[0]}, forslag {reference['id']}. "
             + explanation["tradeoff"]
         )
+        explanation["uncertainty"] += f" {HISTORY_CONTEXT}"
         return explanation
     if result["search_status"] != "fullfort":
         return {
@@ -190,6 +229,7 @@ def summary_explanation(result, names=None):
             if passed
             else "Vakta står fortsatt udekket. Ingen fullstendige forslag besto kontrollen."
         ),
-        "uncertainty": (f"Avvik eller mangler gjaldt {topics}. " if topics else "")
+        "uncertainty": f"{CONTROL_CONTEXT} "
+        + (f"Avvik eller mangler gjaldt {topics}. " if topics else "")
         + "Detaljene i hvert forslag viser hvilke opplysninger kontrollen bygger på.",
     }
