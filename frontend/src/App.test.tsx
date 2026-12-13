@@ -218,6 +218,14 @@ test('avbrutt søk vises som ufullstendig med funnene som ble undersøkt', async
   expect(screen.getByRole('button', { name: 'Velg alternativ' })).toBeEnabled()
 })
 
+test('F7: valg uten tilbudssteg viser «aksept ikke simulert», ikke antatt aksept', async () => {
+  setupApi(); await startSearch()
+  fireEvent.click(screen.getByRole('button', { name: /Undersøk A02/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Velg alternativ' }))
+  expect(await screen.findByText('Svar: Aksept ikke simulert')).toBeInTheDocument()
+  expect(screen.queryByText(/akseptert/)).not.toBeInTheDocument()
+})
+
 test('KI-forklaring merkes som generert av språkmodell og sender økt-id', async () => {
   const fetchMock = setupApi(); await startSearch()
   const original = fetchMock.getMockImplementation()!
