@@ -24,6 +24,8 @@ En kompatibel tjeneste kan brukes ved å endre baseadresse og modellnavn.
 Sett `VAKTMATCH_EXPLANATION_API_KEY` i backend hvis tjenesten krever Bearer-autentisering.
 Tjenesten må støtte `/chat/completions` med tekst i `choices[0].message.content`.
 Modellen må kunne returnere JSON med referanser til de tillatte faktaene.
+Backend godtar også ett JSON-objekt omsluttet av en kodeblokk og sjekker
+faktareferansene på samme måte.
 Andre API-protokoller krever en tilpasset adapter. Se
 [Ollamas API-kompatibilitet](https://docs.ollama.com/api/openai-compatibility).
 

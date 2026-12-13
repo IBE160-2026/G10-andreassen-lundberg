@@ -81,6 +81,16 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     )
     marked = client.post("/api/absences/simulate", json={**basis, "absence": absence})
     assert marked.status_code == 200
+    week_after = client.post(
+        "/api/explain/week", json={**basis, "absences": marked.json()["absences"]}
+    )
+    assert week_after.status_code == 200
+    rows = marked.json()["coverage"]
+    required = sum(row["required"] for row in rows)
+    uncovered = sum(row["uncovered"] for row in rows)
+    short_answer = week_after.json()["explanation"]["short_answer"]
+    assert f"{required - uncovered} av {required}" in short_answer
+    assert short_answer != week.json()["explanation"]["short_answer"]
     request = {
         **basis,
         "absences": marked.json()["absences"],
