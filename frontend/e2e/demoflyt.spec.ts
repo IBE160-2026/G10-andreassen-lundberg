@@ -27,7 +27,8 @@ async function search(page: Page, limit: '0' | '1') {
 /** Kandidatene i de rangerte kortene, i visningsrekkefølge. */
 async function rankedCandidates(page: Page) {
   const titles = await page.locator('article.card').filter({ hasText: /Rang \d/ }).locator('h3').allTextContents()
-  return titles.map(title => title.split(' · ')[0])
+  // Overskriften er «Navn (ID) · type», eller «ID · type» når datasettet bare har eksempelnavn.
+  return titles.map(title => title.match(/\(([^)]+)\) · /)?.[1] ?? title.split(' · ')[0])
 }
 
 async function inspect(page: Page, person: string, kind = 'Direkte erstatter') {

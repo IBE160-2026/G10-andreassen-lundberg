@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
-import { date, errorMessage, nextShift, period } from './format'
+import { date, errorMessage, nextShift, period, personNamer } from './format'
 import { basisKey, preserveAbsences, selectionKey, type Selection } from './session'
 import { AbsenceView, type AbsencePreview } from './views/AbsenceView'
 import { AlternativesView } from './views/AlternativesView'
@@ -373,6 +373,10 @@ export default function App() {
   const historical = Object.values(records).filter(record => record.key !== selected?.key)
   const isBusy = !!busy
   const currentName = (id: string) => data?.employees.find(person => person.id === id)?.name || id
+  const label = personNamer(data?.employees)
+  // Status og feil vises også ved knappen som startet handlingen, ikke bare øverst på siden.
+  const localStatus = (running: boolean, action: FailedAction) =>
+    running ? { text: busy, error: false } : failedAction === action && error ? { text: error, error: true } : null
   const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar'
     : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
   return <>
@@ -393,7 +397,7 @@ export default function App() {
       {!data && !error && <p>Laster demodata …</p>}
       {data && <div className={workspaceClass}><aside className="context panel"><h2>Gjeldende grunnlag</h2>
         <p>{data.dataset.title} · v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
-        <p>Registrerte fravær: {absences.length ? absences.map(a => `${a.employee_id} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
+        <p>Registrerte fravær: {absences.length ? absences.map(a => `${label(a.employee_id)} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
         {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
         {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × {target.required_skill}</p>
           <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
@@ -414,13 +418,15 @@ export default function App() {
         {view === 'alternatives' && <AlternativesView activeTarget={activeTarget} busy={isBusy} limit={limit}
           criteria={criteria} result={result} fresh={fresh} outOfScope={outOfScope} selectedId={fresh ? selected?.alternative.id : undefined}
           quickResult={quickResult} target={target} directCall={directCall} morningStatus={morningStatus} showExplanation={showExplanation}
-          name={id => resultData?.employees.find(person => person.id === id)?.name || id}
+          name={id => resultData?.employees.find(person => person.id === id)?.name || id} label={personNamer(resultData?.employees)}
+          searchStatus={localStatus(busy.startsWith('Søker med grense'), 'search')}
           onCall={alternative => activateSelection(alternative, true)}
           onCallResponse={key => { setSelectedKey(key); go('choice') }} onSearchWithMove={searchWithMove}
           othersOpen={othersOpen} onLimit={setLimit} onCriteria={changeCriteria} onSearch={() => void search()}
           onGoAbsence={() => go('absence')} onOthersToggle={setOthersOpen} onInspect={inspect} />}
         {view === 'detail' && <DetailView data={data} detail={detail} result={result} resultData={resultData}
           fresh={fresh} busy={isBusy} extraExplanation={extraExplanation} onBack={backToList}
+          explainStatus={localStatus(busy === 'Henter forklaring …', 'explainDifference')}
           onExplain={() => void explainDifference()} onSelect={() => { if (detail) activateSelection(detail) }} />}
         {view === 'choice' && <ChoiceView selected={selected} historical={historical} fresh={fresh} busy={isBusy}
           onOffer={updateOffer} onAlternatives={() => go('alternatives')} />}

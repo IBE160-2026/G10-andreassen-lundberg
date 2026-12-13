@@ -4,6 +4,7 @@ import { shiftDescription } from '../calendarDates'
 import { AlternativeCard } from '../components/AlternativeCard'
 import { Badge } from '../components/Badge'
 import { ContextExplanation } from '../components/ContextExplanation'
+import { InlineStatus } from '../components/InlineStatus'
 import { number } from '../format'
 import { basisKey, type Selection } from '../session'
 
@@ -22,6 +23,8 @@ interface Props {
   showExplanation: boolean
   morningStatus?: string
   name: (id: string) => string
+  /** «Navn (ID)» for alternativkortene. */
+  label: (id: string) => string
   onCall: (alternative: api.Alternative) => void
   onCallResponse: (key: string) => void
   onSearchWithMove: () => void
@@ -32,6 +35,7 @@ interface Props {
   onGoAbsence: () => void
   onOthersToggle: (open: boolean) => void
   onInspect: (alternative: api.Alternative) => void
+  searchStatus: { text: string; error: boolean } | null
 }
 
 function CallCard({ target, directCall, name, busy, onCall, onCallResponse, explanation }: Pick<Props, 'name' | 'busy' | 'onCall' | 'onCallResponse'> & {
@@ -60,7 +64,7 @@ function CallCard({ target, directCall, name, busy, onCall, onCallResponse, expl
 export function AlternativesView(props: Props) {
   const { activeTarget, busy, limit, criteria, result, fresh, outOfScope, selectedId } = props
   const card = (alternative: api.Alternative) => <AlternativeCard key={alternative.id} alternative={alternative}
-    selected={selectedId === alternative.id} criteria={result?.criteria || criteria} busy={busy} onInspect={props.onInspect} />
+    selected={selectedId === alternative.id} criteria={result?.criteria || criteria} busy={busy} onInspect={props.onInspect} name={props.label} />
   const ranked = result?.alternatives.filter(a => a.rank !== null) || []
   const unsorted = result?.alternatives.filter(a => a.selectable && a.rank === null) || []
   const others = result?.alternatives.filter(a => !a.selectable) || []
@@ -94,6 +98,7 @@ export function AlternativesView(props: Props) {
         <option value="P1,P2">P1 → P2</option><option value="P2,P1">P2 → P1</option></select></>}
     <p className="meta">Minst ett kriterium. Kostnad og historikk endrer ikke rangeringen. Grenseendring krever nytt søk.</p>
     <button disabled={!activeTarget || busy || outOfScope} onClick={props.onSearch}>Finn alternativer</button>
+    <InlineStatus value={props.searchStatus} />
     {result && <><h2 id="result-title" tabIndex={-1}>Resultater · {result.target_shift_id}</h2>
       {!fresh && <p className="notice">Tidligere vurdering på {result.dataset_id} / v{result.version}, grense {result.search_limit}. Kjør ny vurdering på gjeldende grunnlag.</p>}
       <Badge prefix="Søkestatus" status={result.search_status} /><p>{result.message}</p>

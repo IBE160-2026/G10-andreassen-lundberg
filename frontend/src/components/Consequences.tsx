@@ -1,5 +1,5 @@
 import type * as api from '../api'
-import { date, labels, number } from '../format'
+import { date, labels, number, type Namer } from '../format'
 import { Badge } from './Badge'
 
 function restText(hours: api.DecimalValue | null, known: boolean, relation: string, shift: string | null) {
@@ -7,9 +7,9 @@ function restText(hours: api.DecimalValue | null, known: boolean, relation: stri
   return `${number(hours)} t ${relation} ${shift}`
 }
 
-export function Consequences({ items }: { items: api.Consequence[] }) {
+export function Consequences({ items, name = id => id }: { items: api.Consequence[]; name?: Namer }) {
   return <>{items.map(person => <section className="inset" key={person.employee_id}>
-    <h3>{person.employee_id} · konsekvenser</h3>
+    <h3>{name(person.employee_id)} · konsekvenser</h3>
     <Badge status={person.control_status} />
     <p>Registrerte timer før → etter: <strong>{number(person.hours_before)} → {number(person.hours_after)} t</strong>
       {!person.hours_complete && ' · ufullstendig arbeidsgrunnlag, ingen bekreftet total'}</p>

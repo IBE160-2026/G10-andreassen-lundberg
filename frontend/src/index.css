@@ -21,6 +21,10 @@ button, select, input:not([type='checkbox']):not([type='radio']) {
 button { background: #123d3a; color: white; font-weight: 650; cursor: pointer; white-space: normal; }
 button.secondary { color: #123d3a; background: #fff; }
 button:disabled { color: #52645e; background: #e9ede8; cursor: default; }
+button { touch-action: manipulation; }
+button:not(:disabled):hover { background: #1d5650; }
+button.secondary:not(:disabled):hover { background: #e5f0e9; }
+button:not(:disabled):active { filter: brightness(.92); }
 input, select { color: #172c2a; background: #fff; }
 input[type='checkbox'], input[type='radio'] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: #123d3a; }
 :focus-visible { outline: 3px solid #1a665d; outline-offset: 3px; }
@@ -46,6 +50,8 @@ legend { padding: 0 .3rem; }
 .steps { display: flex; gap: .75rem; max-width: 1280px; margin: 0 auto; padding: 1rem 2rem 0; flex-wrap: wrap; }
 .step { background: transparent; color: #52645e; border: 0; border-radius: 0; padding: .5rem; }
 .step[aria-current] { color: #123d3a; border-bottom: 3px solid #123d3a; }
+.step:disabled, .step:not(:disabled):hover { background: transparent; }
+.step:not(:disabled):hover { color: #123d3a; text-decoration: underline; text-underline-offset: 6px; }
 main { max-width: 1280px; margin: 0 auto; padding: 0 2rem 3rem; overflow-wrap: anywhere; }
 .workspace { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .workspace > *, .work > *, .panel > * { min-width: 0; }
@@ -150,6 +156,11 @@ summary { cursor: pointer; min-height: 44px; padding: .75rem 0; font-weight: 650
 button.start-card[aria-pressed='true'] { background: #e1f1e9; border-color: #1a665d; }
 .start-card small { color: #123d3a; font-size: .72rem; }
 .calendar-selection { padding: .55rem .65rem; border: 1px solid #a3c5b5; background: #e5f0e9; border-radius: .52rem; }
+.calendar-day-picker button:not(:disabled):not([aria-pressed='true']):hover,
+button.start-card:not(:disabled):not([aria-pressed='true']):hover { background: #e5f0e9; }
+.calendar-day-picker button[aria-pressed='true']:not(:disabled):hover { background: #123d3a; }
+.inline-status { margin: .5rem 0; font-weight: 650; color: #123d3a; }
+.inline-error { color: #9a2d30; }
 label.target-card { margin: .35rem 0; border: 1px solid #d7dfd8; border-radius: .52rem; padding: .52rem; }
 label.target-card:has(:checked) { border-color: #1a665d; background: #f0f7f2; }
 @container (min-width: 63rem) {
