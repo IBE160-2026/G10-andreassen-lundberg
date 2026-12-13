@@ -32,9 +32,11 @@ beslutningene.*
 | 4.5 UJ-1 | UJ-1 slutter når Kari velger A03. Kostnad, tilbud, datasettbytte og neste fravær er flyttet til en ny UJ-5. UJ-2 og UJ-3 har fått konstruerte eksempelpersoner (Jonas og Amira). Koblingene i FR-3, §4.6, §4.7 og SM-2 viser til UJ-5. |
 | 4.3 Tall for KI-kontrollen | FR-19 har fått 10 s tidsavbrudd, høyst 20 kall per økt og meldingen «KI-svaret ble ikke brukt» ved avvik. Merket som implementert 30.11.2026 av Claude Code på Stians oppdrag (SCRUM-39/41). Spørsmål 3 i §9 er merket som foreslått lukket og avventer bekreftelse. |
 
-Fortsatt åpent: 4.1 (kuttlinje og dato for FR-18) avhenger av om
-KI-implementasjonen blir godkjent. Spørsmål 3–5 i §9 må lukkes av gruppen før
-status kan settes tilbake til `final`.
+**Lukket 13.12.2026:** Kuttlinjen (4.1) er beskrevet i PRD §7.1. Alle Må-krav er
+bygd, så ingenting er kuttet, og FR-18 er levert med en avgrensning om at ekte
+modellsvar ikke er stikkprøvd. Spørsmål 3–5 i §9 er lukket: Odin bekreftet
+modell og grenser, og Stian bekreftet A-6 og målbrukeren. PRD-en har status
+`final`.
 
 ## Krever beslutning (Odin og Stian)
 

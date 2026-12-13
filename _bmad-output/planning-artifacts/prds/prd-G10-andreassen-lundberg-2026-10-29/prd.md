@@ -1,8 +1,8 @@
 ---
 title: VaktMatch – PRD
-status: draft
+status: final
 created: 2026-10-29
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 
 # PRD: VaktMatch
@@ -18,7 +18,9 @@ Redaksjonelt omarbeidet av Claude Code 30.11.26 på Stians oppdrag etter
 faglærers tilbakemelding (punkt 4.4 og 4.5): beslutningsopphav er samlet i
 §7.2, brukerreisene er delt og status er satt til `draft` til spørsmål 3–5 i
 §9 er lukket. Omfang og prioriteter er uendret; se
-[oppfølgingen](tilbakemelding-prd-oppfolging.md).)*
+[oppfølgingen](tilbakemelding-prd-oppfolging.md).
+Satt til `final` 13.12.26 av Claude Code på Stians oppdrag etter at spørsmål 3–5
+i §9 og kuttlinjen i Må (punkt 4.1) ble lukket; se §9.)*
 
 ## 0. Formål og grunnlag
 
@@ -72,6 +74,11 @@ kan se hvem som kan ta vakten, hva det betyr for resten av planen og hva som er
 usikkert, uten at appen noen gang viser et regelbrudd som gyldig.
 
 ## 2. Målbruker
+
+Målbrukeren er en skiftleder i en drift- eller vaktsentral med døgn- eller
+dagturnus, vakttelefon og tekniske vakter, slik Fjordgløtt driftssenter er
+modellert ([demoarbeidsplassen](../../../../docs/fjordglott-driftssenter.md)).
+Scenarioene skal være troverdige for denne typen leder (§9, spørsmål 5).
 
 ### 2.1 Oppgaver brukeren skal få løst
 
@@ -350,7 +357,9 @@ med det øverst rangerte.
 - Testene kjører med en testmodus uten modellkall og uten nøkkel.
 - Handlingen er «Forklar forskjellen» fra demoscenarioet. Flere faste
   handlinger kan vurderes senere gjennom samme grensesnitt; de er ikke påkrevd
-  nå. Modell og leverandør avgjøres i SCRUM-59.
+  nå. Modellen er Anthropic `claude-haiku-5-5` (SCRUM-59, §9 spørsmål 3).
+- Avgrensning ved levering: Kontrollene er testet med en simulert modellklient.
+  Ekte modellsvar fra API-et er ikke stikkprøvd (SCRUM-41).
 - Hvis det undersøkte alternativet allerede er øverst, skal teksten si dette
   uten å konstruere en forskjell. Kostnadsopplysninger kommer bare fra FR-24,
   og uavklart kostnad omtales som uavklart.
@@ -366,8 +375,8 @@ med det øverst rangerte.
   fra kontrollresultatet, forkastes. Standardforklaringen vises sammen med
   meldingen «KI-svaret ble ikke brukt».
 - Tallene er fra faglærers tilbakemelding 12.11.26 og ble implementert
-  30.11.2026 av Claude Code på Stians oppdrag, se SCRUM-39/41. De er ikke
-  bekreftet som gruppebeslutning (§9, spørsmål 3).
+  30.11.2026 av Claude Code på Stians oppdrag, se SCRUM-39/41. Odin har
+  bekreftet dem sammen med modellvalget (§9, spørsmål 3).
 
 ### 4.6 Tilbud og oppdatering (Må)
 
@@ -485,7 +494,13 @@ prioritering og undersøkelse med kostnadsanslag → standard- og KI-forklaring
 → enkel tilbudssimulering → oppdaterte data og ny vurdering. Flyten kan
 gjentas for neste fravær på gjeldende grunnlag.
 
+**Kuttlinje (faglærers punkt 4.1):** Kjernen er FR-1 til FR-17, FR-19 med
+standardforklaring, FR-20, FR-21 og FR-24. FR-18 var det betingede trinnet over
+kuttlinjen. Alle Må-krav er bygd og testet ved levering 13.12.26, så ingenting
+er kuttet. FR-18 er levert med avgrensningen som står i kravet.
+
 **Bør:** FR-22 og FR-23 når den komplette demoflyten fungerer og er testet.
+Ingen av dem er bygd ved levering.
 Én samlet løsning for flere samtidige fravær er senere arbeid.
 
 **Utenfor:** Se §6.
@@ -500,7 +515,7 @@ gjentas for neste fravær på gjeldende grunnlag.
 | Valg bare i økten | Valg og simulerte svar beholdes i den aktive demoøkten. | Valget lever bare i fanen (FR-15). | Begrunnelsen er ikke dokumentert i kildene utover avgrensningen av varig logg (FR-23). | Besluttet av Stian 29.10.26, videreført av Odin 30.10.26. |
 | Lederlåser i grensesnittet | Lederen kan låse tildelinger. | Låser fra datasettet er Må; låsing i grensesnittet er Bør (FR-10, FR-22). | Holder kjernen liten. | Foreslått av Claude Code, besluttet av Stian 29.10.26. |
 | KI-forklaring | KI forklarer avveininger, konsekvenser og usikkerhet. | Én avgrenset KI-handling, «Forklar forskjellen» (FR-18), i tillegg til standardforklaringen; flere kan vurderes senere. | Merverdien av KI-tekst mot standardtekst er uavklart for VaktMatch; researchen avgjør ikke antallet handlinger. | Stians valg 29.10.26, videreført av Odin 30.10.26. |
-| Grenser for KI-kontrollen | Ikke omtalt. | 10 s tidsavbrudd, høyst 20 kall per økt, avvikende svar forkastes (FR-19). | Faglærers tilbakemelding 12.11.26 (punkt 4.3) ba om konkrete tall. | Foreslått av Claude Code 28.11.26 ut fra tilbakemeldingen og implementert 30.11.26 på Stians oppdrag. Ikke bekreftet som gruppebeslutning. |
+| Grenser for KI-kontrollen | Ikke omtalt. | 10 s tidsavbrudd, høyst 20 kall per økt, avvikende svar forkastes (FR-19). | Faglærers tilbakemelding 12.11.26 (punkt 4.3) ba om konkrete tall. | Foreslått av Claude Code 28.11.26 ut fra tilbakemeldingen og implementert 30.11.26 på Stians oppdrag. Bekreftet av Odin, registrert 13.12.26 etter Stians opplysning. |
 | Turnusforslag for én demouke | Plangenerering tatt ut av MVP (briefens E21). | Valgfritt demotillegg utenfor Må og Bør: «Lag ukeplan» i Fjordgløtt lager et utkast for de framtidige, ulåste vaktene i én uke med samme regelkontroll som fraværsflyten. Utkastet tas bare i bruk i demoøkten. Ikke hele turnuser eller lengre perioder (§6). | Viser at regelkontrollen kan gjenbrukes til planlegging, i tråd med det tidligere turnusgeneratorforslaget, uten å endre MVP-ens utgangspunkt i en ferdig planlagt uke. | Integrert etter Odins beslutning 01.12.26 ([integrasjonsspesifikasjonen](../../../implementation-artifacts/spec-integrer-fjordglott-demoflyt.md)). Dokumentert her etter Stians valg 13.12.26 ([beslutningsnotatet](../../../../docs/beslutningsnotat-omfang-2026-12-12.md)). |
 | Morgenfravær og økonomi | Ett fravær i demoen; økonomisk sammenligning var ikke konkretisert. | Fravær ett etter ett (FR-3), anslått kostnad med syntetiske satser og tillegg (FR-24). | Presisert merverdi: rask morgenhåndtering og økonomiske avveininger. Samlet løsning for flere fravær utsettes. | Odin presiserte merverdien og valgte 30.10.26. Formel og O1–O5 er Codex sin konkretisering (§10). |
 
@@ -545,9 +560,9 @@ er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 | Nr. | Spørsmål | Ansvarlig | Tas opp igjen |
 |---|---|---|---|
 | 1 | Hva er skriftlig bekreftet sluttfrist og leveringskanal for refleksjonsrapporten? Omtrent 15. desember er muntlig utgangspunkt, med samtidig levering av applikasjon og rapport; dette er ikke en bekreftet frist. Se [kravoversikten](../../../../docs/ibe160-leveringskrav.md#kort-status). | Odin (SCRUM-49) | Når faglærer svarer eller fristen publiseres skriftlig. |
-| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Foreslått lukket, avventer bekreftelse:** FR-18/19 ble implementert 30.11.2026 av Claude Code på Stians oppdrag (SCRUM-39/41) med grensene i FR-19. Modellvalget står i SCRUM-59. | Odin (SCRUM-59) | Når Odin og Stian har bekreftet modell og grenser. |
-| 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? | Stian (SCRUM-19) | I datamodellen. |
-| 5 | Hvilken type skiftleder skal scenarioet være troverdig for? | Begge | Ved UX-spesifikasjonen (SCRUM-47). |
+| 3 | Hvilken modell og leverandør, og hvilken kostnadsgrense? **Lukket 13.12.26:** Anthropic `claude-haiku-5-5` (Stians valg 30.11.26), 10 s tidsavbrudd og høyst 20 kall per økt (FR-19). Odin har bekreftet modell og grenser. Ingen egen kostnadsgrense utover kvoten. | Odin (SCRUM-59) | Lukket. |
+| 4 | Hvordan modelleres en ekstern vikars øvrige arbeid? **Lukket 13.12.26:** Som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere (A-6), slik V01 er modellert. Arbeid for andre arbeidsgivere er utenfor førsteversjonen. Bekreftet av Stian. | Stian (SCRUM-19) | Lukket. |
+| 5 | Hvilken type skiftleder skal scenarioet være troverdig for? **Lukket 13.12.26:** Skiftleder i en drift- eller vaktsentral, slik Fjordgløtt er modellert (§2). Stians valg. | Begge | Lukket. |
 
 Samordningsspørsmål 2 er lukket 31.10.26: kravdekning, sakskriterier og
 leveranseforutsetninger er kontrollert og nødvendige Jira-tekster oppdatert.
@@ -569,7 +584,7 @@ hvem som tok dem, står i §7.2.
 | A-3 | Forenklede regler for hvile (R4) og timetall (R5) er gode nok til å demonstrere arbeidsflyten. | FR-4–FR-7 | Scenarioreglene i demoscenarioet. Ingen garanti for lovlighet (§6). |
 | A-4 | Ett syntetisk datasett for én fiktiv arbeidsplass med 8–10 ansatte og én vikar er representativt nok for demonstrasjonen. | FR-1, FR-21 | Briefens omfang. Ikke sammenlignet med reelle bemanningsdata. |
 | A-5 | Søk med høyst én flytting dekker de viktigste tilfellene i demoen. | FR-9, NFR-7 | [Forslag ved frafall](../../../../docs/forslag-ved-frafall.md). Responstid måles (NFR-7). |
-| A-6 | En ekstern vikar kan modelleres som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere. | FR-1, FR-4 | Slik V01 er modellert i datasettene. Avventer Stians bekreftelse (§9, spørsmål 4). |
+| A-6 | En ekstern vikar kan modelleres som forhåndsgodkjent kandidat uten egne vakter hos andre arbeidsgivere. | FR-1, FR-4 | Slik V01 er modellert i datasettene. Bekreftet av Stian 13.12.26 (§9, spørsmål 4). |
 | A-7 | En KI-forklaring av forskjellen mellom to alternativer kan gjøre avveiningen lettere å forstå enn standardteksten. | FR-18, SM-5 | Ikke validert for VaktMatch (researchrapporten). SM-C2 er motvekten. |
 | A-8 | Kostnadsformelen og O1–O5 er en rimelig forenkling for å vise økonomiske avveininger. | FR-24, SM-6 | Codex sin konkretisering av Odins valg 30.10.26, ikke særskilt detaljgodkjent. Se [kostnadsanslaget](../../../../docs/kostnadsanslag.md). |
 | A-9 | Overgangene for sekvensielle fravær i M1–M2 gjenspeiler hvordan lederen håndterer flere fravær etter hverandre. | FR-3, UJ-5 | Codex sin konkretisering, ikke særskilt detaljgodkjent. Se [avstemmingen 30.10.26](reconcile-2026-10-30.md). |

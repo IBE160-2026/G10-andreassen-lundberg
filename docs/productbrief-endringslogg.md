@@ -249,6 +249,12 @@ tidligere begrunnelsen. Stians PRD-prioritering 29.10.26 er bevart som historikk
 i PRD §7.2 og memlog; tilbud og datasettbytte flyttes der fra Bør til Må.
 Produktinnholdet er endret. Ingen funksjonsvise tidsanslag er dokumentert.
 
+## 13.12.26 – endelig status ved levering
+
+| ID | Hva endres, fra og til? | Enkel begrunnelse | Grunnlag og status |
+|---|---|---|---|
+| E36 | Metadata går fra `draft` (30.10.26) til `final` (13.12.26). Statusavsnittet går fra «språkmodell avklares videre» til valgt modell `claude-haiku-5-5`. «Gjenstår å avklare» erstattes av «Avklart ved levering», som sier hva som er implementert, hva som er Bør og ikke bygd, og hva som fortsatt er senere arbeid. | Briefen skal vise tilstanden ved levering og ikke åpne punkter som er løst. | Stian ba 13.12.26 om endelig status. Modellvalget er Stians (30.11.26), og Odin har bekreftet det ifølge Stian. Teksten er Claude Codes oppsummering av repoet. Problem, løsning, suksesskriterier og omfang er uendret. |
+
 ## Se alle tekstendringer
 
 Git bevarer hver versjon. Kjør fra repoets rot for å se alle forskjeller mellom
@@ -274,9 +280,9 @@ Legg til et nytt datert innslag med neste ID og følgende innhold:
 
 | ID | Hva endres, fra og til? | Hvorfor? | Grunnlag og status |
 |---|---|---|---|
-| E36 | Berørt del og kort før/etter-beskrivelse. | Én eller to enkle setninger. | Hvem ga innspillet, kilde og om det er forslag, arbeidsretning eller felles beslutning. |
+| E37 | Berørt del og kort før/etter-beskrivelse. | Én eller to enkle setninger. | Hvem ga innspillet, kilde og om det er forslag, arbeidsretning eller felles beslutning. |
 
-E36-raden er en mal, ikke et tatt valg. Rene språk- og lenkerettelser kan samles
+E37-raden er en mal, ikke et tatt valg. Rene språk- og lenkerettelser kan samles
 i ett innslag med beskjed om at produktinnholdet er uendret. Et omgjort valg får
 et nytt innslag som viser til det gamle. Ikke skriv om tidligere begrunnelser
 slik at de fremstår som kjent da valget ble tatt. Bruk «begrunnelse ikke dokumentert»
