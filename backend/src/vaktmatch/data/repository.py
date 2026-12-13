@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -10,6 +10,7 @@ from .demo_week import (
     TODAY_DATASET_ID,
     daily_info,
     daily_snapshot,
+    demo_day,
     oslo_today,
     rebase_demo_week,
     week_version,
@@ -34,6 +35,12 @@ class DatasetRepository:
         self._data_dir = data_dir
         self._today = oslo_today()
         self._monday = self._today - timedelta(days=self._today.weekday())
+        self._demo_day: date | None = None
+
+    def _daily_day(self) -> date:
+        if self._demo_day is None:
+            self._demo_day = demo_day(self._read_dataset(FJORDGLOTT_SOURCE_ID), self._today)
+        return self._demo_day
 
     def list_datasets(self) -> list[DatasetInfo]:
         if not self._data_dir.is_dir():
@@ -50,12 +57,12 @@ class DatasetRepository:
             datasets.append(week_version(info, self._monday))
         source = next((info for info in datasets if info.id == FJORDGLOTT_SOURCE_ID), None)
         if source is not None:
-            datasets.append(daily_info(source, self._today, TODAY_DATASET_ID))
+            datasets.append(daily_info(source, self._daily_day(), TODAY_DATASET_ID))
         return datasets
 
     def get_info(self, dataset_id: str) -> DatasetInfo:
         if dataset_id == MORNING_DATASET_ID:
-            return daily_info(self.get_info(FJORDGLOTT_SOURCE_ID), self._today, dataset_id)
+            return daily_info(self.get_info(FJORDGLOTT_SOURCE_ID), self._daily_day(), dataset_id)
         for info in self.list_datasets():
             if info.id == dataset_id:
                 return info
@@ -63,8 +70,13 @@ class DatasetRepository:
 
     def get_dataset(self, dataset_id: str) -> Dataset:
         if dataset_id in (MORNING_DATASET_ID, TODAY_DATASET_ID):
-            return daily_snapshot(self.get_dataset(FJORDGLOTT_SOURCE_ID), self._today, dataset_id)
+            return daily_snapshot(
+                self.get_dataset(FJORDGLOTT_SOURCE_ID), self._daily_day(), dataset_id
+            )
         self.get_info(dataset_id)
+        return self._read_dataset(dataset_id)
+
+    def _read_dataset(self, dataset_id: str) -> Dataset:
         for path in sorted(self._data_dir.glob("*.json")):
             if self._read_info(path).id == dataset_id:
                 try:

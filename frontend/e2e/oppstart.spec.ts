@@ -101,7 +101,7 @@ test('visningsbytte slipper gjennom første klikk og spiller introen én gang', 
   await expect(brand).toHaveClass(/is-introducing/)
   const bounds = (await button.boundingBox())!
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
-  await expect(page.getByRole('heading', { name: 'På jobb i dag' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^På jobb / })).toBeVisible()
   await expect(brand).toBeVisible()
   await expect(brand).not.toHaveClass(/is-introducing/)
   await expect(brand.getByText('Beslutningsstøtte ved fravær')).toHaveCount(0)

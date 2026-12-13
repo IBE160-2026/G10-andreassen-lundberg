@@ -99,8 +99,9 @@ def test_morning_marks_only_completed_searches_without_a_direct_replacement(monk
 
     today = date(2026, 12, 4)
     assert client.get(path).json()["direct_replacement_gaps"] == []
+    # Søndag har ingen vakter, så morgenvisningen bruker demodagen onsdag 02.12.
     today = date(2026, 12, 6)
-    assert client.get(path).json()["direct_replacement_gaps"] == []
+    assert client.get(path).json()["direct_replacement_gaps"] == [technical]
 
 
 def test_morning_assessment_is_daily_and_limits_operations_to_today(monkeypatch):
@@ -211,3 +212,24 @@ def test_desktop_daily_plan_can_assess_monday_with_reassignment(monkeypatch):
     )
     assert search.status_code == 200
     assert search.json()["search_status"] == "fullfort"
+
+
+def test_day_without_shifts_falls_back_to_the_desktop_demo_day(monkeypatch):
+    sunday = date(2026, 12, 6)
+    monkeypatch.setattr(repository, "oslo_today", lambda: sunday)
+    client = TestClient(create_app(Settings(static_dir=None, llm_provider="", _env_file=None)))
+    desktop = client.get("/api/datasets/fjordglott/state").json()
+    for dataset_id in ("fjordglott-morgen", "fjordglott-dagens-plan"):
+        plan = client.get(f"/api/datasets/{dataset_id}/state").json()
+        assert plan["assessment_time"] == desktop["assessment_time"] == "2026-12-02T06:30:00+01:00"
+        assert plan["dataset"]["version"].endswith("+dag-2026-12-02")
+    listed = {info["id"]: info for info in client.get("/api/datasets").json()}
+    plan = client.get("/api/datasets/fjordglott-dagens-plan/state").json()
+    assert listed["fjordglott-dagens-plan"] == plan["dataset"]
+    morning = client.get("/api/datasets/fjordglott-morgen/state").json()
+    basis = {
+        "dataset_id": "fjordglott-morgen",
+        "version": morning["dataset"]["version"],
+        "absences": [],
+    }
+    assert client.post("/api/state", json=basis).status_code == 200
