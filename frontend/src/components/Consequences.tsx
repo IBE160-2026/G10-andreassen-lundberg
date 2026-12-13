@@ -1,11 +1,6 @@
 import type * as api from '../api'
-import { date, labels, number, type Namer } from '../format'
+import { date, labels, number, restText, type Namer } from '../format'
 import { Badge } from './Badge'
-
-function restText(hours: api.DecimalValue | null, known: boolean, relation: string, shift: string | null) {
-  if (hours === null) return known ? 'ingen nabovakt i komplett grunnlag' : 'uavklart nabogrunnlag'
-  return `${number(hours)} t ${relation} ${shift}`
-}
 
 export function Consequences({ items, name = id => id }: { items: api.Consequence[]; name?: Namer }) {
   return <>{items.map(person => <section className="inset" key={person.employee_id}>

@@ -1,7 +1,9 @@
 import { Activity, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import * as api from './api'
 import AppBrand from './AppBrand'
 import { fullDay, localDay, localTime, midnight } from './calendarDates'
+import { ShiftType } from './components/ShiftType'
 import { date, errorMessage, labels, nextShift, period, personNamer } from './format'
 import { MorningApp } from './MorningApp'
 import { basisKey, preserveAbsences, selectionKey, type Selection } from './session'
@@ -34,6 +36,7 @@ export default function App() {
   const narrowViewport = useSyncExternalStore(watchMobileViewport, isMobileViewport)
   const useMorning = mobilePreview || narrowViewport
   const [introInMorning] = useState(useMorning)
+  const previewTransition = useRef<ViewTransition>(null)
 
   useEffect(() => {
     const update = () => setToday(localDay(new Date().toISOString()))
@@ -43,9 +46,23 @@ export default function App() {
   }, [])
 
   function switchPreview(open: boolean) {
-    setToday(localDay(new Date().toISOString()))
-    setMobilePreview(open)
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(open ? '#morning-title' : '#main h1')?.focus())
+    function updatePreview() {
+      setToday(localDay(new Date().toISOString()))
+      setMobilePreview(open)
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(open ? '#morning-title' : '#main h1')?.focus())
+    }
+
+    if (!open || previewTransition.current || !document.startViewTransition ||
+        !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+      previewTransition.current?.skipTransition()
+      updatePreview()
+      return
+    }
+
+    const transition = document.startViewTransition(() => flushSync(updatePreview))
+    previewTransition.current = transition
+    const clear = () => { previewTransition.current = null }
+    void transition.finished.then(clear, clear)
   }
 
   return <>
@@ -68,6 +85,7 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
   const [busy, setBusy] = useState('Laster demodata …')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [newlyCovered, setNewlyCovered] = useState<string[]>([])
   const [retry, setRetry] = useState(0)
   const [failedAction, setFailedAction] = useState<FailedAction>(null)
   const [loadId, setLoadId] = useState(0)
@@ -122,6 +140,12 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
       .finally(() => { if (active && id === requestId.current) setBusy('') })
     return () => { active = false; controller.abort() }
   }, [retry])
+
+  useEffect(() => {
+    if (!newlyCovered.length) return
+    const timer = window.setTimeout(() => setNewlyCovered([]), 1500)
+    return () => window.clearTimeout(timer)
+  }, [newlyCovered])
 
   const datasetId = data?.dataset.id
   const datasetVersion = data?.dataset.version
@@ -373,8 +397,8 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
     try {
       const draft = await api.refreshState({ dataset_id: weekDraft.dataset.id, version: weekDraft.dataset.version, absences: [] })
       if (id !== requestId.current) return
-      loadPlan(draft, [], '')
-      setResult(null); setMessage('Ukeplanen brukes nå i denne demoøkten.')
+      const coverageNotice = loadPlan(draft, [], '')
+      setResult(null); setMessage(`Ukeplanen brukes nå i denne demoøkten.${coverageNotice}`)
       heading.current?.focus()
     } catch (e) {
       if (id !== requestId.current) return
@@ -387,6 +411,10 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
     finally { if (id === requestId.current) setBusy('') }
   }
   function loadPlan(loaded: api.Dataset, kept: api.Absence[], nextTarget: string) {
+    const sameWeek = data?.dataset.family_id === loaded.dataset.family_id && data.week_start === loaded.week_start
+    const previousGaps = new Set(sameWeek ? data.coverage.filter(row => row.uncovered > 0).map(row => row.shift_id) : [])
+    const covered = loaded.coverage.filter(row => row.required > 0 && row.uncovered === 0 && previousGaps.has(row.shift_id))
+    setNewlyCovered(covered.map(row => row.shift_id))
     setData(loaded); setCalendarUpdate(null); setLoadId(value => value + 1); setAbsences(kept)
     setSelectedKey(''); setDetailId(''); setComparison(null); setWeekDraft(null); setQuickResult(false)
     setNextDataset(datasets.find(d => d.id !== loaded.dataset.id)?.id || '')
@@ -394,6 +422,10 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
     const person = loaded.employees[0]?.id || ''
     setEmployee(person); setStartShift(nextShift(loaded, person)); setDays('1')
     setFailedAction(null); go('week', true)
+    if (!covered.length) return ''
+    return covered.length === 1
+      ? ' Én tidligere udekket vakt er nå bemannet i demoen.'
+      : ` ${covered.length} tidligere udekkede vakter er nå bemannet i demoen.`
   }
   async function reloadDemoWeek() {
     if (!data || busy) return
@@ -405,8 +437,8 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
       const refreshed = kept.length ? await api.refreshState({ dataset_id: loaded.dataset.id, version: loaded.dataset.version, absences: kept }) : loaded
       if (id !== requestId.current) return
       setDatasets(list)
-      loadPlan(refreshed, kept, '')
-      setMessage('Gjeldende uke er lastet inn. Tidligere valg og svar ligger i økthistorikken.')
+      const coverageNotice = loadPlan(refreshed, kept, '')
+      setMessage(`Gjeldende uke er lastet inn. Tidligere valg og svar ligger i økthistorikken.${coverageNotice}`)
     } catch (e) {
       if (id !== requestId.current) return
       setFailedAction('reloadDemoWeek'); setError(errorMessage(e))
@@ -429,10 +461,10 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
       if (id !== requestId.current) return
       const removed = absences.filter(a => !kept.includes(a))
       const keptTarget = refreshed.shifts.some(s => s.id === activeTarget) ? activeTarget : ''
-      loadPlan(refreshed, kept, comparison.same_family ? keptTarget : '')
+      const coverageNotice = loadPlan(refreshed, kept, comparison.same_family ? keptTarget : '')
       setMessage(`Nytt grunnlag er kontrollert. Tidligere valg og svar er historiske. ${comparison.same_family ?
         `${kept.length} tidligere fravær beholdt.` : 'Nytt scenario startet.'} ${removed.length ?
-        `Fravær som ikke overføres: ${removed.map(a => `${a.employee_id}/${a.shift_id}`).join(', ')}.` : ''} Kjør ny vurdering.`)
+        `Fravær som ikke overføres: ${removed.map(a => `${a.employee_id}/${a.shift_id}`).join(', ')}.` : ''} Kjør ny vurdering.${coverageNotice}`)
     } catch (e) { if (id === requestId.current) { setFailedAction('loadDataset'); setError(`Innlasting feilet. Siste gyldige dataversjon er beholdt. ${errorMessage(e)}`) } }
     finally { if (id === requestId.current) setBusy('') }
   }
@@ -469,37 +501,54 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
   // Status og feil vises også ved knappen som startet handlingen, ikke bare øverst på siden.
   const localStatus = (running: boolean, action: FailedAction) =>
     running ? { text: busy, error: false } : failedAction === action && error ? { text: error, error: true } : null
-  const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar'
-    : view === 'alternatives' && quickResult ? 'workspace workspace-quick' : 'workspace'
+  const workspaceClass = view === 'week' || view === 'absence' ? 'workspace workspace-calendar' : 'workspace'
   const oldDemoWeek = data?.dataset.family_id === 'fjordglott' && today >= localDay(data.week_end)
   return <div className="app-shell desktop-app">
     <a className="skip" href="#main">Hopp til innhold</a>
     <header className="app-header">
-      <AppBrand intro={intro} />
-      <div className="app-dates">
-        <strong>I dag · <time dateTime={today}>{fullDay.format(midnight(today))}</time></strong>
-        {data && <><span>{data.dataset.title}</span>
-          <span className="meta">Simulert vurdering · {fullDay.format(midnight(localDay(data.assessment_time)))} kl. {localTime(data.assessment_time)}</span></>}
+      <div className="desktop-masthead">
+        <div className="header-identity">
+          <AppBrand intro={intro} />
+          <div className="header-source">
+            {data && <strong>{data.dataset.title}</strong>}
+            <p className="header-demo">Syntetiske data · ingen vaktendringer</p>
+          </div>
+        </div>
+        <div className="header-dates">
+          <div><span>I dag</span><time dateTime={today}>{fullDay.format(midnight(today))}</time></div>
+          {data && <div><span>Simulert vurdering</span>
+            <time dateTime={data.assessment_time}>{fullDay.format(midnight(localDay(data.assessment_time)))} kl. {localTime(data.assessment_time)}</time>
+          </div>}
+          {oldDemoWeek && <button className="header-refresh" disabled={isBusy} onClick={() => void reloadDemoWeek()}>Last inn denne uka</button>}
+        </div>
       </div>
-      <nav aria-label="Sideinnganger">
-        {oldDemoWeek && <button className="secondary" disabled={isBusy} onClick={() => void reloadDemoWeek()}>Last inn denne uka</button>}
-        <button className="secondary" aria-current={view === 'week' ? 'page' : undefined} disabled={isBusy}
-          onClick={() => go('week')}>Ukesoversikt</button>
-        <button className="secondary" aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy}
-          onClick={() => go('data')}>Datagrunnlag</button>
-        <button className="secondary" onClick={onMorningPreview}>Vis mobilvisning</button>
-      </nav>
+      <div className="navigation-bar">
+        <div className="navigation-inner">
+          <nav className="workflow-nav" aria-label="Arbeidsflyt">
+            <button className="nav-button" aria-current={view === 'week' ? 'page' : undefined}
+              disabled={isBusy} onClick={() => go('week')}>Ukesoversikt</button>
+            <div className="workflow-steps">
+              {([['absence', 'Fravær'], ['alternatives', 'Alternativer'], ['choice', 'Valg']] as const).map(([name, label], index) =>
+                <button key={name} className="nav-button" disabled={isBusy}
+                  aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>
+                  <span className="step-number">{index + 1}</span> {label}
+                </button>)}
+            </div>
+          </nav>
+          <nav className="utility-nav" aria-label="Sideinnganger">
+            <button className="nav-button" aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy}
+              onClick={() => go('data')}>Datagrunnlag</button>
+            <button className="nav-button mobile-preview-button" onClick={onMorningPreview}>
+              <span className="mobile-preview-icon" aria-hidden="true" />Vis mobilvisning
+            </button>
+          </nav>
+        </div>
+      </div>
     </header>
-    <div className="workflow-bar">
-      <div className="workflow-inner">
-        <nav className="steps" aria-label="Arbeidsflyt">{([['absence', '1 Fravær'], ['alternatives', '2 Alternativer'], ['choice', '3 Valg']] as const).map(([name, label]) =>
-          <button key={name} className="step" disabled={isBusy} aria-current={view === name || (name === 'alternatives' && view === 'detail') ? 'step' : undefined} onClick={() => go(name)}>{label}</button>)}</nav>
-        <p className="demo-banner">Syntetiske data · ingen vaktendringer</p>
-      </div>
-    </div>
     <main id="main" className={view === 'week' || view === 'absence' ? 'calendar-view' : undefined}><h1 ref={heading} tabIndex={-1}>{pageTitles[view]}</h1>
-      <div className="announcements" aria-live="polite" role="status">{busy || message}</div>
-      {error && <div className="error" id="action-error" role="alert" tabIndex={-1}><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
+      <div className="announcements" data-feedback={view === 'week' && !isBusy && newlyCovered.length ? 'success' : undefined}
+        aria-live="polite" role="status">{busy || message}</div>
+      {error && <div className="error" data-feedback="error" id="action-error" role="alert" tabIndex={-1}><strong>Handlingen kunne ikke fullføres</strong><p>{error}</p>
         <button className="secondary" disabled={isBusy} onClick={retryFailed}>
           {failedAction === 'reloadRosterSource' ? 'Last inn Fjordgløtt på nytt' : 'Prøv igjen'}
         </button></div>}
@@ -507,7 +556,7 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
       {data && <div className={workspaceClass}><div className="work">
         {view === 'week' && <WeekView data={data} today={today} absences={absences} activeTarget={activeTarget} busy={isBusy}
           draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
-          activeShiftStatus={morningStatus} onRegisterAbsence={() => go('absence')} onBeginShift={beginShift}
+          activeShiftStatus={morningStatus} newlyCovered={newlyCovered} onRegisterAbsence={() => go('absence')} onBeginShift={beginShift}
           onCompareShift={shift => compareShift(shift, !!morningStatus)} onReassess={() => { if (target) compareShift(target) }}
           onGenerate={() => void generateWeek(failedAction === 'reloadRosterSource')} onUseDraft={() => void adoptDraft()} onDiscardDraft={discardDraft}
           onRefreshCalendar={() => { if (basis) void updateCalendar(basis, data) }} />}
@@ -535,11 +584,13 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
         {view === 'data' && <DataView data={data} datasets={datasets} nextDataset={nextDataset} comparison={comparison}
           busy={isBusy} onNextDataset={value => { setNextDataset(value); setComparison(null) }}
           onPreview={() => void previewDataset()} onLoad={() => void loadDataset()} />}
-      </div><aside className="context panel"><h2>Gjeldende grunnlag</h2>
-        <p>{data.dataset.title} · {data.dataset.id} / v{data.dataset.version}</p><p>{date(data.week_start)} – {date(data.week_end)}</p>
+      </div><aside className="context panel" aria-labelledby="context-title"><h2 id="context-title">Gjeldende grunnlag</h2>
+        <p className="context-dataset">{data.dataset.title}</p>
+        <p className="meta">{data.dataset.id} / v{data.dataset.version}</p>
+        <p>{date(data.week_start)} – {date(data.week_end)}</p>
         <p>Registrerte fravær: {absences.length ? absences.map(a => `${label(a.employee_id)} på ${a.shift_id}`).join('; ') : 'Ingen simulerte fravær'}</p>
         {data.coverage.some(c => c.uncovered && c.shift_id !== activeTarget) && <p>Andre udekkede vakter: {data.coverage.filter(c => c.uncovered && c.shift_id !== activeTarget).map(c => `${c.shift_id}: ${c.uncovered} plass(er)`).join('; ')}. Dette søket løser bare målskiftet.</p>}
-        {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × {target.required_skill}</p>
+        {target && <><h3>Målskift {target.id}</h3><p>{period(target)}</p><p>Behov: {target.required_count} × <ShiftType skill={target.required_skill} /></p>
           <p><strong>Faktisk udekket: {data.coverage.find(c => c.shift_id === target.id)?.uncovered ?? 'Ukjent'} plass(er)</strong></p></>}
         <p className="meta">Valg og aksept gjennomfører ingen tildeling. Historikk, påbegynte vakter og låste tildelinger flyttes aldri.</p>
       </aside></div>}

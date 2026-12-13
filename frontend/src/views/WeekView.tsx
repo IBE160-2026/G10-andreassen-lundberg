@@ -1,9 +1,8 @@
 import type * as api from '../api'
 import { explainWeek } from '../api'
-import { shiftDescription } from '../calendarDates'
-import { Consequences } from '../components/Consequences'
 import { ContextExplanation } from '../components/ContextExplanation'
-import { personNamer } from '../format'
+import { RosterControl } from '../components/RosterControl'
+import { ShiftDescription } from '../components/ShiftType'
 import { basisKey } from '../session'
 import { RosterCalendar } from '../WeekCalendar'
 
@@ -13,6 +12,7 @@ interface Props {
   absences: api.Absence[]
   activeTarget: string
   activeShiftStatus?: string
+  newlyCovered: string[]
   busy: boolean
   calendarStatus?: 'loading' | 'error'
   draft: api.Dataset | null
@@ -30,18 +30,27 @@ function WeekExplanation({ data, absences = [], draft = false }: { data: api.Dat
   const basis = { dataset_id: data.dataset.id, version: data.dataset.version, absences }
   const required = data.coverage.reduce((sum, row) => sum + row.required, 0)
   const uncovered = data.coverage.reduce((sum, row) => sum + row.uncovered, 0)
-  return <ContextExplanation key={basisKey(basis, '')}
-    title={draft ? 'Forklaring av turnusforslaget' : 'Forklaring av ukeplanen'}
-    label={draft ? 'Si mer om turnusforslaget' : 'Si mer om ukeplanen'}
-    summary={`${required - uncovered} av ${required} vaktplasser dekket.${uncovered ? ` ${uncovered} gjenstår.` : ''}`}
-    request={() => explainWeek(basis)} />
+  const covered = required - uncovered
+  return <div className="week-coverage" data-uncovered={uncovered > 0}>
+    <ContextExplanation key={basisKey(basis, '')}
+      title={draft ? 'Forklaring av turnusforslaget' : 'Forklaring av ukeplanen'}
+      label={draft ? 'Si mer om turnusforslaget' : 'Si mer om ukeplanen'}
+      summary={<>
+        <strong>{covered} av {required}</strong> vaktplasser dekket
+        {uncovered > 0 && <span className="week-coverage-gap"> · {uncovered} udekket</span>}
+        {required > 0 && <progress aria-hidden="true" max={required} value={covered} />}
+      </>}
+      request={() => explainWeek(basis)} />
+  </div>
 }
 
-export function WeekView({ data, today, absences, activeTarget, activeShiftStatus, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
+export function WeekView({ data, today, absences, activeTarget, activeShiftStatus, newlyCovered, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
   const canDraft = data.dataset.id === 'fjordglott' && absences.length === 0
+  const draftUncovered = draft?.coverage.reduce((sum, row) => sum + row.uncovered, 0) ?? 0
+  const draftHasShifts = draft?.coverage.some(row => row.required > 0)
   return <section className="panel week-panel">
     <div className="section-heading">
       <h2>Vaktplan</h2>
@@ -52,13 +61,19 @@ export function WeekView({ data, today, absences, activeTarget, activeShiftStatu
       </div>
     </div>
     {canDraft && draft && <section className="inset week-draft" aria-labelledby="week-draft-title">
-      <h3 id="week-draft-title" tabIndex={-1}>Forslag til ukeplan</h3>
-      <p>Versjon {draft.dataset.version} · {draft.coverage.reduce((sum, row) => sum + row.uncovered, 0)} udekkede plasser.</p>
+      <div className="week-draft-heading">
+        <h3 id="week-draft-title" tabIndex={-1}>Forslag til ukeplan</h3>
+        <span className="badge draft-badge">Utkast</span>
+      </div>
+      <p className="meta">Versjon {draft.dataset.version}</p>
+      {draftHasShifts ? <p className="outcome-feedback" data-feedback={draftUncovered ? 'warning' : 'success'}>
+        {draftUncovered ? `${draftUncovered} ${draftUncovered === 1 ? 'vaktplass står udekket' : 'vaktplasser står udekket'} i forslaget.` : 'Alle vaktplasser er dekket i forslaget.'}
+      </p> : <p className="outcome-feedback" data-feedback="warning">Ingen vaktplasser i forslaget.</p>}
       <p>Forslaget fordeler bemanning på framtidige vakter etter tur og beholder låste tildelinger.
-        En annen fordeling kan dekke flere plasser.</p>
+        {draftUncovered > 0 && ' En annen fordeling kan dekke flere plasser.'}</p>
       <ul>{draft.coverage.map(row => {
         const shift = draft.shifts.find(item => item.id === row.shift_id)
-        return <li key={row.shift_id}>{shift && shiftDescription(shift)} · {row.assigned.map(draftName).join(', ') || 'Ingen tildelt'}
+        return <li key={row.shift_id}>{shift && <ShiftDescription shift={shift} />} · {row.assigned.map(draftName).join(', ') || 'Ingen tildelt'}
           {row.uncovered > 0 && ` · ${row.uncovered} udekket`}</li>
       })}</ul>
       <WeekExplanation data={draft} draft />
@@ -70,13 +85,9 @@ export function WeekView({ data, today, absences, activeTarget, activeShiftStatu
     {!!data.coverage.length && <WeekExplanation data={data} absences={absences} />}
     {data.coverage.length
       ? <RosterCalendar key={data.dataset.id} data={data} today={today} absences={absences} name={name} busy={busy}
-        activeShiftId={activeTarget} activeShiftStatus={activeShiftStatus} onAbsence={onBeginShift} onCompare={onCompareShift} />
+        activeShiftId={activeTarget} activeShiftStatus={activeShiftStatus} newlyCovered={newlyCovered} onAbsence={onBeginShift} onCompare={onCompareShift} />
       : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
     {activeTarget && <button className="secondary" disabled={busy} onClick={onReassess}>Vurder gjeldende målskift på nytt</button>}
-    <details><summary>Kontroll av nåværende bemanning</summary>
-      {calendarStatus === 'loading' && <p>Oppdaterer regelkontroll for kalenderen …</p>}
-      {calendarStatus === 'error' && <p>Regelkontrollen for kalenderen kunne ikke oppdateres. <button className="secondary" disabled={busy} onClick={onRefreshCalendar}>Oppdater regelkontroll</button></p>}
-      {!calendarStatus && <Consequences items={data.current_controls} name={personNamer(data.employees)} />}
-    </details>
+    <RosterControl data={data} absences={absences} status={calendarStatus} busy={busy} onRefresh={onRefreshCalendar} />
   </section>
 }

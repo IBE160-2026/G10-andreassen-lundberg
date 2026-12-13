@@ -4,7 +4,7 @@ import markSvg from './vaktmatch-mark.svg?raw'
 // Hold innholdet stabilt også når demodata gir en ny gjengivelse av toppfeltet.
 const markMarkup = { __html: markSvg }
 
-export default function AppBrand({ intro, compact = false }: { intro: boolean; compact?: boolean }) {
+export default function AppBrand({ intro }: { intro: boolean }) {
   const brand = useRef<HTMLDivElement>(null)
   const scrim = useRef<HTMLDivElement>(null)
   const introStarted = useRef(false)
@@ -75,10 +75,7 @@ export default function AppBrand({ intro, compact = false }: { intro: boolean; c
   return <>
     <div className="app-brand" ref={brand}>
       <span className="app-brand-mark" aria-hidden="true" dangerouslySetInnerHTML={markMarkup} />
-      <div className="app-brand-copy">
-        <strong className="wordmark">VaktMatch</strong>
-        {!compact && <span>Beslutningsstøtte ved fravær</span>}
-      </div>
+      <strong className="wordmark">VaktMatch</strong>
     </div>
     {intro && <div className="brand-intro-scrim" ref={scrim} aria-hidden="true" />}
   </>

@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { ContextExplanationResponse } from '../api'
 import ExplanationSheet, { ExplanationFacts } from './ExplanationSheet'
 
 interface Props {
   title: string
-  summary: string
+  summary: ReactNode
   request: () => Promise<ContextExplanationResponse>
   label?: string
   initiallyOpen?: boolean

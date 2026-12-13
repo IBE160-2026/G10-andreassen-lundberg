@@ -20,10 +20,18 @@ export function preserveAbsences(absences: Absence[], data: Pick<Dataset, 'assig
       (assignment.absent || +new Date(shift.start) > +new Date(data.assessment_time))
   })
 }
-export function offerStatus(selection: Selection): string {
-  if (!selection.sent) return 'Aksept ikke simulert'
+export function offerState(selection: Selection) {
+  if (!selection.sent) return 'ikke_simulert'
   const responses = selection.alternative.affected_employee_ids.map(id => selection.responses[id])
-  if (responses.includes('avslått')) return 'Avslått – ikke full simulert aksept'
-  if (responses.every(value => value === 'akseptert')) return 'Full simulert aksept'
-  return 'Venter på svar – ikke full simulert aksept'
+  if (responses.includes('avslått')) return 'avslått'
+  return responses.every(value => value === 'akseptert') ? 'akseptert' : 'venter'
+}
+
+export function offerStatus(selection: Selection): string {
+  return {
+    ikke_simulert: 'Aksept ikke simulert',
+    avslått: 'Avslått – ikke full simulert aksept',
+    akseptert: 'Full simulert aksept',
+    venter: 'Venter på svar – ikke full simulert aksept',
+  }[offerState(selection)]
 }

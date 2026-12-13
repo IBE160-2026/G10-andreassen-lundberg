@@ -4,6 +4,7 @@ import AppBrand from './AppBrand'
 import { fullDay, lastCoveredDay, localDay, midnight, shiftTime } from './calendarDates'
 import { errorMessage } from './format'
 import { MorningHelp } from './components/MorningHelp'
+import { ShiftType } from './components/ShiftType'
 
 const morningDataset = 'fjordglott-morgen'
 const noDirectReplacement = 'Ingen bekreftet direkte erstatter'
@@ -32,7 +33,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const [failure, setFailure] = useState<{ message: string; expired: boolean } | null>(null)
   const loaded = useRef('')
   const requestId = useRef(0)
-  const menu = useRef<HTMLDetailsElement>(null)
+  const menu = useRef<HTMLElement>(null)
+  const fallbackMenu = useRef<HTMLDetailsElement>(null)
+  const canUsePopover = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
   const title = useRef<HTMLHeadingElement>(null)
   const caseTitle = useRef<HTMLHeadingElement>(null)
   const lastFocusedCase = useRef<api.EvaluationInput>(null)
@@ -90,11 +93,16 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const resultAnnouncement = data && activeCase?.response === 'idle' && activeCase.result
     ? candidate ? `Direkte forslag: ${name(candidate.candidate_id)}.` : 'Søket er ferdig. Se resultatet i fraværssaken.'
     : ''
-  const errorNotice = failure && <div ref={errorBox} className="error" tabIndex={-1} role="alert"><p>{failure.message}</p>
+  const errorNotice = failure && <div ref={errorBox} className="error" data-feedback="error" tabIndex={-1} role="alert"><p>{failure.message}</p>
     {failure.expired && <button type="button" className="secondary" disabled={!!busy} onClick={() => setReload(value => value + 1)}>Last inn dagens plan</button>}
   </div>
+  function closeMenu() {
+    menu.current?.hidePopover()
+    if (fallbackMenu.current) fallbackMenu.current.open = false
+  }
+
   const focusSection = (id: string) => {
-    if (menu.current) menu.current.open = false
+    closeMenu()
     requestAnimationFrame(() => document.getElementById(id)?.focus())
   }
 
@@ -147,31 +155,50 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
     requestAnimationFrame(() => (document.getElementById(accepted ? 'morning-response' : 'morning-result') ?? title.current)?.focus())
   }
 
-  return <div className={preview ? 'app-shell app-shell--mobile morning-app' : 'app-shell morning-app'} data-compact="true">
+  const menuItems = <>
+    <button type="button" className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>{data ? rosterTitle : 'Bemanning'}</button>
+    {data && activeCase && <button type="button" className="secondary" onClick={() => focusSection('morning-case-title')}>Fravær og svar</button>}
+    {onExit && <button type="button" className="secondary" onClick={() => { closeMenu(); onExit() }}>Tilbake til fullversjon</button>}
+  </>
+
+  return <div className={preview ? 'app-shell app-shell--mobile morning-app' : 'app-shell morning-app'}>
     <a className="skip" href="#morning-main">Hopp til innhold</a>
     <header className="app-header">
-      <AppBrand intro={intro} compact />
-      <div className="app-dates"><strong>{demoDay ? 'Demodag' : 'I dag'} · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
-        <span className="meta">Fjordgløtt · simulert morgen kl. 06.30</span></div>
-      <details className="mobile-menu" ref={menu}><summary>Meny</summary><nav aria-label="Morgenmeny">
-        <button className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>{data ? rosterTitle : 'Bemanning'}</button>
-        {data && activeCase && <button className="secondary" onClick={() => focusSection('morning-case-title')}>Fravær og svar</button>}
-        {onExit && <button className="secondary" onClick={() => { if (menu.current) menu.current.open = false; onExit() }}>Tilbake til fullversjon</button>}
-      </nav></details>
+      <div className="morning-masthead">
+        <AppBrand intro={intro} />
+        {canUsePopover ? <>
+          <button type="button" className="mobile-menu-trigger" popoverTarget="morning-menu">
+            <span className="mobile-menu-icon" aria-hidden="true" />Meny
+          </button>
+          <nav ref={menu} id="morning-menu" popover="auto" className="mobile-menu-panel" aria-label="Morgenmeny">{menuItems}</nav>
+        </> : <details className="mobile-menu-fallback" ref={fallbackMenu}>
+          <summary className="mobile-menu-trigger"><span className="mobile-menu-icon" aria-hidden="true" />Meny</summary>
+          <nav className="mobile-menu-panel" aria-label="Morgenmeny">{menuItems}</nav>
+        </details>}
+      </div>
+      <div className="morning-context">
+        <div>
+          <strong>Fjordgløtt</strong>
+          <span><time dateTime={day}>{fullDay.format(midnight(day))}</time> · kl. 06.30</span>
+        </div>
+        <p className="header-demo">Demo · syntetiske data</p>
+      </div>
     </header>
-    <p className="demo-banner">Demo · syntetiske data</p>
     <main id="morning-main">
       <h1 id="morning-title" ref={title} tabIndex={-1}>{demoDay ? 'På jobb på demodagen' : 'På jobb i dag'}</h1>
-      {demoDay && <p className="notice" id="morning-demo-day">Fjordgløtt har ingen vakter i dag ({fullDay.format(midnight(today))}). Demoen viser {fullDay.format(midnight(day))} kl. 06.30, samme dag som fullversjonen.</p>}
+      {demoDay && <p className="notice" id="morning-demo-day">Fjordgløtt har ingen vakter i dag. Demoen viser samme dag som fullversjonen.</p>}
       <p className={busy ? 'announcements' : 'visually-hidden'} role="status">{busy || resultAnnouncement}</p>
       {(!data || !employee) && errorNotice}
       {data && activeCase && <section className="panel morning-case" aria-labelledby="morning-case-title">
         <h2 id="morning-case-title" ref={caseTitle} tabIndex={-1}>Fravær for {activeCase.employee}</h2>
-        <p className="meta">{shiftTime(activeCase.shift)} · {activeCase.shift.required_skill}</p>
+        <p className="meta">{shiftTime(activeCase.shift)} · <ShiftType skill={activeCase.shift.required_skill} /></p>
         {candidate ? <>
-          <h3 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h3>
-          {onCallCandidate && <span className="badge">Ringevikar</span>}
-          <p>{candidate.explanation.short_answer.replace(candidate.candidate_id, name(candidate.candidate_id))}</p>
+          <div className="morning-candidate">
+            <p className="morning-candidate-label">Direkte forslag</p>
+            <h3 id="morning-result" tabIndex={-1}>{name(candidate.candidate_id)}</h3>
+            {onCallCandidate && <span className="badge role-badge">Ringevikar</span>}
+            <p>{candidate.explanation.short_answer.replace(candidate.candidate_id, name(candidate.candidate_id))}</p>
+          </div>
           {activeCase.response === 'idle' && <button className="morning-primary" disabled={!canAct}
             onClick={() => {
               setActiveCase({ ...activeCase, response: 'waiting' })
@@ -181,9 +208,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
             <button id="morning-answer-yes" disabled={!canAct} onClick={() => reply(true)}>Takker ja</button>
             <button className="secondary" disabled={!canAct} onClick={() => reply(false)}>Takker nei</button>
           </div></>}
-          {activeCase.response === 'accepted' && <p id="morning-response" tabIndex={-1}>{name(candidate.candidate_id)} har takket ja i demoen.</p>}
+          {activeCase.response === 'accepted' && <p id="morning-response" className="outcome-feedback" data-feedback="success" tabIndex={-1}>{name(candidate.candidate_id)} har takket ja i demoen.</p>}
         </> : activeCase.result ? <>
-          <p id="morning-result" tabIndex={-1}>{activeCase.result.search_status !== 'fullfort' ? activeCase.result.message : activeCase.declined.length
+          <p id="morning-result" className="outcome-feedback" data-feedback="warning" tabIndex={-1}>{activeCase.result.search_status !== 'fullfort' ? activeCase.result.message : activeCase.declined.length
             ? 'Ingen flere direkte forslag i denne vurderingen.' : 'Ingen direkte erstatter oppfyller reglene.'}</p>
           {uncovered !== 0 && <p>{uncovered !== undefined && uncovered > 1
             ? 'Avklar bemanningen manuelt.'
@@ -196,7 +223,10 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
           response={activeCase.response} hasDeclines={activeCase.declined.length > 0} />}
       </section>}
       {data && <section id="morning-roster" className="panel" tabIndex={-1} aria-labelledby="morning-roster-title">
-        <h2 id="morning-roster-title">{rosterTitle}</h2>
+        <div className="morning-roster-header">
+          <h2 id="morning-roster-title">{rosterTitle}</h2>
+          {people.length > 0 && <span className="badge">{people.length} på jobb</span>}
+        </div>
         {shifts.length === 0 ? <p>Ingen planlagte vakter.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb.</p> : <>
           {!activeCase && <p className="morning-roster-hint">Trykk på navnet til den som er borte.</p>}
           <ul className="morning-people">{people.map(person => {
@@ -208,7 +238,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
             const allUnavailable = eligible.length > 0 && eligible.every(shift => gaps.has(shift.id))
             const slots = <span id={slotsId} className="morning-slots">{personShifts.map(shift =>
               <span key={shift.id} className={gaps.has(shift.id) ? 'morning-slot--no-replacement' : undefined}>
-                {shiftTime(shift)} · {shift.required_skill}
+                <span className="morning-slot-time">{shiftTime(shift)}</span> · <ShiftType skill={shift.required_skill} />
                 {gaps.has(shift.id) && <span className="morning-slot-status">{noDirectReplacement}</span>}
               </span>)}</span>
             return <li key={person.id}>
@@ -225,13 +255,13 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
                   {options.map(shift => <label className="radio-row" key={shift.id}>
                     <input type="radio" name="morning-shift" value={shift.id} checked={shiftChoice === shift.id}
                       disabled={!canAct} onChange={() => setShiftChoice(shift.id)} />
-                    <span>{shiftTime(shift)} · {shift.required_skill}
+                    <span>{shiftTime(shift)} · <ShiftType skill={shift.required_skill} />
                       {gaps.has(shift.id) && <span className="morning-slot-status">{noDirectReplacement}</span>}
                     </span>
                   </label>)}
                 </fieldset>}
                 {target && options.length === 1 && personShifts.length > 1 &&
-                  <p className="meta">Fravær fra {shiftTime(target)} · {target.required_skill}</p>}
+                  <p className="meta">Fravær fra {shiftTime(target)} · <ShiftType skill={target.required_skill} /></p>}
                 <button className="morning-primary" type="submit" disabled={!target || !canAct}>Meld fravær og finn erstatter</button>
               </form>}
             </li>

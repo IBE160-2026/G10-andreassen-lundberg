@@ -10,6 +10,10 @@ export const date = (value: string) => new Intl.DateTimeFormat('nb-NO', {
 }).format(new Date(value))
 export const number = (value: api.DecimalValue | null) =>
   value === null ? 'Uavklart' : new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 2 }).format(Number(value))
+export function restText(hours: api.DecimalValue | null, known: boolean, relation: string, shift: string | null) {
+  if (hours === null) return known ? 'ingen nabovakt i komplett grunnlag' : 'uavklart nabogrunnlag'
+  return `${number(hours)} t ${relation} ${shift}`
+}
 export const money = (value: api.DecimalValue | null) => value === null ? 'Uavklart anslag' : `${number(value)} kr`
 export const rate = (value: api.DecimalValue | null) => value === null ? 'Uavklart' : `${String(value).replace('.', ',')} kr`
 export const signedMoney = (value: api.DecimalValue | null) =>

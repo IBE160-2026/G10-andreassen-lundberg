@@ -30,10 +30,10 @@ export default function ExplanationSheet({ title, label, children, onOpen, initi
       show()
       onOpen?.()
     }}>Si mer <span aria-hidden="true">↗</span></button>
-    <dialog ref={dialog} className="explanation-sheet" aria-labelledby={id} onClose={() => trigger.current?.focus()}>
+    <dialog ref={dialog} className="modal-sheet explanation-sheet" aria-labelledby={id} onClose={() => trigger.current?.focus()}>
       <header><h2 id={id} ref={heading} tabIndex={-1}>{title}</h2></header>
-      <div className="explanation-sheet-body" role="region" aria-label="Forklaringstekst" tabIndex={0}>{children}</div>
-      <form method="dialog"><button className="secondary">Lukk forklaringen</button></form>
+      <div className="sheet-body explanation-sheet-body" role="region" aria-label="Forklaringstekst" tabIndex={0}>{children}</div>
+      <form method="dialog" className="sheet-footer"><button className="secondary">Lukk forklaringen</button></form>
     </dialog>
   </>
 }

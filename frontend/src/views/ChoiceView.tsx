@@ -1,6 +1,6 @@
 import { Badge } from '../components/Badge'
 import { labels, planSummary } from '../format'
-import { offerStatus, type Selection } from '../session'
+import { offerState, offerStatus, type Selection } from '../session'
 
 export type OfferResponse = { employee: string; value: 'akseptert' | 'avslått' }
 
@@ -20,12 +20,15 @@ function contactStatus(selection: Selection) {
 
 export function ChoiceView({ selected, historical, fresh, busy, onOffer, onAlternatives }: Props) {
   const name = (id: string) => selected?.names?.[id] || id
+  const state = selected ? offerState(selected) : undefined
+  const feedback = state === 'akseptert' ? 'success' : state === 'avslått' ? 'warning' : undefined
   return <section className="panel"><h2>Gjeldende øktvalg</h2>
     {selected ? <><h3>{name(selected.alternative.candidate_id)} · {labels[selected.alternative.kind]}</h3>
       <p>{selected.basis.dataset_id} / v{selected.basis.version} · målskift {selected.target}</p>
       <p>Plan: {planSummary(selected.alternative)} · forslag {selected.alternative.id.slice(0, 6)}</p>
       <p>Valgt i økten. Vaktlisten er uendret.</p><Badge status={selected.alternative.control_status} />
-      <h3>Tilbudssimulering</h3><p>{contactStatus(selected)}{offerStatus(selected)}</p>
+      <h3>Tilbudssimulering</h3>
+      <p className={feedback ? 'outcome-feedback' : undefined} data-feedback={feedback}>{contactStatus(selected)}{offerStatus(selected)}</p>
       {!fresh && <p className="notice">Kjør ny vurdering før videre tilbudssimulering.</p>}
       <button disabled={busy || selected.sent || !fresh} onClick={() => onOffer()}>Simuler tilbud</button>
       {selected.alternative.affected_employee_ids.map(person => <div className="inset" key={person}><h4>{name(person)}</h4>

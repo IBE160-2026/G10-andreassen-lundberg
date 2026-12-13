@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { Absence, Dataset, Shift } from './api'
 import { addDays, dateRange, daysBetween, fullDay, lastCoveredDay, localDay, midnight, shiftDescription, shiftTime, visibleShiftIds, weekday, weekOf } from './calendarDates'
+import { ShiftType } from './components/ShiftType'
 
 export interface CalendarEntry {
   shift: Shift
@@ -65,8 +66,11 @@ export default function WeekCalendar({ label, anchor, focusDay, today, entries, 
     </div>
     <div className="calendar-grid">
       {calendarDays.map(({ key, date, shifts, open }) =>
-        <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} aria-label={fullDay.format(date)}>
-          <h3>{key === today && 'I dag · '}<time dateTime={key}>{fullDay.format(date)}</time></h3>
+        <section className="calendar-day" key={key} id={`${id}-${key}`} data-active={day === key} data-today={key === today} aria-label={fullDay.format(date)}>
+          <div className="calendar-day-heading">
+            <h3><time dateTime={key}>{fullDay.format(date)}</time></h3>
+            {key === today && <span className="calendar-day-today">I dag</span>}
+          </div>
           {open > 0 && <p className="calendar-day-gap">{open} {open === 1 ? 'udekket plass' : 'udekkede plasser'}</p>}
           {shifts.length ? shifts.map(({ shift }) => renderShift(shift, key)) : <p className="calendar-empty">Ingen vakter</p>}
         </section>)}
@@ -74,7 +78,7 @@ export default function WeekCalendar({ label, anchor, focusDay, today, entries, 
   </section>
 }
 
-export function RosterCalendar({ data, today, absences, name, busy, activeShiftId, activeShiftStatus, onAbsence, onCompare }: {
+export function RosterCalendar({ data, today, absences, name, busy, activeShiftId, activeShiftStatus, newlyCovered, onAbsence, onCompare }: {
   data: Dataset
   today: string
   absences: Absence[]
@@ -82,6 +86,7 @@ export function RosterCalendar({ data, today, absences, name, busy, activeShiftI
   busy: boolean
   activeShiftId: string
   activeShiftStatus?: string
+  newlyCovered: string[]
   onAbsence: (shift: Shift) => void
   onCompare: (shift: Shift) => void
 }) {
@@ -115,11 +120,15 @@ export function RosterCalendar({ data, today, absences, name, busy, activeShiftI
     const compare = row.uncovered === 1 || (row.uncovered === 0 && assignments.some(isAbsent))
     const outcome = actionable && shift.id === activeShiftId ? activeShiftStatus : undefined
     const compareLabel = outcome ? 'Si mer om fraværet' : row.uncovered ? 'Finn alternativer' : 'Se vurdering'
-    return <article className={`calendar-shift${row.uncovered ? ' calendar-gap' : ''}`} key={shift.id} data-shift-id={shift.id} data-continues={continued}>
-      <time dateTime={shift.start}>{shiftTime(shift)}</time>
-      <h4>{shift.required_skill}{idLabel && ` · ${idLabel}`}</h4>
+    const justCovered = !continued && row.uncovered === 0 && newlyCovered.includes(shift.id)
+    return <article className={`calendar-shift${row.uncovered ? ' calendar-gap' : ''}`} key={shift.id} data-shift-id={shift.id} data-continues={continued}
+      data-newly-covered={justCovered || undefined}>
+      <div className="calendar-shift-heading">
+        <time dateTime={shift.start}>{shiftTime(shift)}</time>
+        <h4><ShiftType skill={shift.required_skill} />{idLabel && ` · ${idLabel}`}</h4>
+      </div>
       {continued && <p className="meta calendar-past">Fortsetter fra forrige dag</p>}
-      <p className="calendar-coverage"><strong>{row.uncovered ? `${row.uncovered} udekket` : 'Bemannet'}</strong> · {row.assigned.length} av {row.required}</p>
+      <p className="calendar-coverage"><strong>{row.uncovered ? `${row.uncovered} udekket` : 'Bemannet'}</strong><span> · {row.assigned.length} av {row.required}</span></p>
       <ul className="calendar-people">
         {row.assigned.map(person => <li key={person}>{name(person)}<small>{assignments.find(a => a.employee_id === person)?.locked ? 'Låst tildeling' : 'Ulåst tildeling'}</small></li>)}
         {assignments.filter(isAbsent).map(a => <li className="calendar-absent" key={a.id}>{name(a.employee_id)}<small>Fravær · {a.locked ? 'låst tildeling' : 'ulåst tildeling'}</small></li>)}

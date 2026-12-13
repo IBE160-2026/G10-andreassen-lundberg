@@ -30,9 +30,8 @@ export function shiftTime(shift: Shift) {
   return `${weekday.format(midnight(startDay))} ${clock.format(start)} – ${weekday.format(midnight(endDay))} ${clock.format(end)}`
 }
 
-export function shiftDescription(shift: Shift) {
-  return `${shift.required_skill}, ${shiftDay(shift)} kl. ${shiftTime(shift)}`
-}
+export const shiftWhen = (shift: Shift) => `${shiftDay(shift)} kl. ${shiftTime(shift)}`
+export const shiftDescription = (shift: Shift) => `${shift.required_skill}, ${shiftWhen(shift)}`
 
 export function visibleShiftIds(shifts: Shift[], family: string): Set<string> {
   if (family !== 'fjordglott') return new Set(shifts.map(shift => shift.id))

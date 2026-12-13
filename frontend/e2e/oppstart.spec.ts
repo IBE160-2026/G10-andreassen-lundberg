@@ -39,8 +39,8 @@ test('mobilintroen animerer vaktruta og slipper gjennom menyaktivering', async (
   await expect(tile).not.toHaveCSS('transform', startTransform)
 
   // En aktivering kan komme som klikk alene, også når en bruker benytter hjelpemidler.
-  await header.getByText('Meny', { exact: true }).evaluate(summary => (summary as HTMLElement).click())
-  await expect(header.locator('details.mobile-menu')).toHaveAttribute('open', '')
+  await header.getByRole('button', { name: 'Meny', exact: true }).evaluate(trigger => (trigger as HTMLElement).click())
+  await expect(header.getByRole('navigation', { name: 'Morgenmeny' })).toBeVisible()
   await expect(brand).not.toHaveClass(/is-introducing/)
   await expect(header.locator('.brand-intro-scrim')).toHaveCSS('opacity', '0')
   await expect(tile).toHaveCSS('opacity', '1')
@@ -106,7 +106,7 @@ test('visningsbytte slipper gjennom første klikk og spiller introen én gang', 
   await expect(brand).not.toHaveClass(/is-introducing/)
   await expect(brand.getByText('Beslutningsstøtte ved fravær')).toHaveCount(0)
 
-  await page.locator('.morning-app summary').click()
+  await page.getByRole('button', { name: 'Meny', exact: true }).click()
   await page.getByRole('button', { name: 'Tilbake til fullversjon' }).click()
   await expect(button).toBeVisible()
   await expect(brand).not.toHaveClass(/is-introducing/)
@@ -177,7 +177,7 @@ test('større tekst gir plass til logo og meny', async ({ page }) => {
   })
   await page.goto('/')
   const brand = page.locator('.morning-app .app-brand')
-  const menu = page.locator('.morning-app summary')
+  const menu = page.getByRole('button', { name: 'Meny', exact: true })
   const bounds = (await brand.boundingBox())!
   expect(bounds.height).toBeLessThanOrEqual(100)
   const brandBottom = bounds.y + bounds.height
@@ -185,4 +185,23 @@ test('større tekst gir plass til logo og meny', async ({ page }) => {
   expect(brandBottom).toBeLessThan(menuTop)
   await menu.click()
   await expect(page.getByRole('navigation', { name: 'Morgenmeny' })).toBeVisible()
+})
+
+test('morgenmenyen kan lukkes med Escape eller trykk utenfor', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Meny', exact: true })
+  const navigation = page.getByRole('navigation', { name: 'Morgenmeny' })
+  await menu.press('Enter')
+  await expect(navigation).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(navigation.getByRole('button', { name: /^(Dagens bemanning|Bemanning på demodagen)$/ })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(navigation).toBeHidden()
+  await expect(menu).toBeFocused()
+  await menu.click()
+  await expect(navigation).toBeVisible()
+  await page.getByRole('heading', { level: 1 }).click({ position: { x: 4, y: 8 } })
+  await expect(navigation).toBeHidden()
 })

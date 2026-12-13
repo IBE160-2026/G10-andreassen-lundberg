@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { alternative, dataset, evaluation, info, updatedInfo } from './test/demo-fixture'
@@ -136,7 +136,7 @@ test('et flyttevalg utenfor ny søkegrense blir historisk og kan ikke få tilbud
   fireEvent.click(screen.getByRole('button', { name: /Undersøk B,/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Velg alternativ' }))
   fireEvent.click(screen.getByRole('button', { name: 'Undersøk et annet alternativ' }))
-  fireEvent.change(screen.getByLabelText('Søkegrense'), { target: { value: '0' } })
+  fireEvent.click(screen.getByRole('radio', { name: '0 · Direkte erstattere' }))
   fireEvent.click(screen.getByRole('button', { name: 'Finn alternativer' }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Finn alternativer' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: '3 Valg' }))
@@ -153,7 +153,9 @@ test('datasett A → B → A krever ny aksept men beholder tidligere svar histor
   fireEvent.click(screen.getByRole('button', { name: 'Simuler aksept for A02' }))
   for (const identifier of [updatedInfo.id, info.id]) {
     fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
-    fireEvent.change(screen.getByLabelText('Nytt datasett'), { target: { value: identifier } })
+    fireEvent.click(screen.getByRole('button', { name: /^Nytt datasett / }))
+    const picker = within(screen.getByRole('dialog', { name: 'Velg datasett' }))
+    fireEvent.click(picker.getByRole('button', { name: new RegExp(`${identifier} · v`) }))
     fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' }))
     await screen.findByRole('heading', { name: 'Vaktplan' })
@@ -285,7 +287,7 @@ test('ventende søk låser navigasjon og annonserer handlingen til svaret er beh
 test('gamle kort viser opprinnelige kriterier etter ubehandlet scope- og kriterieendring', async () => {
   const fetchMock = setupApi(); await startSearch()
   const count = fetchMock.mock.calls.filter(([url]) => url === '/api/evaluate').length
-  fireEvent.change(screen.getByLabelText('Søkegrense'), { target: { value: '0' } })
+  fireEvent.click(screen.getByRole('radio', { name: '0 · Direkte erstattere' }))
   fireEvent.click(screen.getByLabelText('P2 · Lavest andel av avtalte timer'))
   fireEvent.click(screen.getByLabelText('P1 · Færrest planlagte uketimer'))
   expect(fetchMock.mock.calls.filter(([url]) => url === '/api/evaluate')).toHaveLength(count)
@@ -388,7 +390,7 @@ test('K6 og K10: endringer vises med lesbare felt og neste datasett er aldri det
   await screen.findByRole('heading', { name: 'Vaktplan' })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Datagrunnlag' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Datagrunnlag' }))
-  expect(screen.getByLabelText('Nytt datasett')).toHaveValue(info.id)
+  expect(screen.getByRole('button', { name: `Nytt datasett ${info.title}` })).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'Forhåndsvis endringer' }))
   await screen.findByRole('button', { name: 'Last inn oppdaterte vaktdata' })
   const last = fetchMock.mock.calls.filter(([url]) => url === '/api/datasets/compare').at(-1)!

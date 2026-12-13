@@ -1,4 +1,5 @@
 import type * as api from '../api'
+import { ChoiceDialog } from '../components/ChoiceDialog'
 
 interface Props {
   data: api.Dataset
@@ -12,12 +13,13 @@ interface Props {
 }
 
 export function DataView({ data, datasets, nextDataset, comparison, busy, onNextDataset, onPreview, onLoad }: Props) {
+  const options = datasets.filter(dataset => dataset.id !== data.dataset.id)
   return <section className="panel"><h2>Forhåndslagde datagrunnlag</h2>
     <p>Forhåndsvis forskjellene før innlasting. Ingen filer endres.</p>
-    <label htmlFor="dataset">Nytt datasett</label>
-    <select id="dataset" value={nextDataset} disabled={busy} onChange={e => onNextDataset(e.target.value)}>
-      <option value="">Velg datasett</option>
-      {datasets.filter(d => d.id !== data.dataset.id).map(d => <option key={d.id} value={d.id}>{d.title} · v{d.version}</option>)}</select>
+    <ChoiceDialog id="dataset" label="Nytt datasett" prompt="Velg datasett" searchLabel="Søk etter tittel eller datasett-ID"
+      value={nextDataset} disabled={busy}
+      options={options.map(dataset => ({ value: dataset.id, label: dataset.title, detail: `${dataset.id} · v${dataset.version}` }))}
+      onChange={onNextDataset} />
     <p>{datasets.find(d => d.id === nextDataset)?.description}</p>
     <button className="secondary" disabled={busy || !nextDataset} onClick={onPreview}>Forhåndsvis endringer</button>
     {comparison && <><h3>{comparison.previous.id} / v{comparison.previous.version} → {comparison.next.id} / v{comparison.next.version}</h3>
