@@ -28,7 +28,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const [shiftChoice, setShiftChoice] = useState('')
   const [absences, setAbsences] = useState<api.Absence[]>([])
   const [activeCase, setActiveCase] = useState<MorningCase | null>(null)
-  const [busy, setBusy] = useState('Laster dagens bemanning …')
+  const [busy, setBusy] = useState('Laster bemanning …')
   const [failure, setFailure] = useState<{ message: string; expired: boolean } | null>(null)
   const loaded = useRef('')
   const requestId = useRef(0)
@@ -43,7 +43,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
     if (loaded.current === key) return
     const id = ++requestId.current
     const controller = new AbortController()
-    setBusy('Laster dagens bemanning …'); setFailure(null)
+    setBusy('Laster bemanning …'); setFailure(null)
     api.fetchDataset(morningDataset, controller.signal).then(result => {
       if (controller.signal.aborted || id !== requestId.current) return
       loaded.current = key
@@ -70,6 +70,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const day = data ? localDay(data.assessment_time) : today
   // Har Fjordgløtt ingen vakter i dag (søndag), vurderer backend samme demodag som fullversjonen.
   const demoDay = day !== today
+  const rosterTitle = demoDay ? 'Bemanning på demodagen' : 'Dagens bemanning'
   const coverage = new Map(data?.coverage.map(row => [row.shift_id, row]))
   const shifts = data?.shifts.filter(shift => coverage.has(shift.id) && localDay(shift.start) <= day && lastCoveredDay(shift.end) >= day)
     .sort((a, b) => +new Date(a.start) - +new Date(b.start)) ?? []
@@ -153,7 +154,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
       <div className="app-dates"><strong>{demoDay ? 'Demodag' : 'I dag'} · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
         <span className="meta">Fjordgløtt · simulert morgen kl. 06.30</span></div>
       <details className="mobile-menu" ref={menu}><summary>Meny</summary><nav aria-label="Morgenmeny">
-        <button className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>Dagens bemanning</button>
+        <button className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>{data ? rosterTitle : 'Bemanning'}</button>
         {data && activeCase && <button className="secondary" onClick={() => focusSection('morning-case-title')}>Fravær og svar</button>}
         {onExit && <button className="secondary" onClick={() => { if (menu.current) menu.current.open = false; onExit() }}>Tilbake til fullversjon</button>}
       </nav></details>
@@ -194,8 +195,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
           input={activeCase.input} result={activeCase.result} candidate={candidate} name={name} onExpired={reportFailure}
           response={activeCase.response} hasDeclines={activeCase.declined.length > 0} />}
       </section>}
-      {data && <section id="morning-roster" className="panel" tabIndex={-1} aria-label="Dagens bemanning">
-        {shifts.length === 0 ? <p>Ingen planlagte vakter i dag.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb i dag.</p> : <>
+      {data && <section id="morning-roster" className="panel" tabIndex={-1} aria-labelledby="morning-roster-title">
+        <h2 id="morning-roster-title">{rosterTitle}</h2>
+        {shifts.length === 0 ? <p>Ingen planlagte vakter.</p> : people.length === 0 ? <p>Ingen ansatte står på jobb.</p> : <>
           {!activeCase && <p className="morning-roster-hint">Trykk på navnet til den som er borte.</p>}
           <ul className="morning-people">{people.map(person => {
             const slotsId = `morning-slots-${person.id}`

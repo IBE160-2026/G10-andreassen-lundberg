@@ -6,6 +6,7 @@ import type { Dataset, Evaluation } from '../src/api'
 // med syntetiske data. Hver test starter en ny økt i en ny fane.
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const morningRoster = (page: Page) => page.getByRole('region', { name: /^(Dagens bemanning|Bemanning på demodagen)$/ })
 
 async function start(page: Page) {
   await page.goto('/')
@@ -473,7 +474,7 @@ test('PC kan prøve morgenvisningen uten å miste vaktvalget i fullversjonen', a
   await button(page, 'Vis mobilvisning').click()
   await expect(page.locator('.morning-app')).toHaveCSS('width', '390px')
   await expect(page.getByRole('heading', { name: /^På jobb / })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toBeVisible()
+  await expect(morningRoster(page)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Kalender for startvakt' })).toHaveCount(0)
   await page.locator('.morning-app summary').click()
   await button(page, 'Tilbake til fullversjon').click()
@@ -481,7 +482,7 @@ test('PC kan prøve morgenvisningen uten å miste vaktvalget i fullversjonen', a
   await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
 })
 
-test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatter', async ({ page }) => {
+test('360 px morgenflyt viser bemanningen og finner en direkte erstatter', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const source = await (await page.request.get('/api/datasets/fjordglott/state')).json()
@@ -505,7 +506,7 @@ test('360 px morgenflyt viser bare dagens bemanning og finner en direkte erstatt
     await route.fulfill({ response })
   })
   await page.goto('/')
-  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  const roster = morningRoster(page)
   const people = roster.getByRole('listitem')
   await expect(people).toHaveCount(5)
   await expect(roster).toContainText('Maja Solvik')
@@ -687,14 +688,14 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   const first = source.coverage.find(row => row.assigned.length && dayShifts.some(shift => shift.id === row.shift_id &&
     +new Date(shift.start) > +new Date(source.assessment_time)))
   await page.goto('/')
-  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  const roster = morningRoster(page)
   await expect(roster).toBeVisible()
   for (const id of ['V02', 'V03']) {
     await expect(roster).not.toContainText(source.employees.find(employee => employee.id === id)!.name)
   }
   if (!first) {
     await expect(roster.getByRole('button')).toHaveCount(0)
-    await expect(roster).toContainText('Ingen planlagte vakter i dag.')
+    await expect(roster).toContainText('Ingen planlagte vakter.')
     return
   }
   const person = source.employees.find(employee => employee.id === first.assigned[0])!
@@ -708,6 +709,24 @@ test('morgenvisningen bruker dagens faktiske API-grunnlag eller viser stengt dag
   expect(response.request().postDataJSON()).toMatchObject({
     dataset_id: source.dataset.id, version: source.dataset.version, target_shift_id: first.shift_id, search_limit: 0,
   })
+})
+
+test('morgenvisningen navngir bemanningen etter dagen som vises', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const source: Dataset = await (await page.request.get('/api/datasets/fjordglott/state')).json()
+  const day = localDay(source.assessment_time)
+  const sunday = addDays(localDay(source.week_start), 6)
+  await page.route('**/api/datasets/fjordglott-morgen/state', route => route.fulfill({ json: source }))
+
+  for (const [today, title] of [[day, 'Dagens bemanning'], [sunday, 'Bemanning på demodagen']]) {
+    await page.clock.setFixedTime(midnight(today))
+    await page.goto('/')
+    const roster = page.getByRole('region', { name: title, exact: true })
+    await expect(roster.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await page.locator('.mobile-menu > summary').click()
+    await page.getByRole('navigation', { name: 'Morgenmeny' }).getByRole('button', { name: title, exact: true }).click()
+    await expect(roster).toBeFocused()
+  }
 })
 
 test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær', async ({ page }) => {
@@ -729,7 +748,7 @@ test('en grå vakt uten direkte erstatter kan fortsatt registreres som fravær',
   let explanationRequests = 0
   page.on('request', request => { if (request.url().endsWith('/api/explain')) explanationRequests++ })
   await page.goto('/')
-  const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+  const roster = morningRoster(page)
   const sander = roster.getByRole('button', { name: 'Sander Årnes' })
   await expect(sander).toHaveClass(/morning-person--no-replacement/)
   await expect(sander).toHaveAccessibleDescription(/Ingen bekreftet direkte erstatter/)
@@ -772,7 +791,7 @@ test('fredagens tekniske vakt og kveldsvakt får forslag merket Ringevikar', asy
 
   for (const [absent, replacement] of [['Selma Breivik', 'Iben Sæther'], ['Sander Årnes', 'Tobias Rønning']]) {
     await page.goto('/')
-    const roster = page.getByRole('region', { name: 'Dagens bemanning' })
+    const roster = morningRoster(page)
     await expect(roster).toBeVisible()
     await expect(roster).not.toContainText(replacement)
     await roster.getByRole('button', { name: absent }).click()
@@ -864,12 +883,12 @@ test('morgenvisningen skjuler utdatert bemanning hvis et dagskift ikke kan laste
   const today = localDay(new Date().toISOString())
   await page.clock.setFixedTime(midnight(today))
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toBeVisible()
+  await expect(morningRoster(page)).toBeVisible()
   await page.route(`**${path}`, route => route.fulfill({ status: 503, json: { message: 'Dagens plan er utilgjengelig.' } }))
   await page.clock.setFixedTime(midnight(addDays(today, 1)))
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect(page.getByRole('alert')).toContainText('Dagens plan er utilgjengelig.')
-  await expect(page.getByRole('region', { name: 'Dagens bemanning' })).toHaveCount(0)
+  await expect(morningRoster(page)).toHaveCount(0)
 })
 
 test('en åpen fane kan laste gjeldende Fjordgløtt-uke ved ukeskiftet', async ({ page }) => {
