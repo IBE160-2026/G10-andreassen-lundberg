@@ -41,6 +41,7 @@ export default function App() {
   const [criteria, setCriteria] = useState<api.Criterion[]>(['P1'])
   const [result, setResult] = useState<api.Evaluation | null>(null)
   const [quickResult, setQuickResult] = useState(false)
+  const [showExplanation, setShowExplanation] = useState(false)
   const [resultData, setResultData] = useState<api.Dataset | null>(null)
   const [resultBasis, setResultBasis] = useState('')
   const [detailId, setDetailId] = useState('')
@@ -114,7 +115,10 @@ export default function App() {
     destination?.focus()
   }, [view, busy, fresh, quickResult, result])
 
-  function go(next: View, completed = false) { if (busy && !completed) return; setView(next); setExtraExplanation(null) }
+  function go(next: View, completed = false) {
+    if (busy && !completed) return
+    setView(next); setExtraExplanation(null); setShowExplanation(false)
+  }
   function retryFailed() {
     if (busy) return
     if (failedAction === 'startup') { setBusy('Laster demodata …'); setError(''); setFailedAction(null); setRetry(r => r + 1) }
@@ -142,7 +146,11 @@ export default function App() {
     const person = data?.coverage.find(row => row.shift_id === shift.id)?.assigned[0] || ''
     setEmployee(person); setStartShift(shift.id); setTargetDraft(shift.id); setDays('1'); setFormErrors({}); go('absence')
   }
-  function compareShift(shift: api.Shift) {
+  function compareShift(shift: api.Shift, openExplanation = false) {
+    if (busy) return
+    if (shift.id === activeTarget && openExplanation) {
+      go('alternatives'); setShowExplanation(true); return
+    }
     if (shift.id !== activeTarget) {
       setActiveTarget(shift.id); setSelectedKey(''); setDetailId(''); setQuickResult(false); setResult(null)
     }
@@ -346,12 +354,22 @@ export default function App() {
   }
 
   const target = data?.shifts.find(s => s.id === activeTarget)
-  const directCandidates = fresh && quickResult && basis ? result.alternatives
+  const directCandidates = fresh && quickResult && result.search_status === 'fullfort' && basis ? result.alternatives
     .filter(alternative => alternative.selectable && alternative.kind === 'direkte')
-    .map(alternative => ({ alternative, record: records[selectionKey(basis, activeTarget, alternative, loadId)] }))
-    .filter(({ alternative, record }) => record?.responses[alternative.candidate_id] !== 'avslått') : []
-  const directCall = directCandidates.find(({ record }) => record?.contact === 'call') ||
-    directCandidates.find(({ record }) => record?.sent) || directCandidates[0]
+    .map(alternative => ({ alternative, record: records[selectionKey(basis, activeTarget, alternative, loadId)] })) : []
+  const availableCalls = directCandidates.filter(({ alternative, record }) => record?.responses[alternative.candidate_id] !== 'avslått')
+  const directCall = availableCalls.find(({ alternative, record }) => record?.responses[alternative.candidate_id] === 'akseptert') ||
+    availableCalls.find(({ record }) => record?.contact === 'call') || availableCalls.find(({ record }) => record?.sent) || availableCalls[0]
+  let morningStatus: string | undefined
+  if (fresh && quickResult) {
+    if (result.search_status !== 'fullfort') morningStatus = 'Vakt uten fullført søk'
+    else if (directCall?.record?.responses[directCall.alternative.candidate_id] === 'akseptert') {
+      morningStatus = 'Erstatter takket ja i demoen'
+    } else if (directCall?.record?.sent) morningStatus = 'Venter på svar fra erstatter'
+    else if (directCall) morningStatus = 'Direkte erstatter foreslått'
+    else if (directCandidates.length) morningStatus = 'Alle foreslåtte erstattere har avslått i demoen'
+    else morningStatus = 'Ingen direkte erstatter å ringe fra denne vurderingen.'
+  }
   const historical = Object.values(records).filter(record => record.key !== selected?.key)
   const isBusy = !!busy
   const currentName = (id: string) => data?.employees.find(person => person.id === id)?.name || id
@@ -383,7 +401,8 @@ export default function App() {
       </aside><div className="work">
         {view === 'week' && <WeekView data={data} absences={absences} activeTarget={activeTarget} busy={isBusy}
           draft={weekDraft} calendarStatus={calendarUpdate?.snapshot === data ? calendarUpdate.status : undefined}
-          onRegisterAbsence={() => go('absence')} onBeginShift={beginShift} onCompareShift={compareShift} onReassess={() => { if (target) compareShift(target) }}
+          activeShiftStatus={morningStatus} onRegisterAbsence={() => go('absence')} onBeginShift={beginShift}
+          onCompareShift={shift => compareShift(shift, !!morningStatus)} onReassess={() => { if (target) compareShift(target) }}
           onGenerate={() => void generateWeek(failedAction === 'reloadRosterSource')} onUseDraft={() => void adoptDraft()} onDiscardDraft={discardDraft}
           onRefreshCalendar={() => { if (basis) void updateCalendar(basis, data) }} />}
         {view === 'absence' && <AbsenceView data={data} busy={isBusy} formErrors={formErrors} employee={employee}
@@ -394,7 +413,7 @@ export default function App() {
           onTarget={setTargetDraft} onSubmit={quick => void simulate(quick)} onRetryPreview={retryPreview} />}
         {view === 'alternatives' && <AlternativesView activeTarget={activeTarget} busy={isBusy} limit={limit}
           criteria={criteria} result={result} fresh={fresh} outOfScope={outOfScope} selectedId={fresh ? selected?.alternative.id : undefined}
-          quickResult={quickResult} target={target} directCall={directCall}
+          quickResult={quickResult} target={target} directCall={directCall} morningStatus={morningStatus} showExplanation={showExplanation}
           name={id => resultData?.employees.find(person => person.id === id)?.name || id}
           onCall={alternative => activateSelection(alternative, true)}
           onCallResponse={key => { setSelectedKey(key); go('choice') }} onSearchWithMove={searchWithMove}

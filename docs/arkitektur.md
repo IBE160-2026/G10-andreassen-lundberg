@@ -71,6 +71,13 @@ forskjellen mellom det undersøkte og det øverst rangerte alternativet.
   nøkkel. Kontrollen er en avgrenset tekstsjekk, ikke en fullstendig
   faktaverifisering; formuleringer uten tall eller ID-er kan fortsatt være upresise.
 
+«Si mer» bruker `ExplanationService` for ukeplan og raskt fravær. Forespørselen
+starter når brukeren åpner panelet. Backend bygger forklaringsfakta fra gjeldende
+dataversjon og eventuelt målskift. En valgfri Chat Completions-tjeneste kan velge
+blant faktareferansene. Backend validerer referansene og viser egne faktatekster.
+Ved modellfeil brukes standardteksten. De to «Si mer»-endepunktene deler
+kallgrensen per fane. Se [modellguiden](modelltilkobling.md).
+
 ## Data
 
 Fjorten versjonerte, syntetiske datasett ligger i `backend/data/datasets/`.

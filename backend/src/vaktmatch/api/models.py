@@ -46,6 +46,15 @@ class ExplanationRequest(EvaluationRequest):
     session_id: str | None = Field(default=None, max_length=64)
 
 
+class WeekExplanationRequest(Basis):
+    session_id: str | None = Field(default=None, max_length=64)
+
+
+class ContextExplanationRequest(EvaluationRequest):
+    alternative_id: str | None = None
+    session_id: str | None = Field(default=None, max_length=64)
+
+
 class CompareRequest(Input):
     previous_id: str
     next_id: str
@@ -180,6 +189,7 @@ class EvaluationResponse(EvaluationRequest):
     alternatives: list[AlternativeResult]
     combinations_examined: int
     duration_ms: float
+    summary_explanation: ExplanationResult
 
 
 class AbsenceResponse(Basis):
@@ -222,6 +232,15 @@ class ExplanationResponse(BaseModel):
     message: str
     explanation: ExplanationResult
     reference_id: str | None
+
+
+class ContextExplanationResponse(BaseModel):
+    mode: Literal["standard", "model", "fallback"]
+    source: str
+    message: str
+    explanation: ExplanationResult
+    reference_id: str | None
+    duration_ms: float
 
 
 class StateResponse(Dataset):

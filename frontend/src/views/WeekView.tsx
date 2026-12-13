@@ -1,12 +1,16 @@
 import type * as api from '../api'
+import { explainWeek } from '../api'
 import { shiftDescription } from '../calendarDates'
 import { Consequences } from '../components/Consequences'
+import { ContextExplanation } from '../components/ContextExplanation'
+import { basisKey } from '../session'
 import { RosterCalendar } from '../WeekCalendar'
 
 interface Props {
   data: api.Dataset
   absences: api.Absence[]
   activeTarget: string
+  activeShiftStatus?: string
   busy: boolean
   calendarStatus?: 'loading' | 'error'
   draft: api.Dataset | null
@@ -20,17 +24,28 @@ interface Props {
   onRefreshCalendar: () => void
 }
 
-export function WeekView({ data, absences, activeTarget, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
+function WeekExplanation({ data, absences = [], draft = false }: { data: api.Dataset; absences?: api.Absence[]; draft?: boolean }) {
+  const basis = { dataset_id: data.dataset.id, version: data.dataset.version, absences }
+  const required = data.coverage.reduce((sum, row) => sum + row.required, 0)
+  const uncovered = data.coverage.reduce((sum, row) => sum + row.uncovered, 0)
+  return <ContextExplanation key={basisKey(basis, '')}
+    title={draft ? 'Forklaring av turnusforslaget' : 'Forklaring av ukeplanen'}
+    label={draft ? 'Si mer om turnusforslaget' : 'Si mer om ukeplanen'}
+    summary={`${required - uncovered} av ${required} vaktplasser dekket.${uncovered ? ` ${uncovered} gjenstår.` : ''}`}
+    request={() => explainWeek(basis)} />
+}
+
+export function WeekView({ data, absences, activeTarget, activeShiftStatus, busy, calendarStatus, draft, onRegisterAbsence, onBeginShift, onCompareShift,
   onReassess, onGenerate, onUseDraft, onDiscardDraft, onRefreshCalendar }: Props) {
   const name = (id: string) => data.employees.find(person => person.id === id)?.name || id
   const draftName = (id: string) => draft?.employees.find(person => person.id === id)?.name || id
   return <section className="panel">
     <div className="section-heading"><h2>Planlagt uke 5</h2>
       <button disabled={busy} onClick={onRegisterAbsence}>Registrer fravær</button></div>
-    <p>Bemanning og regelkontroll vises separat.</p>
+    {!!data.coverage.length && <WeekExplanation data={data} absences={absences} />}
     {data.coverage.length
       ? <RosterCalendar key={data.dataset.id} data={data} absences={absences} name={name} busy={busy}
-        activeShiftId={activeTarget} onAbsence={onBeginShift} onCompare={onCompareShift} />
+        activeShiftId={activeTarget} activeShiftStatus={activeShiftStatus} onAbsence={onBeginShift} onCompare={onCompareShift} />
       : <p>Ingen vakter i dette grunnlaget. Åpne Datagrunnlag.</p>}
     {activeTarget && <button className="secondary" disabled={busy} onClick={onReassess}>Vurder gjeldende målskift på nytt</button>}
     {data.dataset.id === 'fjordglott' && absences.length === 0 && <details>
@@ -39,6 +54,7 @@ export function WeekView({ data, absences, activeTarget, busy, calendarStatus, d
         <h3 id="week-draft-title" tabIndex={-1}>Forslag til ukeplan</h3>
         <p>Versjon {draft.dataset.version} · {draft.coverage.reduce((sum, row) => sum + row.uncovered, 0)} udekkede plasser.</p>
         <p>Forslaget fyller vaktene etter tur. En annen fordeling kan dekke flere plasser.</p>
+        <WeekExplanation data={draft} draft />
         <ul>{draft.coverage.map(row => {
           const shift = draft.shifts.find(item => item.id === row.shift_id)
           return <li key={row.shift_id}>{shift && shiftDescription(shift)} · {row.assigned.map(draftName).join(', ') || 'Ingen tildelt'}

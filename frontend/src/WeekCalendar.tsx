@@ -72,12 +72,13 @@ export default function WeekCalendar({ label, anchor, focusDay, entries, bounds,
   </section>
 }
 
-export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAbsence, onCompare }: {
+export function RosterCalendar({ data, absences, name, busy, activeShiftId, activeShiftStatus, onAbsence, onCompare }: {
   data: Dataset
   absences: Absence[]
   name: (id: string) => string
   busy: boolean
   activeShiftId: string
+  activeShiftStatus?: string
   onAbsence: (shift: Shift) => void
   onCompare: (shift: Shift) => void
 }) {
@@ -109,7 +110,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
     const idLabel = shownIds.has(shift.id) ? shift.id : ''
     const description = [shiftDescription(shift), idLabel].filter(Boolean).join(' · ')
     const compare = row.uncovered === 1 || (row.uncovered === 0 && assignments.some(isAbsent))
-    const compareLabel = row.uncovered ? 'Finn alternativer' : 'Se vurdering'
+    const outcome = actionable && shift.id === activeShiftId ? activeShiftStatus : undefined
+    const compareLabel = outcome ? 'Si mer om fraværet' : row.uncovered ? 'Finn alternativer' : 'Se vurdering'
     return <article className={`calendar-shift${row.uncovered ? ' calendar-gap' : ''}`} key={shift.id} data-shift-id={shift.id} data-continues={continued}>
       <time dateTime={shift.start}>{shiftTime(shift)}</time>
       <h4>{shift.required_skill}{idLabel && ` · ${idLabel}`}</h4>
@@ -119,7 +121,8 @@ export function RosterCalendar({ data, absences, name, busy, activeShiftId, onAb
         {row.assigned.map(person => <li key={person}>{name(person)}<small>{assignments.find(a => a.employee_id === person)?.locked ? 'Låst tildeling' : 'Ulåst tildeling'}</small></li>)}
         {assignments.filter(isAbsent).map(a => <li className="calendar-absent" key={a.id}>{name(a.employee_id)}<small>Fravær · {a.locked ? 'låst tildeling' : 'ulåst tildeling'}</small></li>)}
       </ul>
-      {actionable && compare && <button type="button" className="secondary" disabled={busy}
+      {outcome && <p className="calendar-outcome">{outcome}</p>}
+      {actionable && (compare || outcome) && <button type="button" className="secondary" disabled={busy}
         aria-label={`${compareLabel} for ${description}`} onClick={() => onCompare(shift)}>{compareLabel}</button>}
       {actionable && row.assigned.length > 0 && <button type="button" className="secondary" disabled={busy}
         aria-label={`Åpne fravær for vakten ${description}`} onClick={() => onAbsence(shift)}>Åpne fravær</button>}

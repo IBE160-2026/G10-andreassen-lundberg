@@ -33,12 +33,13 @@ med `Ctrl+C`. Fortsett med [Prøv demoflyten](#prøv-demoflyten).
 
 - Stopper PowerShell `npm` med `UnauthorizedAccess` («running scripts is disabled»),
   bruker du `npm.cmd run demo`.
-- Er port 8000 opptatt, stopper du programmet som bruker den, for eksempel en
-  utviklingsserver fra oppsettet under.
+- Er port 8000 opptatt, kan du velge en annen port med for eksempel
+  `npm run demo -- --port 8001` og åpne <http://localhost:8001>.
 
 ### Kjør alle kontroller
 
-Fra repoets rot:
+Stopp Vite i denne arbeidsmappen før du kjører hele kontrollen. På Windows kan
+den kjørende serveren låse filer som `npm ci` skal erstatte. Fra repoets rot:
 
 ```sh
 npm run sjekk
@@ -78,6 +79,11 @@ npm run dev
 
 Åpne <http://localhost:5173>. API-dokumentasjonen ligger på
 <http://localhost:8000/docs>.
+
+Frontend oppdateres automatisk når du endrer filer i `frontend/src/`.
+Hvis backend kjører på en annen port, sett `VAKTMATCH_API_URL` i terminalen
+som starter Vite, for eksempel `$env:VAKTMATCH_API_URL='http://127.0.0.1:18184'`
+i PowerShell. Dette styrer Vites lokale API-proxy.
 
 **Tester og kontroller:**
 
@@ -122,28 +128,32 @@ utenfor `npm test`, fordi de krever nettleser og kjørende backend.
 ### Nøkler og miljøvariabler
 
 **Det trengs ingen API-nøkler, tokens, kontoer eller database** for å kjøre
-demoen, utviklingsoppsettet, testene eller CI. Uten miljøvariabler bruker appen
-regelbaserte forklaringer og gjør ingen eksterne kall. Frontenden leser ingen
-miljøvariabler, og CI-arbeidsflyten bruker ingen GitHub-hemmeligheter. Testene
-av KI-forklaringen bruker en simulert klient.
+demoen, utviklingsoppsettet, testene eller CI. Uten modellinnstillinger bruker
+appen regelbaserte forklaringer. Nøkler leses av backend. Testene av eksterne
+modellkall bruker simulerte modeller.
 
-Den eneste nøkkelen appen kan bruke, er en **Anthropic API-nøkkel** for den
-valgfrie KI-forklaringen («Forklar forskjellen»). Den skaffes fra Anthropic sin
-konsoll for API-nøkler, gir betalte kall og følger ikke med repoet.
+«Si mer» kan bruke en Chat Completions-tjeneste med modellnavn og baseadresse.
+Lokal Ollama trenger ingen nøkkel. «Forklar forskjellen» kan bruke en
+Anthropic API-nøkkel. Oppsett for begge står i [modellguiden](docs/modelltilkobling.md).
 
 | Variabel | Påkrevd | Standard | Hemmelig | Formål |
 |---|---|---|---|---|
 | `VAKTMATCH_LLM_PROVIDER` | Bare for KI-forklaring | tom | Nei | Sett til `anthropic` for å slå på KI-forklaring. Annen verdi gir regelbasert forklaring. |
-| `VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) | Bare for KI-forklaring | tom | **Ja** | Anthropic API-nøkkel. Leses bare av backend og sendes aldri til nettleseren. |
+| `VAKTMATCH_LLM_API_KEY` (eller `ANTHROPIC_API_KEY`) | Ved Anthropic | tom | **Ja** | Backendnøkkel til Anthropic. |
 | `VAKTMATCH_LLM_MODEL` | Nei | `claude-haiku-5-5` | Nei | Modellen som brukes. |
 | `VAKTMATCH_LLM_TIMEOUT_SECONDS` | Nei | `10` | Nei | Tidsavbrudd per modellkall (FR-19). |
 | `VAKTMATCH_LLM_MAX_CALLS_PER_SESSION` | Nei | `20` | Nei | Høyst antall KI-kall per nettleserøkt (FR-19). |
+| `VAKTMATCH_EXPLANATION_ADAPTER` | Nei | `standard` | Nei | Sett `chat-completions` for å bruke modell i «Si mer». |
+| `VAKTMATCH_EXPLANATION_BASE_URL` | Nei | `http://127.0.0.1:11434/v1` | Nei | Modellserverens baseadresse. |
+| `VAKTMATCH_EXPLANATION_MODEL` | Ved `chat-completions` | tom | Nei | Modellnavnet på serveren, for eksempel `gemma3:12b`. |
+| `VAKTMATCH_EXPLANATION_API_KEY` | Ved en Chat Completions-tjeneste med nøkkelkrav | tom | **Ja** | Backendnøkkel til «Si mer». |
+| `VAKTMATCH_EXPLANATION_TIMEOUT_SECONDS` | Nei | `8` | Nei | Tidsgrense for «Si mer», høyst 12 sekunder. |
+| `VAKTMATCH_EXPLANATION_MAX_TOKENS` | Nei | `500` | Nei | Svargrense for Chat Completions. |
 | `VAKTMATCH_DATA_DIR` | Nei | `backend/data/datasets` | Nei | Annen mappe for demodatasett. |
 | `VAKTMATCH_STATIC_DIR` | Nei | `frontend/dist` | Nei | Ferdigbygd frontend som backend serverer på `/`. |
 | `VAKTMATCH_CORS_ORIGINS` | Nei | `["http://localhost:5173"]` | Nei | Tillatte nettleseropprinnelser som JSON-liste. |
 
-Begge variablene for KI må være satt; mangler én av dem, brukes regelbasert
-forklaring. Kopier [`backend/.env.example`](backend/.env.example) til
+For valgfri modelltilkobling kan du kopiere [`backend/.env.example`](backend/.env.example) til
 `backend/.env` (både `npm run demo` og utviklingsoppsettet starter backend fra
 `backend/`), eller sett variablene i terminalen. `.env` er ignorert av Git og
 skal aldri committes. Nøkler skal heller ikke ligge i frontend, skjermbilder,
@@ -152,9 +162,11 @@ logger eller kontrollrapporter.
 ### Prøv demoflyten
 
 1. VaktMatch åpner vaktkalenderen for [Fjordgløtt driftssenter](docs/fjordglott-driftssenter.md).
-   På onsdagens driftsvakt kl. 07–15 velger du «Åpne fravær» for Maja Solvik.
+   Åpne «Si mer» under «Forklaring av ukeplanen». På onsdagens driftsvakt kl. 07–15
+   velger du «Åpne fravær» for Maja Solvik.
 2. Velg «Marker fravær på vakta». Bemanningen går fra 2 av 2 til 1 av 2, og
    appen søker direkte med grense **0**. Med P1 kommer Amira Bakke først.
+   Velg «Si mer» for å se kontrollgrunnlaget.
    Bruk «Ring nå» og «Registrer svar» for å simulere anrop og svar i fanen.
 3. Åpne et alternativ for å se kontroll, timer, hvile og kostnad. Velg
    «Forklar forskjellen» hvis du vil be om en sammenligning. Med grense **1**
@@ -163,6 +175,10 @@ logger eller kontrollrapporter.
    ukesoversikten før du simulerer fravær. Velg «Lag ukeplan», se gjennom
    tildelingene og velg «Bruk ukeplan i demoen». Bruk samme fraværsflyt fra
    utkastets kalender.
+
+For å prøve et udekket skift velger du «S2: ingen direkte erstatter» i
+«Datagrunnlag», forhåndsviser endringene og laster inn. Velg så
+«Registrer fravær» → «Marker fravær på vakta» → «Si mer».
 
 For den håndregnede fasiten velger du «To direkte alternativer»
 (`hovedscenario`) i «Datagrunnlag», forhåndsviser og laster inn. Velg

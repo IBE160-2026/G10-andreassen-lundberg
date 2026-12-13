@@ -64,6 +64,11 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     assert phone_shift["assigned"] == ["A07"]
 
     basis = {"dataset_id": info["id"], "version": info["version"], "absences": []}
+    week = client.post("/api/explain/week", json=basis)
+    assert week.status_code == 200
+    assert week.json()["mode"] == "standard"
+    assert "låste tildelinger" in week.json()["explanation"]["tradeoff"]
+    assert client.post("/api/explain/week", json={**basis, "version": "gammel"}).status_code == 409
     target = "2026-11-18-drift-dag"
     absence = {"employee_id": "A01", "shift_id": target}
     preview = client.post(
@@ -90,6 +95,16 @@ def test_generated_roster_is_the_basis_for_absence_and_explanation():
     explanation = client.post("/api/explain", json={**request, "alternative_id": recommended["id"]})
     assert explanation.status_code == 200
     assert explanation.json()["explanation"]["short_answer"]
+    context = client.post(
+        "/api/explain/context", json={**request, "alternative_id": recommended["id"]}
+    )
+    assert context.status_code == 200
+    assert context.json()["mode"] == "standard"
+    assert "uketimer" in context.json()["explanation"]["tradeoff"]
+    assert (
+        client.post("/api/explain/context", json={**request, "alternative_id": "feil"}).status_code
+        == 422
+    )
     refreshed = client.post("/api/state", json={**basis, "absences": marked.json()["absences"]})
     assert refreshed.status_code == 200
     assert refreshed.json()["coverage"] == marked.json()["coverage"]

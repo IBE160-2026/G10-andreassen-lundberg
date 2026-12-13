@@ -43,6 +43,52 @@ async function swapDataset(page: Page, id: string) {
   await expect(page.getByRole('heading', { name: 'Ukesoversikt', exact: true })).toBeVisible()
 }
 
+test('mobilens Si mer forklarer ukeplanen og åpner igjen fra en vurdert fraværsvakt', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await start(page)
+  const weekTrigger = button(page, 'Si mer om ukeplanen')
+  await weekTrigger.click()
+  const week = page.getByRole('dialog', { name: 'Forklaring av ukeplanen' })
+  await expect(week.getByText(/Ukeplanen dekker \d+ av \d+ plasser/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(weekTrigger).toBeFocused()
+
+  await page.getByText('Turnusforslag', { exact: true }).click()
+  await button(page, 'Lag ukeplan').click()
+  await button(page, 'Si mer om turnusforslaget').click()
+  const draft = page.getByRole('dialog', { name: 'Forklaring av turnusforslaget' })
+  await expect(draft.getByText(/Generatoren beholder låste tildelinger/)).toBeVisible()
+  await draft.getByRole('button', { name: 'Lukk forklaringen' }).click()
+
+  await openCalendarShift(page, dayShift)
+  await button(page, 'Marker fravær på vakta').click()
+  await expect(button(page, 'Ring nå')).toBeEnabled()
+  await button(page, 'Si mer').click()
+  const explanation = page.getByRole('dialog', { name: /^Hvorfor / })
+  await expect(explanation.getByText(/registrerte uketimer/)).toBeVisible()
+  await expect(explanation.getByRole('button', { name: 'Lukk forklaringen' })).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await button(page, 'Ukesoversikt').click()
+  await page.getByRole('button', { name: /^Si mer om fraværet for / }).click()
+  await expect(explanation.getByText(/registrerte uketimer/)).toBeVisible()
+})
+
+test('Si mer forklarer hvorfor den udekkede vakta mangler en direkte erstatter', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await start(page)
+  await swapDataset(page, 'ingen-direkte')
+  await button(page, 'Registrer fravær').click()
+  await expect(page.locator('input[name="target"]:checked')).toHaveCount(1)
+  await button(page, 'Marker fravær på vakta').click()
+  await button(page, 'Si mer').click()
+  const explanation = page.getByRole('dialog', { name: 'Forklaring av fraværssøket' })
+  await expect(explanation.getByText(/Vakta står fortsatt udekket/)).toBeVisible()
+  await expect(explanation.getByText(/Et avvik|Avvik eller mangler/)).toBeVisible()
+  await expect(explanation.getByText(/Standardtekst/)).toBeVisible()
+  await explanation.getByRole('button', { name: 'Lukk forklaringen' }).click()
+  await expect(button(page, 'Undersøk andre alternativer med grense 1')).toBeEnabled()
+})
+
 test('fravær og grense 0 gir hovedfasiten: P1 setter A02 først, P2 setter A03 først', async ({ page }) => {
   await start(page)
   await swapDataset(page, 'hovedscenario')

@@ -47,9 +47,14 @@ intervallsplitting og halv-opp-avrunding per tildeling til øre før summering.
 | POST `/api/state` | `{dataset_id, version, absences}`. Fullt datasett med aktiv dekning og kontroll av gjeldende bemanning. |
 | POST `/api/absences/preview` | Samme grunnlag pluss `employee_id`, `start_shift_id`, `calendar_days` (heltall ≥1). Returner lokal kalenderperiode og berørte hele vakter med valgbart målskift/begrensning. |
 | POST `/api/absences/simulate` | `{dataset_id, version, absences, absence}`. Valider ny hendelse, behold gyldige tidligere hendelser og returner `{dataset_id, version, absences, coverage}`. Gjentatt identisk hendelse er idempotent. |
-| POST `/api/evaluate` | `{dataset_id, version, absences, target_shift_id, search_limit: 0|1, criteria: ['P1']}`. Returner kontrollert vurdering nedenfor. Kriterier er en ikke-tom, unik ordnet delmengde av P1/P2. |
+| POST `/api/evaluate` | `{dataset_id, version, absences, target_shift_id, search_limit: 0 eller 1, criteria: ['P1']}`. Returner kontrollert vurdering og `summary_explanation`. Kriterier er en ikke-tom, unik ordnet delmengde av P1/P2. |
 | POST `/api/datasets/compare` | `{previous_id, next_id}`. Returner ID/versjon for begge og navngitte, konkrete endringer i ansatte, tilgjengelighet, vakter, tildelinger/låser, historikk og kostnadsgrunnlag. |
 | POST `/api/explain` | Samme gyldige vurderingsgrunnlag pluss `alternative_id` og valgfri `session_id` (maks 64 tegn, teller KI-kall). Kontrollerer resultatet på nytt og returnerer `mode` (`ki`/`standard`), `source`, `message`, `explanation` med fire felt og `reference_id`. KI-svar som avviker fra kontrollresultatet, tidsavbrudd, modellfeil og brukt kvote gir standardforklaring; se [arkitekturen](arkitektur.md#ki-forklaring-fr-18-fr-19). |
+| POST `/api/explain/context` | Vurderingsgrunnlag fra `/evaluate`, valgfri `alternative_id` og `session_id`. En tom alternativ-ID som JSON `null` gir forklaring av fraværssøket som helhet. |
+| POST `/api/explain/week` | Grunnlag fra `/state` og valgfri `session_id`. Beregner forklaringsfakta fra gjeldende ukeplan, også ved demogenerert plan. |
+
+«Si mer»-endepunktene returnerer `mode` (`standard`, `model` eller `fallback`),
+`source`, `message`, `explanation`, `reference_id` og `duration_ms`.
 
 `version` kontrolleres mot datasettets gjeldende versjon. Gammel versjon gir
 409, ukjent datasett 404, ugyldig input/referanse 422 og uleselig datasett 503.
@@ -130,7 +135,8 @@ Raskt fravær viser dekningen fra simuleringen og starter søk med grense 0.
 En separat state-forespørsel oppdaterer kalenderens regelkontroller for
 samme grunnlag. Etter søkefeil kan søket gjentas med det registrerte fraværet.
 «Ring nå» bruker det samme øktvalget og svarene som tilbudssimuleringen.
-Forklaring i hurtigkortet kommer fra evalueringen. `POST /api/explain`
-brukes når lederen velger «Forklar forskjellen» i detaljvisningen.
+Kortteksten i hurtigkortet kommer fra evalueringen. Ved «Si mer» bruker klienten
+`POST /api/explain/context`. `POST /api/explain` brukes for «Forklar forskjellen»
+i detaljvisningen.
 Full simulert aksept krever ja fra alle berørte personer. Anrop, utsending og
 svar simuleres i fanens minne.

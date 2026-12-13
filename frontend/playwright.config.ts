@@ -21,7 +21,7 @@ export default defineConfig({
     {
       command: `uv run uvicorn vaktmatch.main:app --port ${apiPort}`,
       cwd: '../backend',
-      env: { VAKTMATCH_LLM_PROVIDER: '' },
+      env: { VAKTMATCH_LLM_PROVIDER: '', VAKTMATCH_EXPLANATION_ADAPTER: 'standard' },
       url: `http://localhost:${apiPort}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,
