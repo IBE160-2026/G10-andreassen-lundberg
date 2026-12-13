@@ -213,7 +213,7 @@ test('avbrutt søk vises som ufullstendig med funnene som ble undersøkt', async
   expect(screen.getAllByText('Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.').some(el => el.classList.contains('notice'))).toBe(true)
   expect(screen.getByRole('button', { name: /Undersøk A02/ })).toBeEnabled()
   fireEvent.click(screen.getByRole('button', { name: /Undersøk A02/ }))
-  await screen.findByRole('heading', { name: 'Undersøk alternativ', exact: true })
+  await screen.findByRole('heading', { name: 'Undersøk alternativ' })
   expect(screen.getAllByText('Søket ble avbrutt etter 2 kombinasjoner. Resultatet er ufullstendig.').some(el => el.classList.contains('notice'))).toBe(true)
   expect(screen.getByRole('button', { name: 'Velg alternativ' })).toBeEnabled()
 })
