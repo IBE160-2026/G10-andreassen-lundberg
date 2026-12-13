@@ -16,4 +16,5 @@
 - [x] 2026-12-09 [nøkler og PRD FR-11](984-2026-12-09-19-38-51-nokler-og-prd-fr11.md) — Flettekonflikt i README mellom denne grenen og PR #12 (løst 2026-12-13: PR #13 er merget)
 - [x] 2026-12-13 [integrer leveransen](976-2026-12-13-20-57-02-integrer-leveranse.md) — Morgenvisningen på mobil er tom på dager uten vakter (f.eks. søndag); sensor kan møte en tom visning (løst 2026-12-13, commit `ac2ed22`, se [mobil-dag-uten-vakter](975-2026-12-13-21-28-25-mobil-dag-uten-vakter.md))
 - [x] 2026-12-13 [integrer leveransen](976-2026-12-13-20-57-02-integrer-leveranse.md) — Fersk klon-test og oppdatert egenkontroll etter at integrasjonen er på main (løst 2026-12-13, se [egenkontroll-13-12](974-2026-12-13-21-36-41-egenkontroll-13-12.md))
-- [ ] 2026-12-13 [egenkontroll-13-12](974-2026-12-13-21-36-41-egenkontroll-13-12.md) — SCRUM-42: kontrollkommentar med `ce60e77` i Jira, og kontroll av øvrige saker i In Review/In Progress
+- [x ] 2026-12-13 [egenkontroll-13-12](974-2026-12-13-21-36-41-egenkontroll-13-12.md) — SCRUM-42: kontrollkommentar med `ce60e77` i Jira, og kontroll av øvrige saker i In Review/In Progress (løst 2026-12-13, se [jira-avstemming](973-2026-12-13-21-42-30-jira-avstemming.md))
+- [ ] 2026-12-13 [jira-avstemming](973-2026-12-13-21-42-30-jira-avstemming.md) — SCRUM-48: en person utenfor prosjektet kjører UJ-1 etter README med tidtaking (NFR-1, SM-3)
