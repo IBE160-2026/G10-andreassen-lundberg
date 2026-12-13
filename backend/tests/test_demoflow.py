@@ -85,6 +85,21 @@ def test_main_oracle_and_sorting_without_mutation(repository):
     assert dataset.model_dump_json() == original
 
 
+def test_rules_carry_named_rule_set_and_category(repository):
+    """SCRUM-24: regelsettet har navn, og hver regel R1–R5 har kategori og kilde."""
+    result = run(repository.get_dataset("hovedscenario"))
+    rule_lists = [p["rules"] for a in result["alternatives"] for p in a["consequences"]]
+    assert rule_lists
+    for rules in rule_lists:
+        assert [r["rule"] for r in rules] == ["R1", "R2", "R3", "R4", "R5"]
+        assert {r["rule_set"] for r in rules} == {"Scenarioregelsett R1–R5 · demoscenario fravær"}
+        assert all(r["category"] and r["source"] for r in rules)
+        assert {r["category"] for r in rules[:3]} == {"Intern scenarioregel"}
+        assert "§ 10-8" in rules[3]["category"] and "§ 10-4" in rules[4]["category"]
+    collision = direct(result, "A07")["consequences"][0]["rules"][3]
+    assert collision["status"] == "ikke_vurdert" and "§ 10-8" in collision["category"]
+
+
 @pytest.mark.parametrize(
     "identifier,passed", [("ingen-direkte", []), ("mangler", []), ("mangler-komplettert", ["V01"])]
 )
@@ -698,3 +713,40 @@ def test_g1_absent_employee_is_never_proposed_for_own_absence(repository, limit)
         assert alternative["candidate_id"] != "A01"
         # A01 er bare fraværende på X og kan fortsatt dekke en annen dags vakt i en omfordeling.
         assert not ("A01" in alternative["affected_employee_ids"] and alternative["moves"] == 0)
+
+
+def test_fr11_search_stops_at_combination_limit_and_is_marked_incomplete(repository):
+    """SCRUM-61: et søk som når kombinasjonsgrensen, merkes «avbrutt» med det som er funnet."""
+    dataset = repository.get_dataset("hovedscenario")
+    full = run(dataset, limit=1)
+    total = full["combinations_examined"]
+    assert full["search_status"] == "fullfort" and total > 2
+
+    exact = evaluate(
+        dataset, [Absence(employee_id="A01", shift_id="X")], "X", 1, None, max_combinations=total
+    )
+    assert exact["search_status"] == "fullfort"
+    assert [a["id"] for a in exact["alternatives"]] == [a["id"] for a in full["alternatives"]]
+
+    cut = evaluate(
+        dataset, [Absence(employee_id="A01", shift_id="X")], "X", 1, None, max_combinations=2
+    )
+    assert cut["search_status"] == "avbrutt"
+    assert cut["combinations_examined"] == 2
+    assert "ufullstendig" in cut["message"]
+    found = {a["id"] for a in cut["alternatives"]}
+    assert 0 < len(found) <= 2 and found <= {a["id"] for a in full["alternatives"]}
+    ranks = sorted(a["rank"] for a in cut["alternatives"] if a["rank"] is not None)
+    assert not ranks or ranks[0] == 1
+
+
+def test_fr11_bundled_datasets_never_reach_the_default_limit(repository):
+    from vaktmatch.rules.engine import MAX_COMBINATIONS
+
+    for info in repository.list_datasets():
+        dataset = repository.get_dataset(info.id)
+        for assignment in dataset.assignments:
+            absence = Absence(employee_id=assignment.employee_id, shift_id=assignment.shift_id)
+            result = evaluate(dataset, [absence], assignment.shift_id, 1)
+            assert result["search_status"] != "avbrutt"
+            assert result["combinations_examined"] < MAX_COMBINATIONS

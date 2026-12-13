@@ -101,10 +101,12 @@ export function AlternativesView(props: Props) {
     <InlineStatus value={props.searchStatus} />
     {result && <><h2 id="result-title" tabIndex={-1}>Resultater · {result.target_shift_id}</h2>
       {!fresh && <p className="notice">Tidligere vurdering på {result.dataset_id} / v{result.version}, grense {result.search_limit}. Kjør ny vurdering på gjeldende grunnlag.</p>}
-      <Badge prefix="Søkestatus" status={result.search_status} /><p>{result.message}</p>
+      <Badge prefix="Søkestatus" status={result.search_status} />
+      <p className={result.search_status === 'avbrutt' ? 'notice' : undefined}>{result.message}</p>
       <p className="meta">{result.combinations_examined} kombinasjoner undersøkt · {number(result.duration_ms)} ms beregning · {result.criteria.join(' → ')}. Samme rang betyr like kriterieverdier.</p>
       <h3>Rangerte komplette forslag</h3>{ranked.map(card)}
       {!ranked.length && result.search_status === 'fullfort' && <p>Ingen komplette rangerte forslag på dette grunnlaget.</p>}
+      {!ranked.length && result.search_status === 'avbrutt' && <p>Ingen komplette rangerte forslag blant alternativene som ble undersøkt.</p>}
       {unsorted.length > 0 && <><h3>Bestått med manglende sorteringsgrunnlag</h3>{unsorted.map(card)}</>}
       <details open={props.othersOpen} onToggle={e => props.onOthersToggle(e.currentTarget.open)}>
         <summary>Øvrige undersøkbare funn ({others.length})</summary>{others.map(card)}</details>
