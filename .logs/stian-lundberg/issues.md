@@ -25,3 +25,5 @@
 - [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Push og PR for `scrum-24-55-regelsett-og-historikk` og `docs-egenkontroll-og-omfangsnotat` etter gjennomgang
 - [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Navnet på regelsettet er satt av Claude Code og er ikke bekreftet av gruppen
 - [ ] 2026-12-12 [regelsett-historikk-og-omfangsnotat](994-2026-12-12-13-30-00-regelsett-historikk-og-omfangsnotat.md) — Turnusforslaget: dokumentere i PRD §7.2 eller ta ut (se beslutningsnotatet)
+- [ ] 2026-12-13 [ux-gjennomgang-og-rettelser](993-2026-12-13-19-08-48-ux-gjennomgang-og-rettelser.md) — Sidepanel først på mobil og tekst under 12 px i kalenderen er ikke rettet
+- [ ] 2026-12-13 [ux-gjennomgang-og-rettelser](993-2026-12-13-19-08-48-ux-gjennomgang-og-rettelser.md) — PR #18 er merget uten gjennomgang og uten Jira-nøkkel
