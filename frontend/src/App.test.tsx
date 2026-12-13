@@ -188,6 +188,23 @@ test('Prøv igjen gjentar feilet forklaring uten å fjerne standarden', async ()
   expect(screen.getByRole('heading', { name: 'Standardforklaring' })).toBeInTheDocument()
 })
 
+test('forklaringsstatus og feil vises ved knappen, ikke bare øverst', async () => {
+  const fetchMock = setupApi(); await startSearch()
+  fireEvent.click(screen.getByRole('button', { name: /Undersøk A03/ }))
+  failOnce(fetchMock, '/api/explain')
+  const explain = screen.getByRole('button', { name: 'Forklar forskjellen' })
+  fireEvent.click(explain)
+  expect(explain.nextElementSibling).toHaveTextContent('Henter forklaring …')
+  await screen.findByRole('alert')
+  const local = explain.nextElementSibling!
+  expect(local).toHaveClass('inline-error')
+  expect(local).toHaveTextContent('KI-forklaring er ikke tilgjengelig.')
+  expect(local).toHaveAttribute('aria-hidden', 'true')
+  fireEvent.click(explain)
+  await screen.findByRole('heading', { name: 'Standard sammenligning · KI er ikke tilgjengelig' })
+  expect(document.querySelector('.inline-status')).toBeNull()
+})
+
 test('KI-forklaring merkes som generert av språkmodell og sender økt-id', async () => {
   const fetchMock = setupApi(); await startSearch()
   const original = fetchMock.getMockImplementation()!
