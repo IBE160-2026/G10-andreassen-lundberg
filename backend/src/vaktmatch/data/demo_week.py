@@ -13,6 +13,17 @@ def oslo_today() -> date:
     return datetime.now(OSLO).date()
 
 
+def demo_day(dataset: Dataset, today: date) -> date:
+    """Dagen morgenvisningen vurderer: i dag hvis Fjordgløtt har vakter som starter i dag
+    innenfor dekningsperioden, ellers samme demodag som fullversjonen (søndag har ingen vakter)."""
+    if any(
+        shift.start.astimezone(OSLO).date() == today and shift.start < dataset.coverage_end
+        for shift in dataset.shifts
+    ):
+        return today
+    return dataset.assessment_time.astimezone(OSLO).date()
+
+
 def daily_info(info: DatasetInfo, today: date, dataset_id: str) -> DatasetInfo:
     return info.model_copy(
         update={

@@ -182,7 +182,8 @@ På mobil åpner **På jobb i dag** med dagens Fjordgløtt-bemanning. Trykk på
 navnet til den som er borte. Velg vakt hvis personen har flere i dag. **Meld
 fravær og finn erstatter** oppdaterer bemanningen i demoen og viser et direkte
 forslag over samme liste. Oppstarten bruker dagens dato i Oslo kl. 06.30 som
-simulert vurderingstid. **Tilbake til fullversjon** ligger under **Meny** når
+simulert vurderingstid. Har Fjordgløtt ingen vakter i dag (søndag), viser mobilen
+samme demodag som fullversjonen og sier det i en melding. **Tilbake til fullversjon** ligger under **Meny** når
 du prøver mobilvisningen på PC. Velg **Fjordgløtt · dagens plan** under
 **Datagrunnlag** på PC hvis et fravær krever vurdering av omfordeling.
 Hver visning har sin egen lokale demoøkt.

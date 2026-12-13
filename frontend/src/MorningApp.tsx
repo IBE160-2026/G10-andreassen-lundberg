@@ -68,6 +68,8 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   useEffect(() => { if (inlineError) errorBox.current?.focus() }, [inlineError])
 
   const day = data ? localDay(data.assessment_time) : today
+  // Har Fjordgløtt ingen vakter i dag (søndag), vurderer backend samme demodag som fullversjonen.
+  const demoDay = day !== today
   const coverage = new Map(data?.coverage.map(row => [row.shift_id, row]))
   const shifts = data?.shifts.filter(shift => coverage.has(shift.id) && localDay(shift.start) <= day && lastCoveredDay(shift.end) >= day)
     .sort((a, b) => +new Date(a.start) - +new Date(b.start)) ?? []
@@ -148,7 +150,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
     <a className="skip" href="#morning-main">Hopp til innhold</a>
     <header className="app-header">
       <AppBrand intro={intro} compact />
-      <div className="app-dates"><strong>I dag · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
+      <div className="app-dates"><strong>{demoDay ? 'Demodag' : 'I dag'} · <time dateTime={day}>{fullDay.format(midnight(day))}</time></strong>
         <span className="meta">Fjordgløtt · simulert morgen kl. 06.30</span></div>
       <details className="mobile-menu" ref={menu}><summary>Meny</summary><nav aria-label="Morgenmeny">
         <button className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>Dagens bemanning</button>
@@ -158,7 +160,8 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
     </header>
     <p className="demo-banner">Demo · syntetiske data</p>
     <main id="morning-main">
-      <h1 id="morning-title" ref={title} tabIndex={-1}>På jobb i dag</h1>
+      <h1 id="morning-title" ref={title} tabIndex={-1}>{demoDay ? 'På jobb på demodagen' : 'På jobb i dag'}</h1>
+      {demoDay && <p className="notice" id="morning-demo-day">Fjordgløtt har ingen vakter i dag ({fullDay.format(midnight(today))}). Demoen viser {fullDay.format(midnight(day))} kl. 06.30, samme dag som fullversjonen.</p>}
       <p className={busy ? 'announcements' : 'visually-hidden'} role="status">{busy || resultAnnouncement}</p>
       {(!data || !employee) && errorNotice}
       {data && activeCase && <section className="panel morning-case" aria-labelledby="morning-case-title">
