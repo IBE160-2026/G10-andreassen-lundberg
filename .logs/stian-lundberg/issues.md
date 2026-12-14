@@ -16,7 +16,7 @@
 - [x] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Oppdeling av `App.tsx` (U4 i review-main-2026-11-30.md) (løst 2026-11-30: steg 1 i f5e8af0; `useSession`-hook gjenstår)
 - [ ] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — Kommenter SCRUM-39/41/59/43/48 i Jira med commit-ID (merget som `df754f6`) (delvis løst 2026-12-03: 39/41/59/48 kommentert; SCRUM-43 gjenstår)
 - [ ] 2026-11-30 [ki-forklaring-og-etterkontroll](997-2026-11-30-21-32-54-ki-forklaring-og-etterkontroll.md) — PR #7 er merget uten Odins gjennomgang
-- [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Refleksjonsrapporten er ikke påbegynt; faktagrunnlag i `docs/refleksjonsgrunnlag.md`
+- [ ] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Refleksjonsrapporten er ikke påbegynt; faktagrunnlag i `docs/refleksjonsgrunnlag.md` (delvis løst 2026-12-14: utkast skrevet utenfor repoet; leveres i Wiseflow)
 - [x] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — Odin bekrefter modell og grenser for KI-forklaringen (PRD §9 spørsmål 3) (løst 2026-12-13: bekreftet ifølge Stian; SCRUM-59 Done)
 - [x] 2026-12-03 [etterkontroll-og-refleksjonsgrunnlag](996-2026-12-03-10-34-52-etterkontroll-og-refleksjonsgrunnlag.md) — SCRUM-1–4 slettes etter avklaring med Odin (delvis løst 2026-12-13: lukket med kommentar; sletting gjøres manuelt)
 - [x] 2026-12-12 [sensorstatus-pr-gjennomgang-og-jira](995-2026-12-12-10-43-41-sensorstatus-pr-gjennomgang-og-jira.md) — SCRUM-24/55: regelsettnavn og kategori, og teksten om at historikk ikke beviser gjennomførbarhet (delvis løst 2026-12-12: `4ab25e1` på egen gren, ikke pushet) (løst 2026-12-13: PR #16, Done)
@@ -29,3 +29,4 @@
 - [ ] 2026-12-13 [ux-gjennomgang-og-rettelser](993-2026-12-13-19-08-48-ux-gjennomgang-og-rettelser.md) — PR #18 er merget uten gjennomgang og uten Jira-nøkkel
 - [x] 2026-12-13 [avbrutt-sok-og-turnusforslag](992-2026-12-13-19-34-21-avbrutt-sok-og-turnusforslag.md) — SCRUM-24/55 kontrolleres mot main og settes til Done (PR #16 merget) (løst 2026-12-13: kontrollert, kommentert og satt til Done)
 - [ ] 2026-12-13 [testsporbarhet-og-jira-opprydding](991-2026-12-13-19-53-37-testsporbarhet-og-jira-opprydding.md) — SCRUM-1–4 slettes manuelt i Jira av en prosjektadministrator
+- [ ] 2026-12-14 [readme-endelig-status](988-2026-12-14-16-55-15-readme-endelig-status.md) — PR #30 er merget uten registrert gjennomgang i GitHub
