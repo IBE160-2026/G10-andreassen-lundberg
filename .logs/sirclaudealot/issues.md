@@ -18,5 +18,5 @@
 - [x] 2026-12-13 [integrer leveransen](976-2026-12-13-20-57-02-integrer-leveranse.md) — Fersk klon-test og oppdatert egenkontroll etter at integrasjonen er på main (løst 2026-12-13, se [egenkontroll-13-12](974-2026-12-13-21-36-41-egenkontroll-13-12.md))
 - [x ] 2026-12-13 [egenkontroll-13-12](974-2026-12-13-21-36-41-egenkontroll-13-12.md) — SCRUM-42: kontrollkommentar med `ce60e77` i Jira, og kontroll av øvrige saker i In Review/In Progress (løst 2026-12-13, se [jira-avstemming](973-2026-12-13-21-42-30-jira-avstemming.md))
 - [ ] 2026-12-13 [jira-avstemming](973-2026-12-13-21-42-30-jira-avstemming.md) — SCRUM-48: en person utenfor prosjektet kjører UJ-1 etter README med tidtaking (NFR-1, SM-3)
-- [ ] 2026-12-14 [Refleksjonsrapport](971-2026-12-09-22-08-15-refleksjonsrapport.md) — Felles gjennomlesing og godkjenning av leveringsversjonen av rapporten
-- [ ] 2026-12-14 [Refleksjonsrapport](971-2026-12-09-22-08-15-refleksjonsrapport.md) — Lever rapporten som `.md` i Wiseflow innen 15.12.2026 kl. 15:00
+- [x] 2026-12-14 [Refleksjonsrapport](971-2026-12-09-22-08-15-refleksjonsrapport.md) — Felles gjennomlesing og godkjenning av leveringsversjonen av rapporten (løst 2026-12-14)
+- [x] 2026-12-14 [Refleksjonsrapport](971-2026-12-09-22-08-15-refleksjonsrapport.md) — Lever rapporten som `.md` i Wiseflow innen 15.12.2026 kl. 15:00 (løst 2026-12-14)
