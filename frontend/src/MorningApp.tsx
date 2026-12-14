@@ -22,7 +22,7 @@ function replacementFor(item: MorningCase | null) {
     !item.declined.includes(alternative.candidate_id))
 }
 
-export function MorningApp({ today, preview, intro, onExit }: { today: string; preview: boolean; intro: boolean; onExit?: () => void }) {
+export function MorningApp({ today, preview, intro, onExit }: { today: string; preview: boolean; intro: boolean; onExit: () => void }) {
   const [reload, setReload] = useState(0)
   const [snapshot, setSnapshot] = useState<{ day: string; data: api.Dataset } | null>(null)
   const [employee, setEmployee] = useState('')
@@ -158,7 +158,9 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
   const menuItems = <>
     <button type="button" className="secondary" onClick={() => focusSection(data ? 'morning-roster' : 'morning-title')}>{data ? rosterTitle : 'Bemanning'}</button>
     {data && activeCase && <button type="button" className="secondary" onClick={() => focusSection('morning-case-title')}>Fravær og svar</button>}
-    {onExit && <button type="button" className="secondary" onClick={() => { closeMenu(); onExit() }}>Tilbake til fullversjon</button>}
+    <button type="button" className="secondary" onClick={() => { closeMenu(); onExit() }}>
+      {preview ? 'Tilbake til fullversjon' : 'Åpne fullversjon'}
+    </button>
   </>
 
   return <div className={preview ? 'app-shell app-shell--mobile morning-app' : 'app-shell morning-app'}>
@@ -214,7 +216,7 @@ export function MorningApp({ today, preview, intro, onExit }: { today: string; p
             ? 'Ingen flere direkte forslag i denne vurderingen.' : 'Ingen direkte erstatter oppfyller reglene.'}</p>
           {uncovered !== 0 && <p>{uncovered !== undefined && uncovered > 1
             ? 'Avklar bemanningen manuelt.'
-            : 'For å vurdere omfordeling, velg «Fjordgløtt · dagens plan» under Datagrunnlag på PC.'}</p>}
+            : 'For å vurdere omfordeling, åpne fullversjonen fra menyen og velg «Fjordgløtt · dagens plan» under Datagrunnlag.'}</p>}
         </> : failure && !failure.expired && <button className="secondary" disabled={!canAct}
           onClick={() => void findReplacement(activeCase, ++requestId.current)}>Prøv søket på nytt</button>}
         {activeCase.result && !failure?.expired && <MorningHelp

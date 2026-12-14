@@ -103,7 +103,8 @@ Alle tre er skiftledere på den samme fiktive arbeidsplassen.
 
 - **UJ-1. Kari finner en erstatter før vakten starter.**
   Onsdag kl. 07.00 melder A01 seg syk fra vakten 08.00–16.00. Kari åpner
-  VaktMatch på mobilen, velger A01 og vakten, og trykker «Simuler fravær».
+  VaktMatch på mobilen, velger «Meny → Åpne fullversjon» og laster inn
+  «To direkte alternativer». Hun velger A01 og vakten og trykker «Simuler uten søk».
   Vakten vises som udekket. Hun trykker «Finn alternativer». Sammenligningen
   viser at A02 og A03 oppfyller scenarioreglene, mens A04–A08 har regelavvik og
   V01 er uavklart. Med P1 står A02 først (32 timer mot 40). Kari bytter til P2
@@ -360,7 +361,7 @@ med det øverst rangerte.
   nå. Prosjektets valg om lokal modellkjøring og valgfri tilkobling er
   dokumentert i §9, spørsmål 3 (SCRUM-59).
 - Avgrensning ved levering: Kontrollene er testet med en simulert modellklient.
-  Ekte modellsvar fra API-et er ikke stikkprøvd (SCRUM-41).
+  Ekte modellsvar for «Forklar forskjellen» er ikke stikkprøvd (SCRUM-41).
 - Hvis det undersøkte alternativet allerede er øverst, skal teksten si dette
   uten å konstruere en forskjell. Kostnadsopplysninger kommer bare fra FR-24,
   og uavklart kostnad omtales som uavklart.
@@ -527,6 +528,8 @@ den dokumenterte delegeringen, ikke en ny felles detaljbeslutning. Briefen og
 er samordnet. Tidligere valg bevares i memlog og Git-historikk.
 
 ## 8. Suksessmål
+
+[Testsporbarheten](../../../../docs/testsporbarhet.md) kobler suksessmålene til kontrollbevis.
 
 **Primære**
 - **SM-1 Ingen falske «oppfyller scenarioreglene»:** 0 av alle kontrolltilfellene

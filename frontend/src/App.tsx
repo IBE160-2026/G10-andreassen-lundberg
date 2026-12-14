@@ -31,10 +31,10 @@ function watchMobileViewport(onChange: () => void) {
 }
 
 export default function App() {
-  const [mobilePreview, setMobilePreview] = useState(false)
+  const [morningOverride, setMorningOverride] = useState<boolean | null>(null)
   const [today, setToday] = useState(() => localDay(new Date().toISOString()))
   const narrowViewport = useSyncExternalStore(watchMobileViewport, isMobileViewport)
-  const useMorning = mobilePreview || narrowViewport
+  const useMorning = morningOverride ?? narrowViewport
   const [introInMorning] = useState(useMorning)
   const previewTransition = useRef<ViewTransition>(null)
 
@@ -45,21 +45,21 @@ export default function App() {
     return () => { window.clearInterval(timer); window.removeEventListener('focus', update) }
   }, [])
 
-  function switchPreview(open: boolean) {
-    function updatePreview() {
+  function showMorningView(show: boolean) {
+    function updateView() {
       setToday(localDay(new Date().toISOString()))
-      setMobilePreview(open)
-      requestAnimationFrame(() => document.querySelector<HTMLElement>(open ? '#morning-title' : '#main h1')?.focus())
+      setMorningOverride(show === narrowViewport ? null : show)
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(show ? '#morning-title' : '#main h1')?.focus())
     }
 
-    if (!open || previewTransition.current || !document.startViewTransition ||
+    if (!show || narrowViewport || previewTransition.current || !document.startViewTransition ||
         !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
       previewTransition.current?.skipTransition()
-      updatePreview()
+      updateView()
       return
     }
 
-    const transition = document.startViewTransition(() => flushSync(updatePreview))
+    const transition = document.startViewTransition(() => flushSync(updateView))
     previewTransition.current = transition
     const clear = () => { previewTransition.current = null }
     void transition.finished.then(clear, clear)
@@ -67,16 +67,19 @@ export default function App() {
 
   return <>
     <Activity mode={useMorning ? 'hidden' : 'visible'}>
-      <DesktopApp today={today} intro={!introInMorning} onMorningPreview={() => switchPreview(true)} />
+      <DesktopApp today={today} intro={!introInMorning} onShowMorning={() => showMorningView(true)}
+        morningLabel={narrowViewport ? 'Tilbake til morgenvisning' : 'Vis mobilvisning'} />
     </Activity>
     <Activity mode={useMorning ? 'visible' : 'hidden'}>
-      <MorningApp today={today} preview={mobilePreview} intro={introInMorning}
-        onExit={mobilePreview && !narrowViewport ? () => switchPreview(false) : undefined} />
+      <MorningApp today={today} preview={!narrowViewport && useMorning} intro={introInMorning}
+        onExit={() => showMorningView(false)} />
     </Activity>
   </>
 }
 
-function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: boolean; onMorningPreview: () => void }) {
+function DesktopApp({ today, intro, morningLabel, onShowMorning }: {
+  today: string; intro: boolean; morningLabel: string; onShowMorning: () => void
+}) {
   const [data, setData] = useState<api.Dataset | null>(null)
   const [calendarUpdate, setCalendarUpdate] = useState<{ snapshot: api.Dataset; status: 'loading' | 'error' } | null>(null)
   const [weekDraft, setWeekDraft] = useState<api.Dataset | null>(null)
@@ -538,8 +541,8 @@ function DesktopApp({ today, intro, onMorningPreview }: { today: string; intro: 
           <nav className="utility-nav" aria-label="Sideinnganger">
             <button className="nav-button" aria-current={view === 'data' ? 'page' : undefined} disabled={isBusy}
               onClick={() => go('data')}>Datagrunnlag</button>
-            <button className="nav-button mobile-preview-button" onClick={onMorningPreview}>
-              <span className="mobile-preview-icon" aria-hidden="true" />Vis mobilvisning
+            <button className="nav-button mobile-preview-button" onClick={onShowMorning}>
+              <span className="mobile-preview-icon" aria-hidden="true" />{morningLabel}
             </button>
           </nav>
         </div>

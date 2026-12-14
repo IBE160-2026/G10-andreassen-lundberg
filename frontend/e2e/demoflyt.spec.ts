@@ -564,6 +564,43 @@ test('PC kan prøve morgenvisningen uten å miste vaktvalget i fullversjonen', a
   await expect(page.locator('input[name="target"]:checked')).toHaveValue(dayShift)
 })
 
+test.describe('fullversjon på mobil', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+
+  test('morgenmenyen åpner UJ-1 med P1 og P2 og beholder øktvalget ved bytte', async ({ page }) => {
+    const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
+    await page.goto('/')
+    await expect(morningRoster(page)).toBeVisible()
+    await button(page, 'Meny').tap()
+    await button(page, 'Åpne fullversjon').tap()
+    await expect(page.getByRole('heading', { name: 'Ukesoversikt', exact: true })).toBeFocused()
+    await expect(button(page, 'Registrer fravær')).toBeVisible()
+    expect(await noHorizontalScroll()).toBe(true)
+
+    await swapDataset(page, 'hovedscenario')
+    await simulateAbsence(page)
+    await expect(page.locator('.context')).toContainText('A01 på X')
+    await search(page, '0')
+    await expect.poll(() => rankedCandidates(page)).toEqual(['A02', 'A03'])
+    expect(await noHorizontalScroll()).toBe(true)
+    await page.getByRole('checkbox', { name: /^P2/ }).check()
+    await page.getByRole('checkbox', { name: /^P1/ }).uncheck()
+    await expect.poll(() => rankedCandidates(page)).toEqual(['A03', 'A02'])
+    await inspect(page, 'A03')
+    await button(page, 'Velg alternativ').tap()
+    await expect(page.getByRole('heading', { name: 'Valg og tilbud' })).toBeVisible()
+    const selection = page.getByRole('heading', { name: /^A03 · Direkte erstatter/ })
+    await expect(selection).toBeVisible()
+    expect(await noHorizontalScroll()).toBe(true)
+
+    await button(page, 'Tilbake til morgenvisning').tap()
+    await expect(page.getByRole('heading', { name: /^På jobb / })).toBeFocused()
+    await button(page, 'Meny').tap()
+    await button(page, 'Åpne fullversjon').tap()
+    await expect(selection).toBeVisible()
+  })
+})
+
 test('360 px morgenflyt viser bemanningen og finner en direkte erstatter', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
