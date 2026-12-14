@@ -8,7 +8,7 @@ kjørbar lokal demoflyt for appen (se [Kjør demoen](#kjør-demoen)).
 
 ![VaktMatch sammenligner to kontrollerte erstattere for et udekket skift, med regelstatus, timer, hvile og kostnadsanslag](docs/bilder/vaktmatch-alternativer.png)
 
-*Skjermbilde fra lokal kjøring 09.11.2026 med syntetiske data (hovedscenarioet, søkegrense 0).*
+*Skjermbilde fra lokal kjøring 14.12.2026 med syntetiske data (hovedscenarioet, søkegrense 0).*
 
 ## Kjør demoen
 
@@ -260,10 +260,10 @@ Se [HTTP-kontrakten](docs/api-demoflyt.md),
 ## Produktbrief
 
 **[productbrief.md](productbrief.md) er repoets eneste gjeldende produktbrief.**
-Den er fortsatt et utkast; [kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md)
-viser hva som er implementert og hvilke begrensninger som gjenstår.
-At dokumentet er gjeldende, betyr ikke at alle forslagene
-i det er endelig vedtatt.
+Den fikk endelig status 13.12.2026 på Stians oppdrag, og viser tilstanden ved
+levering ([endringsloggen E36–E37](docs/productbrief-endringslogg.md#131226--endelig-status-ved-levering)).
+[Kontrollrapporten](docs/demoflyt-kontrollrapport-2026-11-08.md) viser hva som er
+implementert og hvilke begrensninger som gjenstår.
 
 [Teknologi og arbeidsdeling – SCRUM-13](docs/teknologivalg.md) registrerer
 React og Python/FastAPI som utgangspunkt for lokal oppstart, med justerbar
@@ -280,9 +280,8 @@ utgangspunkt i en ferdig planlagt uke. VaktMatch innfører ikke
 forslagene i den faktiske vaktlisten. Integrasjon med eksterne bemanningssystemer
 ligger utenfor MVP. I demoen kan brukeren laste inn oppdaterte data, se hva som
 er endret og beregne vurderingen på nytt. Chat er en mulig senere utvidelse.
-Endringene fra 6.–7. oktober er Odins innspill, bearbeidet med Codex, og er ennå
-ikke avklart med Stian. De publiseres som et arbeidsutkast for felles vurdering.
-Publiseringen innebærer ingen felles godkjenning av endringene.
+Endringene fra 6.–7. oktober var Odins innspill, bearbeidet med Codex. Se
+endringsloggen for opphav og senere avklaringer.
 
 Avklaringer fra 21. oktober er innarbeidet i briefen og demoscenarioet: R1–R5,
 sortering og lederstyrt søkegrense 0–1, med 1 som standard i førsteversjonen.
@@ -315,7 +314,7 @@ Start gjerne med [den samlede begrunnelsen for arbeidsutkastet](docs/productbrie
 
 | Dokument | Rolle |
 |---|---|
-| [productbrief.md](productbrief.md) | **Gjeldende produktbrief.** Samle avklarte endringer her før PRD. |
+| [productbrief.md](productbrief.md) | **Gjeldende produktbrief**, med endelig status ved levering (13.12.2026). |
 | [Teknologi og arbeidsdeling](docs/teknologivalg.md) | SCRUM-13: lokal oppstart med React og Python/FastAPI, justerbar arbeidsdeling og utsatte valg. |
 | [PRD](_bmad-output/planning-artifacts/prds/prd-G10-andreassen-lundberg-2026-10-29/prd.md) | SCRUM-46: nummererte krav, Må/Bør og avvik fra briefen. Omfang og verdiambisjon oppdatert etter Odins valg 30.10.26; ikke en full godkjenning av alle krav. |
 | [PRD- og Jira-avstemming – SCRUM-46](docs/scrum-46-prd-avstemming.md) | Kontroll 31.10.26 av kildegrunnlag, alle FR/NFR og eksisterende saker. PR #4 er merget med grønn main-CI; SCRUM-13/18/46 er Done. |
@@ -330,7 +329,7 @@ Start gjerne med [den samlede begrunnelsen for arbeidsutkastet](docs/productbrie
 | [Demoflytens kontrollrapport](docs/demoflyt-kontrollrapport-2026-11-08.md) | SCRUM-19: fasit, grense-/feilkontroller, øktregresjoner, faktisk nettlesergrunnlag og avgrensninger. |
 | [Jira-avstemming 08.11.2026](docs/jira-avstemming-2026-11-08.md) | Per-sak-kobling mellom pushet kode, kontrollbevis, status og gjenstående akseptansekriterier. |
 | [Tilstandsvurdering 09.11.2026](_bmad-output/implementation-artifacts/review-status-2026-11-09.md) | Fire agentgjennomganger, nye tester i tre nettlesermotorer, separat installasjon og verifiserte oppfølgingspunkter. [Etterkontrollen](_bmad-output/implementation-artifacts/review-status-2026-11-09.md#etterkontroll-09112026) viser at alle elleve er rettet og testet. |
-| [Egenkontroll mot sensorveiledningen](docs/sensor-egenkontroll.md) | KI-vurdering 09.11.2026 av repoet mot de sju kriteriene i del 1, med prioriterte tiltak før fristen. [Oppdateringen 28.11.2026](docs/sensor-egenkontroll.md#oppdatering-28112026) og [oppdateringen 03.12.2026](docs/sensor-egenkontroll.md#oppdatering-03122026) dokumenterer førstegangsinstallasjon etter README (SCRUM-48). [Oppdateringen 12.12.2026](docs/sensor-egenkontroll.md#oppdatering-12122026) viser status etter PR #10–#13 og Jira-kontrollen. Ikke en karakterprognose. |
+| [Egenkontroll mot sensorveiledningen](docs/sensor-egenkontroll.md) | KI-vurdering 09.11.2026 av repoet mot de sju kriteriene i del 1, med prioriterte tiltak før fristen. [Oppdateringen 28.11.2026](docs/sensor-egenkontroll.md#oppdatering-28112026) og [oppdateringen 03.12.2026](docs/sensor-egenkontroll.md#oppdatering-03122026) dokumenterer førstegangsinstallasjon etter README (SCRUM-48). [Oppdateringen 12.12.2026](docs/sensor-egenkontroll.md#oppdatering-12122026) viser status etter PR #10–#13 og Jira-kontrollen. [Oppdateringen 13.12.2026](docs/sensor-egenkontroll.md#oppdatering-13122026) er siste kontroll før levering, etter PR #15–#26. Ikke en karakterprognose. |
 | [Testsporbarhet](docs/testsporbarhet.md) | Kobler suksessmålene i PRD §8 og Må-tilfellene (UJ-1–UJ-5, F5–F7, D2–D8, M1–M2, FR-11) til konkrete automatiske tester (SCRUM-43). |
 | [Beslutningsnotat om omfang 12.12.2026](docs/beslutningsnotat-omfang-2026-12-12.md) | Alternativer og konsekvenser for avbrutt søk (SCRUM-61) og turnusforslaget. Skrevet av Claude Code. Stian valgte 13.12.2026 å bygge avbruddet og å dokumentere turnusforslaget i PRD §7.2. |
 | [Faktagrunnlag for refleksjonsrapporten](docs/refleksjonsgrunnlag.md) | Tidslinje, eksempler på KI-feil som ble fanget, og kilder ordnet etter Canvas-malen. Samlet av Claude Code 03.12.2026. Ikke rapportteksten; vurderinger og personlige refleksjoner skrives av gruppemedlemmene. |
@@ -367,8 +366,8 @@ Se [prosjektreglene](AGENTS.md) for språkhygiene, dokumentasjonspraksis og
 
 ## BMAD
 
-BMAD **6.12.0** er installert for Claude Code og Codex. Produktbriefen utarbeides
-med `bmad-product-brief`. React og Python/FastAPI er utgangspunktet for oppstart;
-tekniske detaljer behandles videre i SCRUM-18.
+BMAD **6.12.0** er installert for Claude Code og Codex. Arbeidet fulgte BMAD fra
+produktbrief (`bmad-product-brief`) via PRD, UX og arkitektur til spesifikasjon,
+implementering og kodegjennomgang. Artefaktene ligger i `_bmad-output/`.
 
 Se [BMAD – oppsett og oppstart](docs/bmad-setup.md) for å komme i gang på egen maskin.
