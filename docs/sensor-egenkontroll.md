@@ -11,6 +11,41 @@ PDF-en er ikke lagt i repoet. Kontrollert grunnlag er grenen `scrum-19-demoflyt`
 etter etterkontrollen samme dag. `main` mangler fortsatt denne grenen.
 Oppdateringene under står med nyeste først.
 
+## Oppdatering 14.12.2026
+
+*Skrevet: Claude Code (Opus 5.5) · 14.12.2026, på Odins oppdrag. Kontrollert
+grunnlag er `main` på commit `0625f8c`, etter PR #27–#32.*
+
+**Løst siden 13.12:**
+- Refleksjonsrapporten (del 2) er levert som `.md` i Wiseflow 14.12.2026.
+  Odin leverte den for gruppen. Rapportteksten ligger utenfor repoet, slik
+  [leveringskravene](ibe160-leveringskrav.md) beskriver.
+- README har fått endelig status og nytt skjermbilde (PR #30).
+- Frontendløftet for SCRUM-42 er fullført. Det gjelder riktig bemanningsdag og
+  fullversjon fra menyen på mobil, og kalenderkontrollen er tilpasset. Disse
+  endringene (`f59e9dc`–`71947e8`) ligger direkte på `main`, uten egen PR.
+- Ingen PR står åpen, og CI på `main` er grønn etter PR #32. PR #27–#32 har
+  ingen registrert godkjenning i GitHub.
+
+**Førstegangsinstallasjon fra fersk klon (14.12):** `main` på `0625f8c` ble
+klonet til en tom mappe på Windows 11. `npm run sjekk` besto alle 10 steg på
+103 s: pytest 114, vitest 32 og Playwright 41. `git status` var ren etterpå.
+
+Avgrensning: Jira er ikke kontrollert på nytt i denne oppdateringen. macOS er
+ikke prøvd, og KI-forklaringen er ikke prøvd med ekte nøkkel.
+
+**Fortsatt åpent, i prioritert rekkefølge:**
+1. Jira: saker som fortsatt står i *In Review* eller *In Progress*, kontrolleres
+   mot akseptansekriteriene. SCRUM-1–4 slettes bare etter avklaring mellom
+   prosjektadministratorene.
+2. Tids- og kallgrensene i FR-19 (PRD §9, spørsmål 3) bekreftes, eller de står
+   som åpne i PRD-en.
+3. SCRUM-48: en person utenfor prosjektet kjører UJ-1 etter README med
+   tidtaking. Det er ikke gjort.
+4. Ferdige fjerngrener kan ryddes etter avklaring mellom
+   prosjektadministratorene. Sensor bruker `main`, så dette påvirker ikke
+   vurderingen direkte.
+
 ## Oppdatering 13.12.2026
 
 *Skrevet: Claude Code (Opus 5.5) · 13.12.2026, på Odins oppdrag. Kontrollert
